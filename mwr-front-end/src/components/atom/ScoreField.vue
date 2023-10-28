@@ -1,0 +1,112 @@
+<script>
+import AttributeField from './AttributeField.vue';
+import { mapStores } from 'pinia'
+import { usePlayerStore } from '@/stores/player'
+
+export default {
+    props: {
+        title: String,
+    },
+    components: { AttributeField },
+    methods: {
+      modCalc(scoreVal){
+        let modVal = Math.floor((scoreVal/2) - 5);
+        if(modVal >= 0) {
+          return '+' + modVal;
+        }
+        return modVal;
+      },
+      saveCalc(scoreVal){
+        let modVal = Math.floor((scoreVal/2) - 5);
+        if(!this.playerStore.scores[this.title].proficiencies.Save){
+          return modVal;
+        }
+        return modVal + this.playerStore.proficiencyBonus;
+      },
+      updateScore(event){
+        this.playerStore.scores[this.title].score = Number(event.target.value);
+      },
+      updateProf(event){
+        this.playerStore.scores[this.title].proficiencies.Save = event.target.checked;
+      }
+    },
+    computed: {
+      ...mapStores(usePlayerStore)
+    }
+}
+</script>
+
+<template>
+  <div class="scoreField">
+    <div class="mainAttr">
+      <input type="text" class="score" :value="playerStore.scores[title].score" @change="updateScore">
+      <b class="title">{{ title }}</b>
+      <input type="text" class="mod" :value="modCalc(playerStore.scores[title].score)">
+      <input type="text" class="save" :value="saveCalc(playerStore.scores[title].score)">
+      <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf">
+    </div>
+    <div class="addAttr">
+      <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies)">
+        <AttributeField v-if="key != 'Save'" :title="title" :type="key"></AttributeField>
+      </template>
+      
+    </div>
+  </div>
+</template>
+
+<style scoped>
+input{
+  text-align: center;
+}
+.scoreField {
+  width: 100%;
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+}
+.score{
+  width: 1.75rem;
+  margin: 0.5rem;
+  height: 1.5rem;
+}
+.mod{
+  width: 5rem;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  margin: 0.5rem;
+  font-size: large;
+}
+.title{
+  width: 40%;
+  display: flex;
+  justify-content: center;
+}
+
+.mainAttr {
+  /* border: 0.05em solid red; */
+  width: 100%;
+  display: flex;
+  justify-content: left;
+  align-items: center;
+}
+
+.addAttr {
+  /* border: 0.05em solid red; */
+  width: 80%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-flow: row;
+  flex-wrap: wrap;
+}
+
+.save {
+  width: 1.75rem;
+  margin: 0.5rem;
+  height: 1.5rem;
+}
+</style>

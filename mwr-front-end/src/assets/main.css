@@ -1,0 +1,32 @@
+@import './base.css';
+
+.number{
+    height: 2.25rem;
+    width: 2.5rem;
+  }
+  
+.count{
+    margin-right: 10px; 
+}
+
+.weight{
+    margin-left: 10px;
+}
+
+.notes{
+    margin: 20px;
+    height: 2.25rem;
+    width: 25rem;
+}
+
+.name{
+    width: 15rem;
+    text-align: right;
+    padding: 10px;
+}
+
+.item {
+    /* border: 0.05em solid red; */
+    display: flex;
+    align-items: center;
+  }
