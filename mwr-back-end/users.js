@@ -44,7 +44,7 @@ function generateSessionId(username){
 export function validateSession(username, sessionId){
     let session = sessions.find(sess => sess.username === username && sess.id === sessionId);
     if(!session){
-        return {};
+        return null;
     }
     let user = users.find(usr => usr.username === username);
     delete user.private.password;

@@ -20,7 +20,7 @@ const PORT = process.env.PORT || 3000
 io.on('connection', (socket) => {
   socket.on("checkSessionId", (username, sessionId) => {
     let userInfo = validateSession(username, sessionId);
-    if(userInfo){
+    if(userInfo !== null){
       let userSheets = getUserSheets(username);
       socket.emit("loginValid", userInfo, userSheets);
     }else{
@@ -38,9 +38,12 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on("connectToSheet", (userId, sessionId, sheetId) => {
+  socket.on("connectToSheet", (userId, sessionId, oldSheetId, sheetId) => {
+    if(oldSheetId !== ""){
+      socket.leave('oldSheetId');
+    }
     let user = validateSession(userId, sessionId)
-    if(user !== {}){
+    if(user !== null){
       socket.join(sheetId);
       let sheetInfo = getSheet(userId, sheetId);
       socket.emit("returnSheet", sheetInfo);
@@ -53,7 +56,7 @@ io.on('connection', (socket) => {
   })
   socket.on("updateSheet", (state) => {
     if(updateSheet(state)){
-      console.log(state);
+      //console.log(state);
       socket.to(state.sheetName).emit("returnSheet", state);
     }
     

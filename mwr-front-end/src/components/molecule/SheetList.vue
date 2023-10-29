@@ -16,7 +16,7 @@ export default {
   },
   methods: {
     populatePlayerSheet(sheetId){
-      socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), sheetId);
+      socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, sheetId);
       this.selectedSheet = sheetId;
     }
   },

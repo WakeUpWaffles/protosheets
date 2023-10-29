@@ -30,6 +30,7 @@ function login(){
 <template>
   <header>
     {{ state.connected }}
+    {{ playerStore.sheetName }}
     <div v-if="!userStore.sessionId">
       <input type="text" v-model="username">
       <input type="text" v-model="password">
