@@ -42,19 +42,25 @@ socket.on("bar", (...args) => {
 });
 
 socket.on('loginValid', (userValue, sheetValue) => {
-    console.log(userValue);
-    localStorage.setItem("username", userValue.username);
-    localStorage.setItem("sessionId", userValue.private.sessionId);
-    const sheetNames = sheetValue.map(sheet => sheet.sheetName)
-    userStore.$patch({
-        username: userValue.username,
-        sessionId: userValue.private.sessionId,
-        sheets: sheetNames
-      })
+  console.log(userValue);
+  localStorage.setItem("username", userValue.username);
+  localStorage.setItem("sessionId", userValue.private.sessionId);
+  const sheetNames = sheetValue.map(sheet => sheet.sheetName)
+  userStore.$patch({
+    username: userValue.username,
+    sessionId: userValue.private.sessionId,
+    sheets: sheetNames
+  })
 });
 
 socket.on('loginInvalid', (username) => {
-    console.log('Login Invalid for ' + username)
+  localStorage.setItem("username", '');
+  localStorage.setItem("sessionId", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.log('Login Invalid for ' + username)
 });
 
 socket.on('returnSheet', (data) => {

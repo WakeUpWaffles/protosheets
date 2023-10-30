@@ -30,7 +30,8 @@ io.on('connection', (socket) => {
 
   socket.on("login", (username, password) => {
     let userInfo = validateUser(username, password);
-    if(userInfo){
+    console.log('index: ' + userInfo);
+    if(userInfo !== null){
       let userSheets = getUserSheets(username);
       socket.emit("loginValid", userInfo, userSheets);
     }else{
@@ -65,6 +66,7 @@ io.on('connection', (socket) => {
   
   })
 })
+
 
 httpServer.listen(PORT)
 

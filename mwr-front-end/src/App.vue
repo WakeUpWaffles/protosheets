@@ -1,4 +1,5 @@
 <script setup>
+import { reactive, computed } from 'vue';
 import ScoreField from './components/atom/ScoreField.vue';
 import HelloWorld from './components/HelloWorld.vue';
 import ScoreBox from './components/molecule/ScoreBox.vue';
@@ -8,13 +9,13 @@ import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { state, socket } from "@/socket";
 import SheetList from './components/molecule/SheetList.vue';
+import SheetTabList from './components/molecule/SheetTabList.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
 
-let playerData = playerStore.proficiencyBonus
 
 let username = "";
 let password = "";
@@ -23,21 +24,39 @@ function login(){
   socket.emit("login", username, password);
 }
 
+function logout(){
+  localStorage.setItem("username", "");
+  localStorage.setItem("sessionId", "");
+  socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
+}
+
+const hasSessionId = computed(() => {
+  return userStore.sessionId !== '';
+})
+
 
 
 </script>
 
 <template>
-  <header>
-    {{ state.connected }}
-    {{ playerStore.sheetName }}
-    <div v-if="!userStore.sessionId">
-      <input type="text" v-model="username">
-      <input type="text" v-model="password">
-      <button @click="login">Login</button>
+  <header id="headerSection">
+    <div id="headerMain">
+      <div v-if="!hasSessionId">
+        <input type="text" v-model="username">
+        <input type="text" v-model="password">
+        <button @click="login">Login</button>
+      </div>
+      <div v-else>
+        {{ userStore.username }}
+        <button @click="logout">Logout</button>
+      </div>
+      
+      <SheetList></SheetList>
     </div>
-    {{ userStore.username }}
-    <SheetList></SheetList>
+    <div>
+      <SheetTabList></SheetTabList>
+    </div>
+    
   </header>
 
   <main>
@@ -54,6 +73,17 @@ function login(){
   display: flex;
   flex-direction: row;
   align-items: left;
+}
+
+#headerSection{
+  display: flex;
+  flex-direction: column;
+}
+
+#headerMain{
+  display: flex;
+  flex-direction: row;
+  justify-content: left;
 }
 
 header {

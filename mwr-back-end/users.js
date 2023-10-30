@@ -59,8 +59,9 @@ export function getUser(userId) {
 
 export function validateUser(userId, userPass){
     let user = users.find(usr => usr.username === userId && usr.private.password === userPass);
+    console.log('validation: ' + user);
     if(!user){
-        return {};
+        return null;
     }
     user.private.sessionId = generateSessionId(userId);
     delete user.private.password;

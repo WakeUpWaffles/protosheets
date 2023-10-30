@@ -34,6 +34,9 @@ export default {
         this.name = '';
         this.count = '';
         this.weight = '';
+    },
+    removeItem(id){
+      this.playerStore.Inventory = this.playerStore.Inventory.filter(item => item.id !== id);
     }
   },
   computed: {
@@ -49,7 +52,7 @@ export default {
 <template>
   <div id="inventoryBox">
     <template v-for="data in inv" :key="data.id">
-        <ItemRow :name="data.name" :data="data"></ItemRow>
+        <ItemRow :name="data.name" :data="data" @zeroed="removeItem(data.id)"></ItemRow>
     </template>
     <div class="item">
         <input class="fontSize name" type="text" v-model="name">

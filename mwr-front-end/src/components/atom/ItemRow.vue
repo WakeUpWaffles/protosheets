@@ -17,13 +17,17 @@ export default {
       this.componentKey += 1;
     },
     updateCount(event){
-      this.playerStore.Inventory.Items[this.name].count = Number(event.target.value);
+      const c = Number(event.target.value);
+      this.playerStore.Inventory.find(item => item.id === this.data.id).count = c;
+      if(c === 0){
+        this.$emit('zeroed')
+      }
     },
     updateWeight(event){
-      this.playerStore.Inventory.Items[this.name].weight = Number(event.target.value);
+      this.playerStore.Inventory.find(item => item.id === this.data.id).weight = Number(event.target.value);
     },
     updateNotes(event){
-      this.playerStore.Inventory.Items[this.name].notes = event.target.value;
+      this.playerStore.Inventory.find(item => item.id === this.data.id).notes = event.target.value;
     }
   },
   computed: {

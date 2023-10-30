@@ -7,10 +7,8 @@ import { defineStore } from 'pinia'
 export const useUserStore = defineStore('user', {
     state: () => {
         return {
-            username: localStorage.getItem("username"),
-            private: {
-                sessionId: localStorage.getItem("sessionId")
-            },
+            username: '',
+            sessionId: '',
             sheets: [
             ]
         }
