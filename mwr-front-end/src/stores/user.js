@@ -10,7 +10,8 @@ export const useUserStore = defineStore('user', {
             username: '',
             sessionId: '',
             sheets: [
-            ]
+            ],
+            currentTab: 'general'
         }
     },
     getters: {

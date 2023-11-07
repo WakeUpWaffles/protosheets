@@ -10,6 +10,7 @@ import { useUserStore } from '@/stores/user';
 import { state, socket } from "@/socket";
 import SheetList from './components/molecule/SheetList.vue';
 import SheetTabList from './components/molecule/SheetTabList.vue';
+import TextEditor from './components/atom/TextEditor.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -34,7 +35,13 @@ const hasSessionId = computed(() => {
   return userStore.sessionId !== '';
 })
 
+const currentTab = computed(() => {
+  return userStore.currentTab;
+})
 
+function updateBackstory(newContent, oldContent, source){
+  playerStore.Backstory = newContent;
+}
 
 </script>
 
@@ -60,11 +67,13 @@ const hasSessionId = computed(() => {
   </header>
 
   <main>
-    <div id="topSection">
-      <ScoreBox v-if="playerStore.proficiencyBonus !== NaN"></ScoreBox>
-      <InventoryBox v-if="playerStore.proficiencyBonus !== NaN"></InventoryBox>
+    <div id="topSection" v-if="currentTab === 'general' && playerStore.proficiencyBonus !== NaN">
+      <ScoreBox></ScoreBox>
+      <InventoryBox></InventoryBox>
     </div>
-    
+    <div class="backstory" v-if="currentTab === 'backstory' && playerStore.proficiencyBonus !== NaN">
+      <TextEditor/>
+    </div>
   </main>
 </template>
 
@@ -88,6 +97,11 @@ const hasSessionId = computed(() => {
 
 header {
   line-height: 1.5;
+}
+
+.backstory{
+  width: 95vw;
+  height: 85vh;
 }
 
 .logo {

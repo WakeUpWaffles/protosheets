@@ -92,7 +92,8 @@ let sheets = [
                 weight: 0.1,
                 notes: ''
             }
-        ]
+        ],
+        Backstory: ''
     },
     {
         sheetName: "sheet2",
@@ -164,7 +165,8 @@ let sheets = [
                 weight: 7,
                 notes: ''
             },
-        ]
+        ],
+        Backstory: ''
     },
     {
         sheetName: "sheet3",
@@ -236,7 +238,8 @@ let sheets = [
                 weight: 7,
                 notes: ''
             },
-        ]
+        ],
+        Backstory: ''
     },
 ]
 

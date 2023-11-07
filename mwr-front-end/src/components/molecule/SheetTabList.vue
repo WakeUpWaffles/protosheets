@@ -15,7 +15,9 @@ export default {
 
   },
   methods: {
-
+    setCurrentTab(name){
+      this.userStore.currentTab = name;
+    }
   },
   computed: {
     ...mapStores(usePlayerStore, useUserStore)
@@ -26,9 +28,9 @@ export default {
 
 <template>
   <div id="sheetTabList">
-  <button>General</button>
-  <button>BackStory</button>
-  <button>Other</button>
+  <button @click="setCurrentTab('general')"><b v-if="this.userStore.currentTab === 'general'"></b>General</button>
+  <button @click="setCurrentTab('backstory')"><b v-if="this.userStore.currentTab === 'backstory'"></b>BackStory</button>
+  <button @click="setCurrentTab('other')"><b v-if="this.userStore.currentTab === 'other'"></b>Other</button>
   </div>
 </template>
 
