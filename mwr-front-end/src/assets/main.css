@@ -1,4 +1,5 @@
 @import './base.css';
+@import 'quill/dist/quill.snow.css';
 
 .number{
     height: 2.25rem;

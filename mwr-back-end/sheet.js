@@ -93,7 +93,8 @@ let sheets = [
                 notes: ''
             }
         ],
-        Backstory: ''
+        Backstory: {
+        }
     },
     {
         sheetName: "sheet2",
@@ -166,7 +167,7 @@ let sheets = [
                 notes: ''
             },
         ],
-        Backstory: ''
+        Backstory: {}
     },
     {
         sheetName: "sheet3",
@@ -239,9 +240,10 @@ let sheets = [
                 notes: ''
             },
         ],
-        Backstory: ''
+        Backstory: {}
     },
 ]
+
 
 export function getSheet(userId, sheetId) {
     const sheet = sheets.find(sheet => sheet.sheetName === sheetId);

@@ -2,7 +2,7 @@
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { state, socket } from "@/socket";
+import { socket } from "@/socket";
 
 
 export default {

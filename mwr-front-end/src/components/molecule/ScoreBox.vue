@@ -2,7 +2,6 @@
 import ScoreField from '../atom/ScoreField.vue';
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
-import { state, socket } from "@/socket";
 
 
 export default {

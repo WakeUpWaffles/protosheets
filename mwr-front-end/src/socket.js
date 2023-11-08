@@ -3,12 +3,6 @@ import { io } from "socket.io-client";
 import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "./stores/player";
 
-export const state = reactive({
-  connected: false,
-  fooEvents: [],
-  barEvents: []
-});
-
 let userStore = null;
 let playerStore = null;
 
@@ -20,7 +14,6 @@ export const socket = io(URL);
 socket.on("connect", () => {
     userStore = useUserStore();
     playerStore = usePlayerStore();
-    state.connected = true;
     playerStore.$subscribe((mutation, state) => {
         //console.log("player store change", state);
         socket.emit("updateSheet", state);
@@ -29,16 +22,7 @@ socket.on("connect", () => {
 });
 
 socket.on("disconnect", () => {
-  state.connected = false;
-});
 
-
-socket.on("foo", (...args) => {
-  state.fooEvents.push(args);
-});
-
-socket.on("bar", (...args) => {
-  state.barEvents.push(args);
 });
 
 socket.on('loginValid', (userValue, sheetValue) => {

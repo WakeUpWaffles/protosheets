@@ -1,13 +1,12 @@
 <script setup>
 import { reactive, computed } from 'vue';
 import ScoreField from './components/atom/ScoreField.vue';
-import HelloWorld from './components/HelloWorld.vue';
 import ScoreBox from './components/molecule/ScoreBox.vue';
 import InventoryBox from './components/molecule/InventoryBox.vue';
 import TheWelcome from './components/TheWelcome.vue';
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { state, socket } from "@/socket";
+import { socket } from "@/socket";
 import SheetList from './components/molecule/SheetList.vue';
 import SheetTabList from './components/molecule/SheetTabList.vue';
 import TextEditor from './components/atom/TextEditor.vue';

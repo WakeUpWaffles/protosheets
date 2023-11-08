@@ -3,7 +3,6 @@ import { storeToRefs } from 'pinia';
 import ScoreField from '../atom/ScoreField.vue';
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
-import { state, socket } from "@/socket";
 import ItemRow from '../atom/ItemRow.vue';
 import { reactive } from 'vue';
 
