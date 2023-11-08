@@ -47,7 +47,10 @@ onMounted(() => {
             if(args[2] === 'user'){
                 let delta = args[0]
                 let rawBackstory = new Delta();
-                rawBackstory = rawBackstory.compose(toRaw(playerStore.Backstory));
+                let storeBackstory = toRaw(playerStore.Backstory)
+                if(storeBackstory.ops){
+                    rawBackstory = rawBackstory.compose(storeBackstory);
+                }
                 const newBackstory = rawBackstory.compose(delta);
                 playerStore.Backstory = newBackstory;
             }

@@ -18,6 +18,8 @@ export const useUserStore = defineStore('user', {
 
     },
     actions: {
-
+        setCurrentTab(name){
+            this.currentTab = name;
+        }
     },
 })

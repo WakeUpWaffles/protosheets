@@ -18,6 +18,8 @@ export default {
     populatePlayerSheet(sheetId){
       socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, sheetId);
       this.selectedSheet = sheetId;
+      //when switching sheets, defaults to general tab
+      this.userStore.setCurrentTab('general');
     }
   },
   computed: {
