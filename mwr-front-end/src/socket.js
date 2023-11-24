@@ -17,7 +17,6 @@ socket.on("connect", () => {
     playerStore.$subscribe((mutation, state) => {
         //console.log("player store change", state);
         socket.emit("updateSheet", state);
-        
     })
 });
 
@@ -48,8 +47,10 @@ socket.on('loginInvalid', (username) => {
 });
 
 socket.on('returnSheet', (data) => {
-    //console.log(data)
+  if(JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory)){
     playerStore.$patch(data);
+  }
+    
     //console.log('new sheet returned')
 })
 

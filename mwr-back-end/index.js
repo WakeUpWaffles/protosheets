@@ -21,8 +21,9 @@ io.on('connection', (socket) => {
   socket.on("checkSessionId", (username, sessionId) => {
     let userInfo = validateSession(username, sessionId);
     if(userInfo !== null){
-      let userSheets = getUserSheets(username);
-      socket.emit("loginValid", userInfo, userSheets);
+      getUserSheets(username).then(userSheets => {
+        socket.emit("loginValid", userInfo, userSheets);
+      });
     }else{
       socket.emit("loginInvalid", username);
     }
@@ -30,10 +31,10 @@ io.on('connection', (socket) => {
 
   socket.on("login", (username, password) => {
     let userInfo = validateUser(username, password);
-    console.log('index: ' + userInfo);
     if(userInfo !== null){
-      let userSheets = getUserSheets(username);
-      socket.emit("loginValid", userInfo, userSheets);
+      getUserSheets(username).then(userSheets => {
+        socket.emit("loginValid", userInfo, userSheets);
+      });
     }else{
       socket.emit("loginInvalid", username);
     }
@@ -41,13 +42,14 @@ io.on('connection', (socket) => {
 
   socket.on("connectToSheet", (userId, sessionId, oldSheetId, sheetId) => {
     if(oldSheetId !== ""){
-      socket.leave('oldSheetId');
+      socket.leave(oldSheetId);
     }
     let user = validateSession(userId, sessionId)
     if(user !== null){
       socket.join(sheetId);
-      let sheetInfo = getSheet(userId, sheetId);
-      socket.emit("returnSheet", sheetInfo);
+      getSheet(userId, sheetId).then(sheetInfo => {
+        socket.emit("returnSheet", sheetInfo);
+      });
     }
   })
 
@@ -55,13 +57,21 @@ io.on('connection', (socket) => {
     let sheetInfo = getSheet(userId, sheetId);
     socket.to(sheetId).emit("returnSheet", sheetInfo);
   })
+
   socket.on("updateSheet", (state) => {
-    if(updateSheet(state)){
-      //console.log(state);
-      socket.to(state.sheetName).emit("returnSheet", state);
-    }
+    // if(updateSheet(state)){
+    //   //console.log(state);
+    //   socket.to(state.sheetName).emit("returnSheet", state);
+    // }
+    updateSheet(state).then(res => {
+      console.log('updating client sheets')
+      if(res === true){
+        socket.to(state.sheetName).emit("returnSheet", state);
+      }
+    })
     
   })
+
   socket.on("disconnect", () => {
   
   })
