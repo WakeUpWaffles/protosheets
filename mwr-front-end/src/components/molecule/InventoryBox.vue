@@ -58,6 +58,7 @@ export default {
         #<input class="fontSize number count" type="text" v-model="count">
         <input class="fontSize number weight" type="text" v-model="weight">lbs
         <button class="fontSize notes" @click="addItem()">Add</button>
+        <div class="space"></div>
     </div>
   </div>
 </template>
@@ -72,6 +73,10 @@ export default {
 }
 .fontSize{
   font: medium;
+}
+
+.space{
+  width: 56px;
 }
 
 </style>

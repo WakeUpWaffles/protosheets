@@ -1,5 +1,6 @@
 @import './base.css';
 @import 'quill/dist/quill.snow.css';
+@import url("https://css.gg/css");
 
 .number{
     height: 2.25rem;
@@ -30,4 +31,19 @@
     /* border: 0.05em solid red; */
     display: flex;
     align-items: center;
-  }
+}
+
+.icon-box{
+    padding: 10px;
+}
+
+    .icon-box:hover{
+        transform: scale(1.1);
+        color: chartreuse;
+        transition: transform 0.25s;
+    }
+
+.icon-padding{
+    margin: 10px;
+}
+

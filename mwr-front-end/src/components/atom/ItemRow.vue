@@ -10,6 +10,7 @@ export default {
   data() {
     return {
       componentKey: 0,
+      moreShown: false
     };
   },
   methods: {
@@ -28,11 +29,14 @@ export default {
     },
     updateNotes(event){
       this.playerStore.Inventory.find(item => item.id === this.data.id).notes = event.target.value;
+    },
+    moreDropdown(){
+      this.moreShown = !this.moreShown;
     }
   },
   computed: {
     ...mapStores(usePlayerStore)
-  }
+  },
 }
 </script>
 
@@ -44,13 +48,43 @@ export default {
     #<input class="fontSize number count" type="text" :value="data.count" @change="updateCount">
     <input class="fontSize number weight" type="text" :value="data.weight" @change="updateWeight">lbs
     <input class="fontSize notes" type="text" :value="data.notes" @change="updateNotes">
+    <div class="icon-box">
+      <i class="gg-trash"></i>
+    </div>
+    <div class="dropdown">
+      <div class="icon-box " @click="moreDropdown()">
+        <i class="gg-more-vertical"></i>
+      </div>
+      <div v-if="moreShown" class="dropdown-content">
+        <div>TEST1</div>
+        <div>TEST2</div>
+      </div>
+    </div>
+    
   </div>
 </template>
 
 <style scoped>
 
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
 
+.dropdown-content {
+  position: absolute;
+  background-color: bisque;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+}
 
+.dropdown-content div {
+  color: black;
+  padding: 12px 16px;
+  font-size: small;
+  display: block;
+}
 
 .fontSize{
   font: medium;
