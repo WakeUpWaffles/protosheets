@@ -32,7 +32,7 @@ export default {
 <style scoped>
 #scoreBox {
   /* border: 0.05em solid red; */
-  width: 22rem;
+  width: 20%;
   display: flex;
   flex-direction: column;
   align-items: center;

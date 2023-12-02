@@ -17,6 +17,9 @@ export const usePlayerStore = defineStore('player', {
             },
             Backstory: {
                 
+            },
+            Currencies: {
+                
             }
         }
     },

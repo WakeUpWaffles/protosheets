@@ -44,15 +44,17 @@ export default {
         return this.playerStore.Inventory
     }
   },
-  components: { ItemRow, ItemRow }
+  components: { ItemRow }
 }
 </script>
 
 <template>
   <div id="inventoryBox">
-    <template v-for="data in inv" :key="data.id">
+    <div class="itemsBox">
+      <template v-for="data in inv" :key="data.id">
         <ItemRow :name="data.name" :data="data" @zeroed="removeItem(data.id)"></ItemRow>
-    </template>
+      </template>
+    </div>
     <div class="item">
         <input class="fontSize name" type="text" v-model="name">
         #<input class="fontSize number count" type="text" v-model="count">
@@ -65,11 +67,11 @@ export default {
 
 <style scoped>
 #inventoryBox {
-    width: 65rem;
     display:flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: end;
     align-items: center;
+    height: 95vh;
 }
 .fontSize{
   font: medium;
@@ -77,6 +79,13 @@ export default {
 
 .space{
   width: 56px;
+}
+
+.itemsBox{
+  border: 2px solid white;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%
 }
 
 </style>

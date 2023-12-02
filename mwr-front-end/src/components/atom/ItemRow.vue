@@ -66,6 +66,7 @@ export default {
 
 <style scoped>
 
+
 .dropdown {
   position: relative;
   display: inline-block;
@@ -76,7 +77,8 @@ export default {
   background-color: bisque;
   min-width: 160px;
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-  z-index: 1;
+  z-index: 200;
+  overflow: visible;
 }
 
 .dropdown-content div {
@@ -84,6 +86,8 @@ export default {
   padding: 12px 16px;
   font-size: small;
   display: block;
+  
+  overflow: visible;
 }
 
 .fontSize{

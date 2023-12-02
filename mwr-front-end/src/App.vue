@@ -10,6 +10,8 @@ import { socket } from "@/socket";
 import SheetList from './components/molecule/SheetList.vue';
 import SheetTabList from './components/molecule/SheetTabList.vue';
 import TextEditor from './components/atom/TextEditor.vue';
+import CurrencyBox from './components/molecule/CurrencyBox.vue';
+import NoteBox from './components/molecule/NoteBox.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -68,7 +70,15 @@ function updateBackstory(newContent, oldContent, source){
   <main>
     <div id="topSection" v-if="currentTab === 'general' && playerStore.proficiencyBonus !== NaN">
       <ScoreBox></ScoreBox>
-      <InventoryBox></InventoryBox>
+      <div id="centerBar">
+        <CurrencyBox></CurrencyBox>
+        <InventoryBox></InventoryBox>
+      </div>
+      
+      <div id="sideBar">
+        <NoteBox></NoteBox>
+      </div>
+      
     </div>
     <div class="backstory" v-if="currentTab === 'backstory' && playerStore.proficiencyBonus !== NaN">
       <TextEditor/>
@@ -77,10 +87,23 @@ function updateBackstory(newContent, oldContent, source){
 </template>
 
 <style scoped>
+#sideBar{
+  display: flex;
+  flex-direction: column;
+  
+  width: 20%;
+}
+
+#centerBar{
+  display: flex;
+  flex-direction: column;
+  width: 45%;
+}
+
 #topSection{
   display: flex;
   flex-direction: row;
-  align-items: left;
+  justify-content: space-around;
 }
 
 #headerSection{
