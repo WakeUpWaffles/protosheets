@@ -10,25 +10,19 @@ var editor = null;
 const playerStore = usePlayerStore();
 let currentSelection = {index: 0, length: 0};
 
-const computedBackstory = computed(() => {
-    return playerStore.Backstory;
-})
-
-playerStore.$subscribe((mutation, state) => {
-    if(editor !== null){
-        let rawBackstory = new Delta();
-        rawBackstory = rawBackstory.compose(toRaw(state.Backstory));
-        editor.setContents(rawBackstory);
-    }
-})
-
-// watch(computedBackstory, async (newData, oldData) => {
+// playerStore.$subscribe((mutation, state) => {
 //     if(editor !== null){
-//         currentSelection = editor.getSelection();
-//         editor.setContents(newData);
-//         editor.setSelection(currentSelection);
+//         let rawBackstory = new Delta();
+//         rawBackstory = rawBackstory.compose(toRaw(state.Backstory));
+//         editor.setContents(rawBackstory);
 //     }
 // })
+
+watch(playerStore.Backstory, async (newData, oldData) => {
+    if(editor !== null){
+        editor.setContents(newData, 'update');
+    }
+})
 
 onMounted(() => {
     var options = {
@@ -55,9 +49,9 @@ onMounted(() => {
                 playerStore.Backstory = newBackstory;
             }
         }else if(eventName === 'selection-change'){
-            if(args[2] === 'silent'){
-                let oldRange = args[1]
-                setTimeout(() => editor.setSelection(oldRange), 1);
+            if(args[2] === 'silent' && args[0].index === 0 && args[0].length === 0 && args[1]){
+                let oldRange = args[1];
+                editor.setSelection(oldRange);
             }
         }
     });

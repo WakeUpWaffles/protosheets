@@ -47,7 +47,11 @@ socket.on('loginInvalid', (username) => {
 });
 
 socket.on('returnSheet', (data) => {
-  if(JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory)){
+  if(
+  JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
+  JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || 
+  JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory)
+  ){
     playerStore.$patch(data);
   }
     
