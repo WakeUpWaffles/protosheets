@@ -29,6 +29,6 @@ export default {
 #currencyBox {
     display:flex;
     flex-direction: row;
-    height: 5vh;
+    height: 5%;
 }
 </style>

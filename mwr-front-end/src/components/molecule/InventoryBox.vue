@@ -71,7 +71,7 @@ export default {
     flex-direction: column;
     justify-content: end;
     align-items: center;
-    height: 95vh;
+    height: 85%;
 }
 .fontSize{
   font: medium;

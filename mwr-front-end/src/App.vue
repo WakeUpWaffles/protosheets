@@ -12,6 +12,7 @@ import SheetTabList from './components/molecule/SheetTabList.vue';
 import TextEditor from './components/atom/TextEditor.vue';
 import CurrencyBox from './components/molecule/CurrencyBox.vue';
 import NoteBox from './components/molecule/NoteBox.vue';
+import TrackerBox from './components/molecule/TrackerBox.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -72,6 +73,7 @@ function updateBackstory(newContent, oldContent, source){
       <ScoreBox></ScoreBox>
       <div id="centerBar">
         <CurrencyBox></CurrencyBox>
+        <TrackerBox></TrackerBox>
         <InventoryBox></InventoryBox>
       </div>
       
@@ -98,6 +100,7 @@ function updateBackstory(newContent, oldContent, source){
   display: flex;
   flex-direction: column;
   width: 45%;
+  height: 100vh;
 }
 
 #topSection{
