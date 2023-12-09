@@ -49,7 +49,7 @@ onMounted(() => {
                 playerStore.Backstory = newBackstory;
             }
         }else if(eventName === 'selection-change'){
-            if(args[2] === 'silent' && args[0].index === 0 && args[0].length === 0 && args[1]){
+            if(args[2] === 'silent' && (!args[0] || args[0].index === 0 && args[0].length === 0) && args[1]){
                 let oldRange = args[1];
                 editor.setSelection(oldRange);
             }
