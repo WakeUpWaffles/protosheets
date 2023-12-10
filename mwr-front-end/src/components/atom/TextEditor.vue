@@ -10,13 +10,13 @@ var editor = null;
 const playerStore = usePlayerStore();
 let currentSelection = {index: 0, length: 0};
 
-// playerStore.$subscribe((mutation, state) => {
-//     if(editor !== null){
-//         let rawBackstory = new Delta();
-//         rawBackstory = rawBackstory.compose(toRaw(state.Backstory));
-//         editor.setContents(rawBackstory);
-//     }
-// })
+playerStore.$subscribe((mutation, state) => {
+    if(editor !== null){
+        let rawBackstory = new Delta();
+        rawBackstory = rawBackstory.compose(toRaw(state.Backstory));
+        editor.setContents(rawBackstory);
+    }
+})
 
 watch(playerStore.Backstory, async (newData, oldData) => {
     if(editor !== null){
