@@ -19,25 +19,33 @@ const PORT = process.env.PORT || 3000
 
 io.on('connection', (socket) => {
   socket.on("checkSessionId", (username, sessionId) => {
-    let userInfo = validateSession(username, sessionId);
-    if(userInfo !== null){
-      getUserSheets(username).then(userSheets => {
-        socket.emit("loginValid", userInfo, userSheets);
-      });
-    }else{
-      socket.emit("loginInvalid", username);
-    }
+    validateSession(username, sessionId).then(userInfo => {
+      if(userInfo !== null){
+        getUserSheets(username).then(userSheets => {
+          socket.emit("loginValid", userInfo, userSheets);
+        });
+      }else{
+        socket.emit("loginInvalid", username);
+      }
+    }).catch(err => {
+      console.log('Error checking session', err.message);
+    })
+    
   });
 
   socket.on("login", (username, password) => {
-    let userInfo = validateUser(username, password);
-    if(userInfo !== null){
-      getUserSheets(username).then(userSheets => {
-        socket.emit("loginValid", userInfo, userSheets);
-      });
-    }else{
-      socket.emit("loginInvalid", username);
-    }
+    validateUser(username, password).then(userInfo => {
+      if(userInfo !== null){
+        getUserSheets(username).then(userSheets => {
+          socket.emit("loginValid", userInfo, userSheets);
+        });
+      }else{
+        socket.emit("loginInvalid", username);
+      }
+    }).catch(err => {
+      console.log('Error checking login', err.message)
+    })
+    
   })
 
   socket.on("connectToSheet", (userId, sessionId, oldSheetId, sheetId) => {
