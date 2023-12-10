@@ -48,28 +48,17 @@ io.on('connection', (socket) => {
     if(user !== null){
       socket.join(sheetId);
       getSheet(userId, sheetId).then(sheetInfo => {
-        socket.emit("returnSheet", sheetInfo);
+        socket.emit("returnSheet", sheetInfo[0]);
+      }).catch(err => {
+        console.log("connection Error", err.message)
       });
     }
   })
 
-  socket.on("getSheet", (userId, sheetId) => {
-    let sheetInfo = getSheet(userId, sheetId);
-    socket.to(sheetId).emit("returnSheet", sheetInfo);
-  })
-
   socket.on("updateSheet", (state) => {
-    // if(updateSheet(state)){
-    //   //console.log(state);
-    //   socket.to(state.sheetName).emit("returnSheet", state);
-    // }
-    updateSheet(state).then(res => {
-      console.log('updating client sheets')
-      if(res === true){
-        socket.to(state.sheetName).emit("returnSheet", state);
-      }
-    })
-    
+    console.log('updating client sheets');
+    updateSheet(state);
+    socket.to(state.sheetName).volatile.emit("returnSheet", state);
   })
 
   socket.on("disconnect", () => {

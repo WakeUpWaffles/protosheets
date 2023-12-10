@@ -48,3 +48,6 @@
     margin: 10px;
 }
 
+.ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
+    font-weight:bold;
+}

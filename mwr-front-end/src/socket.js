@@ -11,13 +11,36 @@ const URL = process.env.NODE_ENV === "production" ? undefined : "http://localhos
 
 export const socket = io(URL);
 
+var lastUpdateTime = new Date();
+
+let lastUpdateTimeout = null;
+
 socket.on("connect", () => {
     userStore = useUserStore();
     playerStore = usePlayerStore();
+
+    // Detect if changes occurring 
     playerStore.$subscribe((mutation, state) => {
-        //console.log("player store change", state);
-        socket.emit("updateSheet", state);
-    })
+        // Check if there has been a change in the last 250 ms
+        if(new Date() - lastUpdateTime > 250){
+          // Push update sheet
+          socket.emit("updateSheet", state);
+          // Reset time for update
+          lastUpdateTime = new Date();
+          // Clear active timeout if present
+          clearTimeout(lastUpdateTimeout);
+          // Reset lastUpdateTimeout
+          lastUpdateTimeout = null;
+        // If timeout is null, create new timeout
+        } else if(lastUpdateTimeout == null) {
+          lastUpdateTimeout = setTimeout(function() {
+            // Update sheet & reset time after 3 sec
+            socket.emit("updateSheet", state);
+            lastUpdateTime = new Date();
+          }, 500)
+        }
+    })  
+
 });
 
 socket.on("disconnect", () => {
@@ -47,7 +70,11 @@ socket.on('loginInvalid', (username) => {
 });
 
 socket.on('returnSheet', (data) => {
-  if(JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory)){
+  if(
+  JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
+  JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || 
+  JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory)
+  ){
     playerStore.$patch(data);
   }
     
