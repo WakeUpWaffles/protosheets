@@ -3,7 +3,7 @@ import { type } from "os";
 import { createClient } from 'redis';
 
 const client = createClient({
-    url: 'redis://192.168.50.45:6379'
+    url: process.env.MWR_REDIS_URL
 });
 client.on('error', err => console.log('Redis Client Error', err));
 await client.connect();
