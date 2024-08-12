@@ -116,3 +116,9 @@ export function addSheet(userId, sheetId) {
     return true;
 }
 
+export function addUserAccess(userId, sheetId) {
+    client.json.ARRAPPEND('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy', userId).then(result => {
+        
+    });
+}
+

@@ -1,7 +1,7 @@
 import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
-import { getSheet, getUserSheets, updateSheet, addSheet } from './sheet.js'
+import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
 
 const httpServer = createServer()
@@ -75,6 +75,10 @@ io.on('connection', (socket) => {
     getUserSheets(userId).then(userSheets => {
       socket.emit("updateSheetList", userSheets)
     })
+  })
+
+  socket.on("addUserAccess", (userId, sheetId) => {
+    addUserAccess(userId, sheetId);
   })
 
   socket.on("disconnect", () => {

@@ -31,10 +31,19 @@ export default {
         if(result.isConfirmed){
           socket.emit("createSheet", this.userStore.username, result.value);
         }
-        
       })
-      //socket.emit("createSheet", this.userStore.username, result.name);
-      
+    },
+    editSheet(){
+      Swal.fire({
+        title: 'Add user to sheet',
+        input: 'text',
+        confirmButtonText: 'Add'
+      }).then((result) => {
+        if(result.isConfirmed){
+          console.log(result.value, this.playerStore.sheetName);
+          socket.emit("addUserAccess", result.value, this.playerStore.sheetName);
+        }
+      })
     }
   },
   computed: {
@@ -50,6 +59,7 @@ export default {
       <button @click="populatePlayerSheet(value)"><b v-if="selectedSheet === value">*</b>{{ value }}</button>
     </template>
     <button @click="promptName()">Add Sheet</button>
+    <button @click="editSheet()">EDIT GEAR</button>
   </div>
 </template>
 
