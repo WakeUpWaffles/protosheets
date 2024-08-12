@@ -29,6 +29,9 @@ export async function validateSession(username, sessionId){
     if(session.length === 0){
         return null;
     }
+    if(session[session.length - 1].expiration < Date.now()){
+        return null;
+    }
     let userStrPath = '$[?(@.username == "' + username + '")]'
     //let user = users.find(usr => usr.username === username);
     let user = await client.json.get('users', {
