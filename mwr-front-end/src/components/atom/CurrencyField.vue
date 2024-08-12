@@ -8,7 +8,10 @@ export default {
     title: String
   },
   methods: {
-
+    updateCurrency(event){
+      console.log(event.target.value)
+      this.playerStore.Currencies[this.title] = Number(event.target.value);
+    }
   },
   computed: {
     ...mapStores(usePlayerStore)
@@ -22,7 +25,7 @@ export default {
     <div class="name nameCurrency">
         {{ title }}
     </div>
-    <input class="count inputCurrency" type="text" v-model="playerStore.Currencies[title]">
+    <input class="count inputCurrency" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
   </div>
 </template>
 

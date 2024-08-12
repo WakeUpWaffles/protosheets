@@ -64,7 +64,6 @@ io.on('connection', (socket) => {
   })
 
   socket.on("updateSheet", (state) => {
-    console.log('updating client sheets');
     updateSheet(state);
     socket.to(state.sheetName).volatile.emit("returnSheet", state);
   })
