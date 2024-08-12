@@ -69,6 +69,14 @@ socket.on('loginInvalid', (username) => {
   console.log('Login Invalid for ' + username)
 });
 
+socket.on('updateSheetList', (sheetValue) => {
+  const sheetNames = sheetValue.map(sheet => sheet.sheetName)
+  console.log(sheetNames)
+  userStore.$patch({
+    sheets: sheetNames
+  })
+});
+
 socket.on('returnSheet', (data) => {
   if(
   JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
