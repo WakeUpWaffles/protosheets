@@ -1,7 +1,7 @@
 import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
-import { getSheet, getUserSheets, updateSheet } from './sheet.js'
+import { getSheet, getUserSheets, updateSheet, addSheet } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
 
 const httpServer = createServer()
@@ -67,6 +67,14 @@ io.on('connection', (socket) => {
     console.log('updating client sheets');
     updateSheet(state);
     socket.to(state.sheetName).volatile.emit("returnSheet", state);
+  })
+
+  socket.on("createSheet", (userId, sheetId) => {
+    console.log("Adding Sheet: " + sheetId, "for ", userId)
+    addSheet(userId, sheetId);
+    getUserSheets(userId).then(userSheets => {
+      socket.emit("updateSheetList", userSheets)
+    })
   })
 
   socket.on("disconnect", () => {
