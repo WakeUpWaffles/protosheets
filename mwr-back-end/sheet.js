@@ -38,6 +38,87 @@ export function updateSheet(newSheet){
 
 
 export function addSheet(userId, sheetId) {
-    
+    console.log("adding", sheetId);
+    let blankSheet = {
+        "sheetName": sheetId,
+        "proficiencyBonus": 0,
+        "scores": {
+            "Strength": {
+                "score": 10,
+                "proficiencies": {
+                    "Save": false,
+                    "Athletics": false
+                }
+            },
+            "Dexterity": {
+                "score": 10,
+                "proficiencies": {
+                    "Save": false,
+                    "Acrobatics": false,
+                    "Sealth": false,
+                    "SlightOfHand": false
+                }
+            },
+            "Constitution": {
+                "score": 10,
+                "proficiencies": {
+                    "Save": false
+                }
+            },
+            "Inteligence": {
+                "score": 10,
+                "proficiencies": {
+                    "Save": false,
+                    "Arcana": false,
+                    "Nature": false,
+                    "History": false,
+                    "Religion": false,
+                    "Investigation": false
+                }
+            },
+            "Wisdom": {
+                "score": 10,
+                "proficiencies": {
+                    "Save": false,
+                    "AnimalHandling": false,
+                    "Medicine": false,
+                    "Insight": false,
+                    "Perception": false,
+                    "Survival": false
+                }
+            },
+            "Charisma": {
+                "score": 10,
+                "proficiencies": {
+                    "Save": false,
+                    "Deception": false,
+                    "Peformance": false,
+                    "Intimidation": false,
+                    "Persuasion": false
+                }
+            }
+        },
+        "Inventory": [],
+        "BackStory": {},
+        "Currencies": {
+            "Copper": 0,
+            "Silver": 0,
+            "Gold": 0,
+            "Platinum": 0,
+        },
+        "Trackers": {},
+        "lastUpdatedBy": "",
+        "accessableBy": [
+            userId
+        ]
+    }
+    client.json.ARRAPPEND('sheets', '$', blankSheet);
+    return true;
+}
+
+export function addUserAccess(userId, sheetId) {
+    client.json.ARRAPPEND('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy', userId).then(result => {
+        
+    });
 }
 
