@@ -16,9 +16,10 @@ export default {
 
   },
   methods: {
-    populatePlayerSheet(sheetId){
-      socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, sheetId);
-      this.selectedSheet = sheetId;
+    populatePlayerSheet(e) {
+      console.log("e", e.target.value);
+      socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, e.target.value);
+      this.selectedSheet = e.target.value;
       //when switching sheets, defaults to general tab
       this.userStore.setCurrentTab('general');
     },
@@ -55,11 +56,13 @@ export default {
 
 <template>
   <div id="sheetList">
+    <select @change="populatePlayerSheet">
     <template v-for="[key,value] in Object.entries(userStore.sheets)">
-      <button @click="populatePlayerSheet(value)"><b v-if="selectedSheet === value">*</b>{{ value }}</button>
+      <option><b v-if="selectedSheet === value">*</b>{{ value }}</option>
     </template>
+    </select>
     <button @click="promptName()">Add Sheet</button>
-    <button @click="editSheet()">EDIT GEAR</button>
+    <button @click="editSheet()">Add Editor</button>
   </div>
 </template>
 

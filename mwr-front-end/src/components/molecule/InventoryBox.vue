@@ -72,6 +72,7 @@ export default {
     justify-content: end;
     align-items: center;
     height: 85%;
+    border: 1px solid white;
 }
 .fontSize{
   font: medium;

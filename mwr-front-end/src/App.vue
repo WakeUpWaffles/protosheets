@@ -59,56 +59,122 @@ function updateBackstory(newContent, oldContent, source){
         {{ userStore.username }}
         <button @click="logout">Logout</button>
       </div>
-      
       <SheetList></SheetList>
-    </div>
-    <div>
-      <SheetTabList></SheetTabList>
     </div>
     
   </header>
 
   <main>
-    <div id="topSection" v-if="currentTab === 'general' && playerStore.proficiencyBonus !== NaN">
+    <!-- Left Column Content -->
+    <div id='leftCol'>
       <ScoreBox></ScoreBox>
-      <div id="centerBar">
-        <CurrencyBox></CurrencyBox>
-        <TrackerBox></TrackerBox>
-        <InventoryBox></InventoryBox>
-      </div>
-      
-      <div id="sideBar">
-        <NoteBox></NoteBox>
-      </div>
-      
     </div>
-    <div class="backstory" v-if="currentTab === 'backstory' && playerStore.proficiencyBonus !== NaN">
-      <TextEditor/>
+
+    <!-- Center Column Content -->
+    <div id="centerCol">
+      <!-- Center Column Top Row - Global Sheet Information -->
+      <div id="centerColTopRow">
+        <span>Character Name</span> | <span>Class</span> | <span>Campaign</span>
+      </div>
+      <!-- Center Column Tab List - Sheet Tabs -->
+      <div id="centerColTabs">
+        <SheetTabList></SheetTabList>
+      </div>
+      <!-- Center Column Tab Content - Selected Tab Content -->
+      <div id="centerColTabContent">
+        <!-- General Tab -->
+        <div id="sheetTabGeneral" class='centerColContentTab' v-if="currentTab === 'general' && playerStore.proficiencyBonus !== NaN">
+          <CurrencyBox></CurrencyBox>
+          <TrackerBox></TrackerBox>
+          <InventoryBox></InventoryBox>
+        </div>
+        
+        <!-- Backstory Tab -->
+        <div id="sheetTabBackstory" class='centerColContentTab' v-if="currentTab === 'backstory' && playerStore.proficiencyBonus !== NaN">
+          <TextEditor/>
+        </div>
+      </div>
     </div>
+
   </main>
 </template>
 
 <style scoped>
-#sideBar{
-  display: flex;
-  flex-direction: column;
-  
-  width: 20%;
-}
 
-#centerBar{
-  display: flex;
-  flex-direction: column;
-  width: 45%;
-  height: 100vh;
-}
+/* Page sections */
+/* These hard define size of each section. % & em values for all subsections */
 
-#topSection{
+header, main {
+  width: 100vw;
   display: flex;
   flex-direction: row;
-  justify-content: space-around;
+
+  --colMargin: 0.5em;
+  --leftColWidth: 15em;
+  --centerColTabsHeight: 2em;
+  --centerColTopRowHeight: 5em;
 }
 
+header {
+  height: 10vh;
+}
+
+main {
+  height: 90vh;
+}
+
+/* Column Sections */
+#leftCol, #centerCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: calc(100% - (var(--colMargin) * 2));
+  margin-top: var(--colMargin);
+  margin-bottom: var(--colMargin);
+}
+
+#leftCol {
+  width: var(--leftColWidth);
+  margin: var(--colMargin);
+  background-color: green;
+}
+
+#centerCol{
+  width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
+  margin-right: var(--colMargin);
+  background-color: red;
+}
+
+/* Center Col Layout - prefix 'centerCol' */
+#centerColTabContent, #centerColTabs, #centerColTopRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+}
+
+#centerColTopRow {
+  height: var(--centerColTopRowHeight);
+  background-color: blue;
+}
+
+#centerColTabs {
+  height: var(--centerColTabsHeight);
+}
+
+#centerColTabContent {
+  height: calc(100% - var(--centerColTopRowHeight) - var(--centerColTabsHeight));
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: gray;
+}
+
+/* Sheet Tabs */
+.centerColContentTab {
+  width: 100%;
+  height: 100%;
+}
+
+/* Header Styling */
 #headerSection{
   display: flex;
   flex-direction: column;
@@ -122,11 +188,6 @@ function updateBackstory(newContent, oldContent, source){
 
 header {
   line-height: 1.5;
-}
-
-.backstory{
-  width: 95vw;
-  height: 85vh;
 }
 
 .logo {
@@ -150,5 +211,11 @@ header {
     place-items: flex-start;
     flex-wrap: wrap;
   }
+}
+
+/* Text Editor Layout */
+TextEditor {
+  width: 100%;
+  height: 100%;
 }
 </style>
