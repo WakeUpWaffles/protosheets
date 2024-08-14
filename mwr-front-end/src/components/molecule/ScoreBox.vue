@@ -35,7 +35,6 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-around;
   border: 1px solid white;
   overflow-x: hidden;
   overflow-y: auto;
