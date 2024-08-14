@@ -13,6 +13,7 @@ import TextEditor from './components/atom/TextEditor.vue';
 import CurrencyBox from './components/molecule/CurrencyBox.vue';
 import NoteBox from './components/molecule/NoteBox.vue';
 import TrackerBox from './components/molecule/TrackerBox.vue';
+import GearTab from './components/molecule/GearTab.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -48,8 +49,14 @@ function updateBackstory(newContent, oldContent, source){
 </script>
 
 <template>
-  <header id="headerSection">
-    <div id="headerMain">
+  <header id="headerRow">
+    <div id="headerRowColLeft">
+      ProtoSheets
+    </div>
+    <div id="headerRowColCenter">
+      <SheetList></SheetList>
+    </div>
+    <div id="headerRowColRight">
       <div v-if="!hasSessionId">
         <input type="text" v-model="username">
         <input type="text" v-model="password">
@@ -59,9 +66,7 @@ function updateBackstory(newContent, oldContent, source){
         {{ userStore.username }}
         <button @click="logout">Logout</button>
       </div>
-      <SheetList></SheetList>
     </div>
-    
   </header>
 
   <main>
@@ -82,15 +87,29 @@ function updateBackstory(newContent, oldContent, source){
       </div>
       <!-- Center Column Tab Content - Selected Tab Content -->
       <div id="centerColTabContent">
-        <!-- General Tab -->
-        <div id="sheetTabGeneral" class='centerColContentTab' v-if="currentTab === 'general' && playerStore.proficiencyBonus !== NaN">
-          <CurrencyBox></CurrencyBox>
-          <TrackerBox></TrackerBox>
-          <InventoryBox></InventoryBox>
+
+        <!-- Weapons Tab -->
+        <div id="sheetTabWeapons" class='centerColContentTab' v-if="currentTab === 'weapons' && playerStore.proficiencyBonus !== NaN">
+          Weapons tab
+        </div>
+
+        <!-- Weapons Tab -->
+        <div id="sheetTabSpells" class='centerColContentTab' v-if="currentTab === 'spells' && playerStore.proficiencyBonus !== NaN">
+          Spells tab
+        </div>
+
+        <!-- Gear Tab -->
+        <div id="sheetTabGear" class='centerColContentTab' v-if="currentTab === 'gear' && playerStore.proficiencyBonus !== NaN">
+          <GearTab></GearTab>
+        </div>
+
+        <!-- Pets Tab -->
+        <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
+          Pets tab
         </div>
         
-        <!-- Backstory Tab -->
-        <div id="sheetTabBackstory" class='centerColContentTab' v-if="currentTab === 'backstory' && playerStore.proficiencyBonus !== NaN">
+        <!-- Details Tab -->
+        <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
           <TextEditor/>
         </div>
       </div>
@@ -109,6 +128,7 @@ header, main {
   display: flex;
   flex-direction: row;
 
+  /* CSS vars */
   --colMargin: 0.5em;
   --leftColWidth: 15em;
   --centerColTabsHeight: 2em;
@@ -116,14 +136,15 @@ header, main {
 }
 
 header {
-  height: 10vh;
+  height: 7vh;
 }
 
 main {
-  height: 90vh;
+  height: 93vh;
 }
 
-/* Column Sections */
+/* Page Sections */
+
 #leftCol, #centerCol {
   display: flex;
   flex-direction: column;
@@ -143,6 +164,11 @@ main {
   width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
   margin-right: var(--colMargin);
   background-color: red;
+}
+
+#headerRow{
+  display: flex;
+  flex-direction: row;
 }
 
 /* Center Col Layout - prefix 'centerCol' */
@@ -175,42 +201,32 @@ main {
 }
 
 /* Header Styling */
-#headerSection{
-  display: flex;
-  flex-direction: column;
-}
-
-#headerMain{
+#headerRowColCenter, #headerRowColLeft, #headerRowColRight {
   display: flex;
   flex-direction: row;
-  justify-content: left;
+  width: calc(100% / 3);
+  border: 1px solid green;
+  background-color: darkgreen;
+  margin-top: var(--colMargin);
+  align-items: center;
 }
 
-header {
-  line-height: 1.5;
+#headerRowColLeft {
+  justify-content: left;
+  margin-left: var(--colMargin);
+}
+
+#headerRowColRight {
+  justify-content: right;
+  margin-right: var(--colMargin);
+}
+#headerRowColCenter {
+  justify-content: center;
 }
 
 .logo {
   display: block;
   margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
 }
 
 /* Text Editor Layout */
