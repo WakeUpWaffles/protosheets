@@ -12,9 +12,7 @@ export const usePlayerStore = defineStore('player', {
             scores: {
                 
             },
-            Inventory: {
-
-            },
+            Inventory: [],
             Backstory: {
                 
             },
@@ -27,7 +25,18 @@ export const usePlayerStore = defineStore('player', {
         }
     },
     getters: {
-
+        weightSum(state) {
+            let sum = 0
+            for (let item of state.Inventory){
+                sum += item.count * item.weight;
+            }
+            return sum;
+        },
+        weightMax(state) {
+            if(state.scores.Strength){
+                return state.scores.Strength.score * 10;
+            }
+        }
     },
     actions: {
 

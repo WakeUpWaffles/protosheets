@@ -61,6 +61,7 @@ export default {
         <input class="fontSize number weight" type="text" v-model="weight">lbs
         <button class="fontSize notes" @click="addItem()">Add</button>
         <div class="space"></div>
+        {{ playerStore.weightSum }} of {{ playerStore.weightMax }}
     </div>
   </div>
 </template>
