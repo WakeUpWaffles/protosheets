@@ -10,6 +10,8 @@ const io = new Server(httpServer, {
     origin: [
       "http://localhost:5173",
       "https://localhost:5173",
+      "http://protosheets.com",
+      "http://www.protosheets.com",
     ]
   }
 })
