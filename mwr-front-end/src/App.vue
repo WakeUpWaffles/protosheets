@@ -1,18 +1,14 @@
 <script setup>
-import { reactive, computed } from 'vue';
-import ScoreField from './components/atom/ScoreField.vue';
+import { computed } from 'vue';
 import ScoreBox from './components/molecule/ScoreBox.vue';
-import InventoryBox from './components/molecule/InventoryBox.vue';
-import TheWelcome from './components/TheWelcome.vue';
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/socket";
 import SheetList from './components/molecule/SheetList.vue';
 import SheetTabList from './components/molecule/SheetTabList.vue';
 import TextEditor from './components/atom/TextEditor.vue';
-import CurrencyBox from './components/molecule/CurrencyBox.vue';
-import NoteBox from './components/molecule/NoteBox.vue';
-import TrackerBox from './components/molecule/TrackerBox.vue';
+import GearTab from './components/molecule/GearTab.vue';
+import WeaponTab from './components/molecule/WeaponTab.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -48,8 +44,14 @@ function updateBackstory(newContent, oldContent, source){
 </script>
 
 <template>
-  <header id="headerSection">
-    <div id="headerMain">
+  <header id="headerRow">
+    <div id="headerRowColLeft">
+      ProtoSheets
+    </div>
+    <div id="headerRowColCenter">
+      <SheetList></SheetList>
+    </div>
+    <div id="headerRowColRight">
       <div v-if="!hasSessionId">
         <input type="text" v-model="username">
         <input type="text" v-model="password">
@@ -59,74 +61,172 @@ function updateBackstory(newContent, oldContent, source){
         {{ userStore.username }}
         <button @click="logout">Logout</button>
       </div>
-      
-      <SheetList></SheetList>
     </div>
-    <div>
-      <SheetTabList></SheetTabList>
-    </div>
-    
   </header>
 
   <main>
-    <div id="topSection" v-if="currentTab === 'general' && playerStore.proficiencyBonus !== NaN">
+    <!-- Left Column Content -->
+    <div id='leftCol'>
       <ScoreBox></ScoreBox>
-      <div id="centerBar">
-        <CurrencyBox></CurrencyBox>
-        <TrackerBox></TrackerBox>
-        <InventoryBox></InventoryBox>
-      </div>
-      
-      <div id="sideBar">
-        <NoteBox></NoteBox>
-      </div>
-      
     </div>
-    <div class="backstory" v-if="currentTab === 'backstory' && playerStore.proficiencyBonus !== NaN">
-      <TextEditor/>
+
+    <!-- Center Column Content -->
+    <div id="centerCol">
+      <!-- Center Column Top Row - Global Sheet Information -->
+      <div id="centerColTopRow">
+        <span>Character Name</span> | <span>Class</span> | <span>Campaign</span>
+      </div>
+      <!-- Center Column Tab List - Sheet Tabs -->
+      <div id="centerColTabs">
+        <SheetTabList></SheetTabList>
+      </div>
+      <!-- Center Column Tab Content - Selected Tab Content -->
+      <div id="centerColTabContent">
+
+        <!-- Weapons Tab -->
+        <div id="sheetTabWeapons" class='centerColContentTab' v-if="currentTab === 'weapons' && playerStore.proficiencyBonus !== NaN">
+          <WeaponTab></WeaponTab>
+        </div>
+
+        <!-- Armor Tab -->
+        <div id="sheetTabArmor" class='centerColContentTab' v-if="currentTab === 'armor' && playerStore.proficiencyBonus !== NaN">
+          Armor tab
+        </div>
+
+        <!-- Weapons Tab -->
+        <div id="sheetTabSpells" class='centerColContentTab' v-if="currentTab === 'spells' && playerStore.proficiencyBonus !== NaN">
+          Spells tab
+        </div>
+
+        <!-- Gear Tab -->
+        <div id="sheetTabGear" class='centerColContentTab' v-if="currentTab === 'gear' && playerStore.proficiencyBonus !== NaN">
+          <GearTab></GearTab>
+        </div>
+
+        <!-- Pets Tab -->
+        <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
+          Pets tab
+        </div>
+        
+        <!-- Details Tab -->
+        <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
+          <TextEditor/>
+        </div>
+
+        <!-- Profession Tab -->
+        <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
+          Profession tab
+        </div>
+      </div>
     </div>
+
   </main>
 </template>
 
 <style scoped>
-#sideBar{
-  display: flex;
-  flex-direction: column;
-  
-  width: 20%;
-}
 
-#centerBar{
-  display: flex;
-  flex-direction: column;
-  width: 45%;
-  height: 100vh;
-}
+/* Page sections */
+/* These hard define size of each section. % & em values for all subsections */
 
-#topSection{
+header, main {
+  width: 100vw;
   display: flex;
   flex-direction: row;
-  justify-content: space-around;
-}
 
-#headerSection{
-  display: flex;
-  flex-direction: column;
-}
-
-#headerMain{
-  display: flex;
-  flex-direction: row;
-  justify-content: left;
+  /* CSS vars */
+  --colMargin: 0.5em;
+  --leftColWidth: 15em;
+  --centerColTabsHeight: 2em;
+  --centerColTopRowHeight: 5em;
 }
 
 header {
-  line-height: 1.5;
+  height: 7vh;
 }
 
-.backstory{
-  width: 95vw;
-  height: 85vh;
+main {
+  height: 93vh;
+}
+
+/* Page Sections */
+
+#leftCol, #centerCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: calc(100% - (var(--colMargin) * 2));
+  margin-top: var(--colMargin);
+  margin-bottom: var(--colMargin);
+}
+
+#leftCol {
+  width: var(--leftColWidth);
+  margin: var(--colMargin);
+  background-color: green;
+}
+
+#centerCol{
+  width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
+  margin-right: var(--colMargin);
+  background-color: red;
+}
+
+#headerRow{
+  display: flex;
+  flex-direction: row;
+}
+
+/* Center Col Layout - prefix 'centerCol' */
+#centerColTabContent, #centerColTabs, #centerColTopRow {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+}
+
+#centerColTopRow {
+  height: var(--centerColTopRowHeight);
+  background-color: blue;
+}
+
+#centerColTabs {
+  height: var(--centerColTabsHeight);
+}
+
+#centerColTabContent {
+  height: calc(100% - var(--centerColTopRowHeight) - var(--centerColTabsHeight));
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: gray;
+}
+
+/* Sheet Tabs */
+.centerColContentTab {
+  width: 100%;
+  height: 100%;
+}
+
+/* Header Styling */
+#headerRowColCenter, #headerRowColLeft, #headerRowColRight {
+  display: flex;
+  flex-direction: row;
+  width: calc(100% / 3);
+  border: 1px solid green;
+  background-color: darkgreen;
+  margin-top: var(--colMargin);
+  align-items: center;
+}
+
+#headerRowColLeft {
+  justify-content: left;
+  margin-left: var(--colMargin);
+}
+
+#headerRowColRight {
+  justify-content: right;
+  margin-right: var(--colMargin);
+}
+#headerRowColCenter {
+  justify-content: center;
 }
 
 .logo {
@@ -134,21 +234,9 @@ header {
   margin: 0 auto 2rem;
 }
 
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
+/* Text Editor Layout */
+TextEditor {
+  width: 100%;
+  height: 100%;
 }
 </style>

@@ -50,11 +50,6 @@ export default {
 
 <template>
   <div id="inventoryBox">
-    <div class="itemsBox">
-      <template v-for="data in inv" :key="data.id">
-        <ItemRow :name="data.name" :data="data" @zeroed="removeItem(data.id)"></ItemRow>
-      </template>
-    </div>
     <div class="item">
         <input class="fontSize name" type="text" v-model="name">
         #<input class="fontSize number count" type="text" v-model="count">
@@ -62,6 +57,15 @@ export default {
         <button class="fontSize notes" @click="addItem()">Add</button>
         <div class="space"></div>
         {{ playerStore.weightSum }} of {{ playerStore.weightMax }}
+    </div>
+    <div class="buttonRow">
+      <button class="fontSize notes">Add New Item</button>
+      <button class="fontSize notes">Add New Storage</button>
+    </div>
+    <div class="itemsBox">
+      <template v-for="data in inv" :key="data.id">
+        <ItemRow :name="data.name" :data="data" @zeroed="removeItem(data.id)"></ItemRow>
+      </template>
     </div>
   </div>
 </template>
@@ -72,8 +76,9 @@ export default {
     flex-direction: column;
     justify-content: end;
     align-items: center;
-    height: 85%;
+    border: 1px solid white;
 }
+
 .fontSize{
   font: medium;
 }
@@ -83,10 +88,17 @@ export default {
 }
 
 .itemsBox{
+  display: flex;
   border: 2px solid white;
-  overflow-y: scroll;
+  overflow-y: auto;
   overflow-x: hidden;
-  height: 100%
+  height: 100%;
+  width: 100%;
+}
+
+ItemRow {
+  display: flex;
+  width: auto;
 }
 
 </style>
