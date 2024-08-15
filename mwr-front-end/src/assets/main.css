@@ -38,11 +38,11 @@
     padding: 10px;
 }
 
-    .icon-box:hover{
-        transform: scale(1.1);
-        color: chartreuse;
-        transition: transform 0.25s;
-    }
+.icon-box:hover{
+    transform: scale(1.1);
+    color: chartreuse;
+    transition: transform 0.25s;
+}
 
 .icon-padding{
     margin: 10px;
