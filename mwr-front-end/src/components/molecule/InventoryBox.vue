@@ -67,8 +67,8 @@ export default {
       <button class="btnMajor" @click="promptAddContainer">Add New Storage</button>
     </div>
     <div class="row centered" style='margin-bottom: 1em;'>
-        <input class="name" type="text" v-model="container">
-        <input class="name" type="text" v-model="name">
+        <input class="name" type="text" v-model="container" placeholder="Container Name...">
+        <input class="name" type="text" v-model="name" placeholder="Item Name...">
         #<input class="number count" type="text" v-model="count">
         <input class="number weight" type="text" v-model="weight">lbs
         <div class="space"></div>
