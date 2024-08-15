@@ -16,7 +16,7 @@ export default {
 </script>
 
 <template>
-    <div id="gearTab">        
+    <div id="gearTab" class="tab flexCol">        
         <CurrencyBox></CurrencyBox>
         <TrackerBox></TrackerBox>
         <InventoryBox></InventoryBox>

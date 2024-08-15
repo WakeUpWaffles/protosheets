@@ -38,46 +38,14 @@ export default {
     margin-bottom: var(--colMargin);
 }
 
-.row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 100%;
-    align-items: center;
-}
-
-.rowIcon {
-    height: 1.5em;
-    filter: invert();
-    margin: 0.2em;
-}
-
 .statText {
     font-size: 20px;
     color: white;
     font-style: italic;
 }
 
-.bold {
-    color: white;
-    font-style: normal;
-    font-weight: bold;
-    margin-right: 1em;
-    margin-left: 0.3em;
-}
-
 .wepName {
     margin-right: 1em;
 }
-
-.btnRow {
-    font-size: 15px;
-    color: white;
-    background-color: black;
-    padding: 2px 20px;
-    margin: 5px 15px 5px 0px;
-}
-
-.attrBox:hover, .selectable:hover { cursor:pointer; }
 
 </style>

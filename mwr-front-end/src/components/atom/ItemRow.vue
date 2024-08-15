@@ -17,10 +17,6 @@ export default {
     updateCount(event){
       const c = Number(event.target.value);
       this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).count = c;
-      // On 0 remove functionality disabled since trashcan was added.
-      // if(c === 0){
-      //   this.$emit('zeroed')
-      // }
     },
     updateWeight(event){
       this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).weight = Number(event.target.value);
@@ -88,18 +84,6 @@ export default {
   font-size: small;
   display: block;
   overflow: visible;
-}
-
-.fontSize{
-  font: medium;
-}
-
-.inv-icon {
-  display: flex;
-  & img {
-    height: 1.15em;
-    margin: 20px 20px 20px 0px;
-  }
 }
 
 .notes {

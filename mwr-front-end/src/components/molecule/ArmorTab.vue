@@ -14,7 +14,7 @@ export default {
 </script>
 
 <template>
-    <div id="armorTab">
+    <div id="armorTab" class="tab flexRow">
         <div class="bodyBlock">
             <img src="../../assets/bodyoutline.png">
             <div class="part head"></div>
@@ -25,8 +25,8 @@ export default {
             <div class="part rightleg"></div>
         </div>
         <div class="armorPiecesSection">
-            <div class="btnRow">
-                <button>Add Armor</button>
+            <div class="row centered">
+                <button class="btnMajor">Add Armor</button>
             </div>
             <ArmorRow></ArmorRow>
         </div>
@@ -34,13 +34,6 @@ export default {
 </template>
 
 <style scoped>
-
-#armorTab {
-    padding: var(--colMargin);
-    display: flex;
-    height: 100%;
-    width: 100%;
-}
 
 .bodyBlock {
     height: 100%;

@@ -5,6 +5,7 @@ import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
 import { reactive } from 'vue';
+import Swal from 'sweetalert2';
 
 
 export default {
@@ -26,7 +27,7 @@ export default {
   methods: {
     addItem(){
         if(!this.playerStore.Inventory.find(cont => cont.name === this.container)){
-          this.playerStore.addContainer(this.container);
+          return; // Moved container creation to button
         }
         this.playerStore.addItem(this.container, this.name, this.count, this.weight);
         this.container = '';
@@ -36,7 +37,18 @@ export default {
     },
     removeItem(container, id){
       this.playerStore.Inventory.find(cont => cont.name === container).items = this.playerStore.Inventory.find(cont => cont.name===container).items.filter(item => item.id !== id);
-    }
+    },
+    promptAddContainer(){
+      Swal.fire({
+        title: "Container Name (cannot be changed later currently)",
+        input: "text",
+        confirmButtonText: "Add"
+      }).then((result) => {
+        if(result.isConfirmed){
+          this.playerStore.addContainer(result.value);
+        }
+      })
+    },
   },
   computed: {
     ...mapStores(usePlayerStore),
@@ -50,29 +62,36 @@ export default {
 
 <template>
   <div id="inventoryBox">
-    <div class="itemsBox">
-      <template v-for="data in inv" :key="data.id">
-        <template v-for="item in data.items" :key="item.id">
-          <ItemRow :name="data.name + item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)"></ItemRow>
-        </template>
-      </template>
+    <div class="row centered">
+      <button class="btnMajor" @click="addItem()">Add New Item</button>
+      <button class="btnMajor" @click="promptAddContainer">Add New Storage</button>
     </div>
-    <div class="item">
-        <input class="fontSize name" type="text" v-model="container">
-        <input class="fontSize name" type="text" v-model="name">
-        #<input class="fontSize number count" type="text" v-model="count">
-        <input class="fontSize number weight" type="text" v-model="weight">lbs
-        <button class="fontSize notes" @click="addItem()">Add</button>
+    <div class="row centered" style='margin-bottom: 1em;'>
+        <input class="name" type="text" v-model="container">
+        <input class="name" type="text" v-model="name">
+        #<input class="number count" type="text" v-model="count">
+        <input class="number weight" type="text" v-model="weight">lbs
         <div class="space"></div>
         {{ playerStore.weightSum }} of {{ playerStore.weightMax }}
     </div>
-    <div class="buttonRow">
-      <button class="fontSize notes">Add New Item</button>
-      <button class="fontSize notes">Add New Storage</button>
-    </div>
-    <div class="itemsBox">
+
+    <!-- Start Inventory Wrapper -->
+    <div class="inventoryWrapper">
+      <!-- Start For-Loop of Container Wrappers -->
       <template v-for="data in inv" :key="data.id">
-        <ItemRow :name="data.name" :data="data" @zeroed="removeItem(data.id)"></ItemRow>
+        <!-- Add Container -->
+        <div class='containerWrapper'>
+          <div class='row'>
+            <span class="containerName bold">{{ data.name }}</span>
+            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg">
+            <img class="rowIcon selectable" src="../../assets/icons/trash.svg">
+          </div>
+          <!-- Start For-Loop of Items in Container -->
+          <template v-for="item in data.items" :key="item.id">
+            <!-- Add item -->
+            <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)"></ItemRow>
+          </template>
+        </div>
       </template>
     </div>
   </div>
@@ -87,26 +106,25 @@ export default {
     border: 1px solid white;
 }
 
-.fontSize{
-  font: medium;
-}
-
-.space{
-  width: 56px;
-}
-
-.itemsBox{
+.inventoryWrapper{
   display: flex;
-  border: 2px solid white;
+  flex-direction: column;
+  border: 2px solid red;
   overflow-y: auto;
   overflow-x: hidden;
   height: 100%;
   width: 100%;
 }
 
-ItemRow {
+.containerWrapper {
   display: flex;
-  width: auto;
+  flex-direction: column;
+  border: 1px solid blue;
+  margin-bottom: 1em;
+}
+
+.space {
+  width: 3em;
 }
 
 </style>
