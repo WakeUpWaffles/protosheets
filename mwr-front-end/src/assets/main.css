@@ -51,3 +51,31 @@
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
 }
+
+/* Global CSS */
+
+:root {
+  /* Sizing vars */
+  --colMargin: 0.5em;
+  --leftColWidth: 15em;
+  --centerColTabsHeight: 2em;
+  --centerColTopRowHeight: 5em;
+}
+
+.itemAttrBox {
+    font-size: 15px;
+    color: white;
+    background-color: darkgray;
+    padding: 2px 20px;
+    margin: 5px 15px 5px 0px;
+}
+
+.itemEquipped {
+    background-color: blue;
+    font-weight: bold;
+}
+
+.itemUnequipped {
+    background-color: darkred;
+    font-weight: bold;
+}

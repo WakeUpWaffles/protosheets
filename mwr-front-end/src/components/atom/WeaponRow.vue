@@ -20,11 +20,11 @@ export default {
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
-            <div class="attrBox wepActive">Equipped</div>
-            <div class="attrBox wepInactive">Unequipped</div>
-            <div class="attrBox">Blunt</div>
-            <div class="attrBox">Steel</div>
-            <div class="attrBox">Crit on 19</div>
+            <div class="itemAttrBox itemEquipped">Equipped</div>
+            <div class="itemAttrBox itemUnequipped">Unequipped</div>
+            <div class="itemAttrBox">Blunt</div>
+            <div class="itemAttrBox">Steel</div>
+            <div class="itemAttrBox">Crit on 19</div>
         </div>
         <div class="row">
             <button class="btnRow">Edit</button>
@@ -82,30 +82,12 @@ export default {
     margin-right: 1em;
 }
 
-.attrBox {
-    font-size: 15px;
-    color: white;
-    background-color: darkgray;
-    padding: 2px 20px;
-    margin: 5px 15px 5px 0px;
-}
-
 .btnRow {
     font-size: 15px;
     color: white;
     background-color: black;
     padding: 2px 20px;
     margin: 5px 15px 5px 0px;
-}
-
-.wepActive {
-    background-color: blue;
-    font-weight: bold;
-}
-
-.wepInactive {
-    background-color: darkred;
-    font-weight: bold;
 }
 
 .attrBox:hover, .selectable:hover { cursor:pointer; }

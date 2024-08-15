@@ -9,6 +9,7 @@ import SheetTabList from './components/molecule/SheetTabList.vue';
 import TextEditor from './components/atom/TextEditor.vue';
 import GearTab from './components/molecule/GearTab.vue';
 import WeaponTab from './components/molecule/WeaponTab.vue';
+import ArmorTab from './components/molecule/ArmorTab.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -90,7 +91,7 @@ function updateBackstory(newContent, oldContent, source){
 
         <!-- Armor Tab -->
         <div id="sheetTabArmor" class='centerColContentTab' v-if="currentTab === 'armor' && playerStore.proficiencyBonus !== NaN">
-          Armor tab
+          <ArmorTab></ArmorTab>
         </div>
 
         <!-- Weapons Tab -->
@@ -132,12 +133,6 @@ header, main {
   width: 100vw;
   display: flex;
   flex-direction: row;
-
-  /* CSS vars */
-  --colMargin: 0.5em;
-  --leftColWidth: 15em;
-  --centerColTabsHeight: 2em;
-  --centerColTopRowHeight: 5em;
 }
 
 header {
