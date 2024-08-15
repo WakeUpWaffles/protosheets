@@ -53,7 +53,7 @@ export default {
     <input class="fontSize number weight" type="text" :value="data.weight" @change="updateWeight">lbs
     <input class="fontSize notes" type="text" :value="data.notes" @change="updateNotes">
     <div class="inv-icon">
-      <img src="../../assets/trash.svg" @click="deleteItem">
+      <img src="../../assets/icons/trash.svg" @click="deleteItem">
     </div>
     <!-- <div class="dropdown">
       <div class="icon-box " @click="moreDropdown()">

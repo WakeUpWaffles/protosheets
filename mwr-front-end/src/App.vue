@@ -1,19 +1,14 @@
 <script setup>
-import { reactive, computed } from 'vue';
-import ScoreField from './components/atom/ScoreField.vue';
+import { computed } from 'vue';
 import ScoreBox from './components/molecule/ScoreBox.vue';
-import InventoryBox from './components/molecule/InventoryBox.vue';
-import TheWelcome from './components/TheWelcome.vue';
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/socket";
 import SheetList from './components/molecule/SheetList.vue';
 import SheetTabList from './components/molecule/SheetTabList.vue';
 import TextEditor from './components/atom/TextEditor.vue';
-import CurrencyBox from './components/molecule/CurrencyBox.vue';
-import NoteBox from './components/molecule/NoteBox.vue';
-import TrackerBox from './components/molecule/TrackerBox.vue';
 import GearTab from './components/molecule/GearTab.vue';
+import WeaponTab from './components/molecule/WeaponTab.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -90,7 +85,12 @@ function updateBackstory(newContent, oldContent, source){
 
         <!-- Weapons Tab -->
         <div id="sheetTabWeapons" class='centerColContentTab' v-if="currentTab === 'weapons' && playerStore.proficiencyBonus !== NaN">
-          Weapons tab
+          <WeaponTab></WeaponTab>
+        </div>
+
+        <!-- Armor Tab -->
+        <div id="sheetTabArmor" class='centerColContentTab' v-if="currentTab === 'armor' && playerStore.proficiencyBonus !== NaN">
+          Armor tab
         </div>
 
         <!-- Weapons Tab -->
@@ -111,6 +111,11 @@ function updateBackstory(newContent, oldContent, source){
         <!-- Details Tab -->
         <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
           <TextEditor/>
+        </div>
+
+        <!-- Profession Tab -->
+        <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
+          Profession tab
         </div>
       </div>
     </div>
