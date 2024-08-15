@@ -39,6 +39,22 @@ export const usePlayerStore = defineStore('player', {
         }
     },
     actions: {
-
+        addItem(containerId, itemName, count, weight) {
+            this.Inventory.find(cont => cont.name === containerId).items.push({
+                id: this.sheetName + '-' + containerId + '-' + itemName,
+                name: itemName,
+                count: Number(count),
+                weight: Number(weight),
+                notes: ''
+            })
+        },
+        addContainer(container){
+            this.Inventory.push({
+                id: this.sheetName + '-' + container,
+                name: container,
+                notes: '',
+                items: []
+            })
+        }
     },
 })

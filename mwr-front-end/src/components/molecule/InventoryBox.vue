@@ -12,7 +12,9 @@ export default {
     let name = "";
     let count = '';
     let weight = ''; 
-    return { 
+    let container = '';
+    return {
+        container,
         name,
         count,
         weight
@@ -23,19 +25,17 @@ export default {
   },
   methods: {
     addItem(){
-        this.playerStore.Inventory.push({
-            id: this.playerStore.sheetName + '-' + this.name,
-            name: this.name,
-            count: Number(this.count),
-            weight: Number(this.weight),
-            notes: ''
-        })
+        if(!this.playerStore.Inventory.find(cont => cont.name === this.container)){
+          this.playerStore.addContainer(this.container);
+        }
+        this.playerStore.addItem(this.container, this.name, this.count, this.weight);
+        this.container = '';
         this.name = '';
         this.count = '';
         this.weight = '';
     },
-    removeItem(id){
-      this.playerStore.Inventory = this.playerStore.Inventory.filter(item => item.id !== id);
+    removeItem(container, id){
+      this.playerStore.Inventory.find(cont => cont.name === container).items = this.playerStore.Inventory.find(cont => cont.name===container).items.filter(item => item.id !== id);
     }
   },
   computed: {
@@ -52,10 +52,13 @@ export default {
   <div id="inventoryBox">
     <div class="itemsBox">
       <template v-for="data in inv" :key="data.id">
-        <ItemRow :name="data.name" :data="data" @zeroed="removeItem(data.id)"></ItemRow>
+        <template v-for="item in data.items" :key="item.id">
+          <ItemRow :name="data.name + item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)"></ItemRow>
+        </template>
       </template>
     </div>
     <div class="item">
+        <input class="fontSize name" type="text" v-model="container">
         <input class="fontSize name" type="text" v-model="name">
         #<input class="fontSize number count" type="text" v-model="count">
         <input class="fontSize number weight" type="text" v-model="weight">lbs

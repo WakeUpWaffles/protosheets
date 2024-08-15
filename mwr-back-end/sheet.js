@@ -98,7 +98,14 @@ export function addSheet(userId, sheetId) {
                 }
             }
         },
-        "Inventory": [],
+        "Inventory": [
+            {
+                "id": sheetId + "-Main",
+                "name": "Main",
+                "notes": "",
+                "items": []
+            }
+        ],
         "BackStory": {},
         "Currencies": {
             "Copper": 0,

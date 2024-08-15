@@ -5,30 +5,27 @@ import { usePlayerStore } from '@/stores/player'
 export default {
   props: {
     name: String,
-    data: Object
+    data: Object,
+    container: String
   },
   data() {
     return {
-      componentKey: 0,
       moreShown: false
     };
   },
   methods: {
-    forceRender(){
-      this.componentKey += 1;
-    },
     updateCount(event){
       const c = Number(event.target.value);
-      this.playerStore.Inventory.find(item => item.id === this.data.id).count = c;
+      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).count = c;
       if(c === 0){
         this.$emit('zeroed')
       }
     },
     updateWeight(event){
-      this.playerStore.Inventory.find(item => item.id === this.data.id).weight = Number(event.target.value);
+      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).weight = Number(event.target.value);
     },
     updateNotes(event){
-      this.playerStore.Inventory.find(item => item.id === this.data.id).notes = event.target.value;
+      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).notes = event.target.value;
     },
     moreDropdown(){
       this.moreShown = !this.moreShown;
