@@ -2,11 +2,52 @@
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
+import { useConstantStore } from '../../stores/constant';
 
 
 export default {
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
+    props: {
+        weapon: Object,
+    },
+    methods: {
+        
+    },
+    computed: {
+        ...mapStores(usePlayerStore, useUserStore, useConstantStore),
+        attackCalc(){
+            //attack bonus
+            let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
+            let modVal = 0;
+            if(baseWeapon.properties.includes('finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
+                modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
+            }
+            return modVal;
+        },
+        damageDie(){
+            //dice type to roll
+            return this.constantStore.getWeapon(this.weapon.baseWeapon).baseDieRoll
+        },
+        damageCount(){
+            //number of dice to roll
+            let val = 0;
+            val += this.constantStore.getWeapon(this.weapon.baseWeapon).baseDieCount
+            val += this.constantStore.getMetal(this.weapon.metal).dieIncrease
+            return val;
+        },
+        staticDamage(){
+            //additional damage added to roll
+            let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
+            let modVal = 0;
+            if(baseWeapon.properties.includes('finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
+                modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
+            }
+            modVal += this.constantStore.getMetal(this.weapon.metal).damageBonus
+            return modVal;
+        }
   }
 }
 </script>
@@ -14,16 +55,16 @@ export default {
 <template>
     <div class="weaponRow">
         <div class="row">
-            <span class="wepName">Sword</span>
-            <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">+0</span>
-            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">1d10</span><span class="damType"><sup>[Piercing]</sup></span>
+            <span class="wepName">{{weapon.baseWeapon}}</span>
+            <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
+            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}+{{ staticDamage }}</span><span class="damType"><sup>[Piercing]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
             <div class="attrBox wepActive">Equipped</div>
             <div class="attrBox wepInactive">Unequipped</div>
+            <div class="attrBox">{{ weapon.metal }}</div>
             <div class="attrBox">Blunt</div>
-            <div class="attrBox">Steel</div>
             <div class="attrBox">Crit on 19</div>
         </div>
         <div class="row">

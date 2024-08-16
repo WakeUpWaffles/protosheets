@@ -2,9 +2,11 @@ import { reactive } from "vue";
 import { io } from "socket.io-client";
 import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "./stores/player";
+import { useConstantStore } from "./stores/constant";
 
 let userStore = null;
 let playerStore = null;
+let constantStore = null;
 
 // "undefined" means the URL will be computed from the `window.location` object
 const URL = process.env.NODE_ENV === "production" ? "http://api.protosheets.com" : "http://localhost:3000";
@@ -18,6 +20,7 @@ let lastUpdateTimeout = null;
 socket.on("connect", () => {
     userStore = useUserStore();
     playerStore = usePlayerStore();
+    constantStore = useConstantStore();
 
     // Detect if changes occurring 
     playerStore.$subscribe((mutation, state) => {
@@ -39,7 +42,9 @@ socket.on("connect", () => {
             lastUpdateTime = new Date();
           }, 500)
         }
-    })  
+    }) 
+    
+    socket.emit("getConstants");
 
 });
 
@@ -76,6 +81,15 @@ socket.on('updateSheetList', (sheetValue) => {
     sheets: sheetNames
   })
 });
+
+socket.on('updateConstants', (constants) => {
+  console.log(constants);
+  constantStore.$patch({
+    metals: constants[0],
+    weapons: constants[1],
+    weaponUpgrades: constants[2]
+  })
+})
 
 socket.on('returnSheet', (data) => {
   if(

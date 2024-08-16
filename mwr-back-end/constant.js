@@ -1,0 +1,25 @@
+import axios from 'axios'
+import { createClient } from 'redis';
+const client = createClient({
+    url: process.env.MWR_REDIS_URL
+});
+client.on('error', err => console.log('Redis Client Error', err));
+await client.connect();
+
+
+export function getWeapons() {
+    let strPath = '$'
+    return client.json.get('weapons');
+}
+
+export function getWeaponUpgrades() {
+    let strPath = '$'
+    return client.json.get('weaponUpgrades');
+}
+
+export function getMetals() {
+    let strPath = '$'
+    return client.json.get('metals');
+}
+
+

@@ -21,7 +21,8 @@ export const usePlayerStore = defineStore('player', {
             },
             Trackers: {
                 
-            }
+            },
+            weapons:[]
         }
     },
     getters: {
