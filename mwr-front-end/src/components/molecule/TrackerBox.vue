@@ -30,6 +30,5 @@ export default {
 #trackerBox {
     display:flex;
     flex-direction: row;
-    height: 15%;
 }
 </style>

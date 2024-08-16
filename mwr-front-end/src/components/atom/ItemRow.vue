@@ -45,9 +45,7 @@ export default {
     #<input class="fontSize number count" type="text" :value="data.count" @change="updateCount">
     <input class="fontSize number weight" type="text" :value="data.weight" @change="updateWeight">lbs
     <input class="fontSize notes" type="text" :value="data.notes" @change="updateNotes">
-    <div class="inv-icon">
-      <img src="../../assets/icons/trash.svg" @click="deleteItem">
-    </div>
+    <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteItem">
     <!-- <div class="dropdown">
       <div class="icon-box " @click="moreDropdown()">
         <i class="gg-more-vertical"></i>
