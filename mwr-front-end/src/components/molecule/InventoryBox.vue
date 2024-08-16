@@ -101,7 +101,9 @@ export default {
             <span class="containerName bold">{{ data.name }}</span>
             <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg">
-            <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
+            <div v-if="!data.isMain">
+              <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
+            </div>
           </div>
           <!-- Start For-Loop of Items in Container -->
           <template v-for="item in data.items" :key="item.id">

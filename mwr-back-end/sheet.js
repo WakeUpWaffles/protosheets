@@ -55,8 +55,8 @@ export function addSheet(userId, sheetId) {
                 "proficiencies": {
                     "Save": false,
                     "Acrobatics": false,
-                    "Sealth": false,
-                    "SlightOfHand": false
+                    "Stealth": false,
+                    "Sleight of Hand": false
                 }
             },
             "Constitution": {
@@ -65,7 +65,7 @@ export function addSheet(userId, sheetId) {
                     "Save": false
                 }
             },
-            "Inteligence": {
+            "Intelligence": {
                 "score": 10,
                 "proficiencies": {
                     "Save": false,
@@ -80,7 +80,7 @@ export function addSheet(userId, sheetId) {
                 "score": 10,
                 "proficiencies": {
                     "Save": false,
-                    "AnimalHandling": false,
+                    "Animal Handling": false,
                     "Medicine": false,
                     "Insight": false,
                     "Perception": false,
@@ -103,7 +103,9 @@ export function addSheet(userId, sheetId) {
                 "id": sheetId + "-Main",
                 "name": "Main",
                 "notes": "",
-                "items": []
+                "items": [],
+                "capacity": 100,
+                "isMain": true
             }
         ],
         "BackStory": {},
