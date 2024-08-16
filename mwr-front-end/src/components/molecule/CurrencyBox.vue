@@ -18,7 +18,7 @@ export default {
 </script>
 
 <template>
-  <div id="currencyBox">
+  <div id="currencyBox" class="row centered flexRow">
     <template v-for="[key,value] in Object.entries(playerStore.Currencies)">
       <CurrencyField :title="key"></CurrencyField>
     </template>
@@ -26,9 +26,4 @@ export default {
 </template>
 
 <style scoped>
-#currencyBox {
-    display:flex;
-    flex-direction: row;
-    height: 5%;
-}
 </style>

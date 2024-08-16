@@ -109,7 +109,6 @@ export default {
 .inventoryWrapper{
   display: flex;
   flex-direction: column;
-  border: 2px solid red;
   overflow-y: auto;
   overflow-x: hidden;
   height: 100%;
@@ -119,7 +118,7 @@ export default {
 .containerWrapper {
   display: flex;
   flex-direction: column;
-  border: 1px solid blue;
+  border: 2px solid white;
   margin-bottom: 1em;
 }
 
