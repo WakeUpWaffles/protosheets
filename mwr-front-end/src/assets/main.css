@@ -51,3 +51,87 @@
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
 }
+
+/* Global CSS */
+
+:root {
+  /* Sizing vars */
+  --colMargin: 0.5em;
+  --leftColWidth: 15em;
+  --centerColTabsHeight: 2em;
+  --centerColTopRowHeight: 5em;
+}
+
+.tab {
+    padding: var(--colMargin);
+    display: flex;
+    height: 100%;
+    width: 100%;
+}
+
+.flexRow { flex-direction: row; }
+.flexCol { flex-direction: column; }
+
+.noTop { margin-top: 0!important; }
+.noBottom { margin-bottom: 0!important; }
+
+.itemAttrBox {
+    font-size: 15px;
+    color: white;
+    background-color: darkgray;
+    padding: 2px 20px;
+    margin: 5px 15px 5px 0px;
+}
+
+.itemEquipped {
+    background-color: blue;
+    font-weight: bold;
+}
+
+.itemUnequipped {
+    background-color: darkred;
+    font-weight: bold;
+}
+
+.row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 100%;
+    align-items: center;
+}
+
+.centered {
+    justify-content: center;
+    align-items: center;
+}
+
+.rowIcon {
+    height: 1.5em;
+    filter: invert();
+    margin: 0.2em;
+}
+
+.btn {
+    font-size: 15px;
+    color: white;
+    background-color: black;
+    padding: 2px 20px;
+    margin: 5px 15px 5px 0px;
+}
+
+.btnMajor {
+    font-size: 20px;
+    padding: 10px;
+    margin: var(--colMargin);
+}
+
+.bold {
+    color: white;
+    font-style: normal;
+    font-weight: bold;
+    margin-right: 1em;
+    margin-left: 0.3em;
+}
+
+.attrBox:hover, .selectable:hover { cursor:pointer; }

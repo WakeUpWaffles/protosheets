@@ -14,24 +14,11 @@ export default {
 </script>
 
 <template>
-    <div id="weaponTab">
-        <div class="btnRow">
-            <button>Add Weapon</button>
+    <div id="weaponTab" class="tab flexCol">
+        <div class="row centered">
+            <button class='noTop btnMajor'>Add Weapon</button>
         </div>
+        <WeaponRow></WeaponRow>
         <WeaponRow></WeaponRow>
     </div>
 </template>
-
-
-<style scoped>
-
-.btnRow {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    & button {
-        margin: 1em auto;
-    }
-}
-
-</style>

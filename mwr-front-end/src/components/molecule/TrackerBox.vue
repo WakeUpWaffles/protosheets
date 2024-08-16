@@ -18,7 +18,7 @@ export default {
 </script>
 
 <template>
-  <div id="currencyBox">
+  <div id="trackerBox">
     <template v-for="obj in playerStore.Trackers">
       <TrackerField :obj="obj"></TrackerField>
       <!-- <CurrencyField :title="key"></CurrencyField> -->
@@ -27,9 +27,8 @@ export default {
 </template>
 
 <style scoped>
-#currencyBox {
+#trackerBox {
     display:flex;
     flex-direction: row;
-    height: 15%;
 }
 </style>

@@ -26,9 +26,11 @@ export const usePlayerStore = defineStore('player', {
     },
     getters: {
         weightSum(state) {
-            let sum = 0
-            for (let item of state.Inventory){
-                sum += item.count * item.weight;
+            let sum = 0;
+            for(let container of state.Inventory) {
+                for(let item of container.items) {
+                    sum += item.count * item.weight;
+                }
             }
             return sum;
         },
@@ -36,9 +38,83 @@ export const usePlayerStore = defineStore('player', {
             if(state.scores.Strength){
                 return state.scores.Strength.score * 10;
             }
+        },
+        weightInContainer: (state) => (containerId) => {
+            let sum = 0;
+            for(let container of state.Inventory) {
+                if (container.id == containerId) {
+                    for(let item of container.items) {
+                       sum += item.count * item.weight;
+                    }
+                }
+            }
+            return sum;
         }
     },
     actions: {
-
+        addItem(containerId, itemName, count, weight) {
+            let idExists = true;
+            let newId = containerId + '-' + getRandomInt(9999);
+            // While loop to check through all container's IDs.
+            while(idExists && (this.Inventory.length > 0)) {
+                for(let container of this.Inventory) {
+                    if(container.items.length > 0) { // Prevent infinite loop
+                        for(let item of container.items) {
+                            // First item to fail the check, swap the var and quit.
+                            if(item.id != newId) {
+                                idExists = false;
+                                break;
+                            }
+                        }
+                    } else { 
+                        idExists = false;
+                        break;
+                    }
+                }
+            }
+            this.Inventory.find(cont => cont.id === containerId).items.push({
+                id: newId,
+                name: itemName,
+                count: Number(count),
+                weight: Number(weight),
+                notes: ''
+            })
+        },
+        addContainer(container){
+            let idExists = true;
+            let newId = this.sheetName + '-' + getRandomInt(9999);
+            // While loop to check through all container's IDs.
+            while(idExists && (this.Inventory.length > 0)) {
+                for(let container of this.Inventory) {
+                    // First container to fail the check, swap the var and quit.
+                    if(container.id != newId) {
+                        idExists = false;
+                        break;
+                    }
+                }
+            }
+            this.Inventory.push({
+                id: newId,
+                name: container,
+                notes: '',
+                items: [],
+                capacity: 100, //Placeholder until modal for input added.
+                isMain: false
+            })
+        },
+        // Updates the "Main" container's carry weight.
+        // TO-DO: Currently just sets it = to strength * 10. Revisit w/ modifiers panel 
+        updateMainCarryWeight(){ 
+            let strength = this.scores["Strength"].score;
+            for(let container of this.Inventory) { 
+                if (container.isMain) {
+                    container.capacity = strength * 10;
+                }
+            }
+        }
     },
 })
+
+function getRandomInt(max) {
+    return Math.floor(Math.random() * max);
+}
