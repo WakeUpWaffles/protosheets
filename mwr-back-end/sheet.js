@@ -115,6 +115,84 @@ export function addSheet(userId, sheetId) {
             "Gold": 0,
             "Platinum": 0,
         },
+        "Spells": {
+            "isCaster": false,
+            "abilityMod": 0,
+            "attackMod": 0,
+            "saveDC": 0,
+            "knownSpells": [
+                {
+                    "level": "cantrip",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "1st",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "2nd",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "3rd",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "4th",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "5th",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "6th",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "7th",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "8th",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                },
+                {
+                    "level": "9th",
+                    "prepared": 0,
+                    "used": 0,
+                    "slots": 0,
+                    "spells": []
+                }
+            ],
+        },
         "Trackers": {},
         "lastUpdatedBy": "",
         "accessableBy": [

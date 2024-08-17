@@ -19,6 +19,9 @@ export const usePlayerStore = defineStore('player', {
             Currencies: {
                 
             },
+            Spells: {
+                
+            },
             Trackers: {
                 
             }

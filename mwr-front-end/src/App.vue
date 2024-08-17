@@ -10,6 +10,7 @@ import TextEditor from './components/atom/TextEditor.vue';
 import GearTab from './components/molecule/GearTab.vue';
 import WeaponTab from './components/molecule/WeaponTab.vue';
 import ArmorTab from './components/molecule/ArmorTab.vue';
+import SpellsTab from './components/molecule/SpellsTab.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -96,7 +97,7 @@ function updateBackstory(newContent, oldContent, source){
 
         <!-- Weapons Tab -->
         <div id="sheetTabSpells" class='centerColContentTab' v-if="currentTab === 'spells' && playerStore.proficiencyBonus !== NaN">
-          Spells tab
+          <SpellsTab></SpellsTab>
         </div>
 
         <!-- Gear Tab -->
