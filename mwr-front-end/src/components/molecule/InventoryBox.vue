@@ -87,8 +87,6 @@ export default {
         <input class="name" type="text" v-model="name" placeholder="Item Name...">
         #<input class="number count" type="text" v-model="count">
         <input class="number weight" type="text" v-model="weight">lbs
-        <div class="space"></div>
-        {{ playerStore.weightSum }} of {{ playerStore.weightMax }}
     </div>
 
     <!-- Start Inventory Wrapper -->
