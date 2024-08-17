@@ -15,7 +15,7 @@ export default {
     computed: {
         ...mapStores(usePlayerStore, useUserStore),
         spells() {
-            return this.playerStore.Spells
+            return this.playerStore.Spells;
         },
         // Filter to drop cantrip from the spell trackers list since v-for and v-if in one statement is bad
         // To-Do: Add not including 0 slot trackers into the filter to prevent clutter for low level characters.
@@ -49,7 +49,7 @@ export default {
             </div>
         </div>
         <div class="row">
-            <template v-for="index in spellLevels" :key="index">
+            <template v-for="index in spells.knownSpells" :key="index">
                 <div class="spellLevelBox flexCol">
                     <div class="row">
                     <span class="bold">{{ index.level }} Level Spells</span>
