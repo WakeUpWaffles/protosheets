@@ -90,7 +90,6 @@ io.on('connection', (socket) => {
       getWeapons(),
       getWeaponUpgrades()
     ]).then(constants => {
-      console.log(constants[1])
       socket.emit("updateConstants", constants);
     })
   })

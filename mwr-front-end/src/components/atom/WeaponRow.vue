@@ -9,8 +9,15 @@ export default {
     props: {
         weapon: Object,
     },
+    data() {
+        return {
+            equiped: false
+        }
+    },
     methods: {
-        
+        setEquiped(val){
+            this.playerStore.weapons.find(w => w.baseWeapon === this.weapon.baseWeapon).equipped = val
+        }
     },
     computed: {
         ...mapStores(usePlayerStore, useUserStore, useConstantStore),
@@ -47,7 +54,20 @@ export default {
             }
             modVal += this.constantStore.getMetal(this.weapon.metal).damageBonus
             return modVal;
+        },
+        damageType(){
+            return this.constantStore.getWeapon(this.weapon.baseWeapon).damageType
+        },
+        critValue(){
+            return this.constantStore.getWeaponCrit(this.weapon.WeaponUpgrades);
+        },
+        bonusDamage(){
+            return this.constantStore.getWeaponBonusDamage(this.weapon.WeaponUpgrades);
+        },
+        equiped(){
+            return this.weapon.equipped
         }
+
   }
 }
 </script>
@@ -57,15 +77,18 @@ export default {
         <div class="row">
             <span class="wepName">{{weapon.baseWeapon}}</span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
-            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}+{{ staticDamage }}</span><span class="damType"><sup>[Piercing]</sup></span>
+            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}+{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
+            <span v-if="bonusDamage"> + </span><img class="rowIcon" src="../../assets/icons/d10.svg" v-if="bonusDamage"><span class="statText" v-if="bonusDamage">Damage: </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}+{{ bonusDamage.bonusDamageBonus }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
-            <div class="attrBox wepActive">Equipped</div>
-            <div class="attrBox wepInactive">Unequipped</div>
+            <div class="attrBox wepActive" v-if="equiped" @click="setEquiped(false)">Equipped</div>
+            <div class="attrBox wepInactive" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
             <div class="attrBox">{{ weapon.metal }}</div>
-            <div class="attrBox">Blunt</div>
-            <div class="attrBox">Crit on 19</div>
+            <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
+                <div class="attrBox">{{ property }}</div>
+            </template>
+            <div class="attrBox" v-if="critValue !== 20">Crit on {{critValue}}</div>
         </div>
         <div class="row">
             <button class="btnRow">Edit</button>
@@ -142,11 +165,13 @@ export default {
 .wepActive {
     background-color: blue;
     font-weight: bold;
+    width: 14ch;
 }
 
 .wepInactive {
     background-color: darkred;
     font-weight: bold;
+    width: 14ch;
 }
 
 .attrBox:hover, .selectable:hover { cursor:pointer; }

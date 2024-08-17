@@ -21,6 +21,39 @@ export const useConstantStore = defineStore('constant', {
         },
         getMetal(name) {
             return this.metals.find(metal => metal.name === name);
-        }
+        },
+        getWeaponBonusDamage(upgradeList) {
+            let bonus = {
+                "type": "",
+                "bonusDieRoll": 0,
+                "bonusDieCount": 0,
+                "bonusDamageBonus": 0
+            }
+            for(let upgrade of upgradeList){
+                let wu = this.weaponUpgrades.find(up => up.name == upgrade.name).bonusDamage;
+                if(wu.type !== ""){
+                    console.log(wu)
+                    let wuTier = wu.tier[upgrade.tier - 1]
+                    bonus.type = wu.type
+                    bonus.bonusDieRoll = wuTier.bonusDieRoll
+                    bonus.bonusDieCount = wuTier.bonusDieCount
+                    bonus.bonusDamageBonus = wuTier.bonusDamageBonus
+                    return bonus
+                }            
+            }
+            return
+        },
+        getWeaponCrit(upgradeList) {
+            for(let upgrade of upgradeList){
+                let wu = this.weaponUpgrades.find(up => up.name === upgrade.name).bonusDamage;
+                if(wu.type === ""){
+                    let wuTier = wu.tier[upgrade.tier - 1]
+                    if(wuTier.crit !== 20){
+                        return wuTier.crit;
+                    }
+                }            
+            }
+            return 20
+        },
     },
 })
