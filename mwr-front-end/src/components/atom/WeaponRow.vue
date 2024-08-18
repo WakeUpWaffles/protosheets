@@ -3,6 +3,7 @@ import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '../../stores/constant';
+import Swal from 'sweetalert2';
 
 
 export default {
@@ -17,6 +18,16 @@ export default {
     methods: {
         setEquiped(val){
             this.playerStore.weapons.find(w => w.baseWeapon === this.weapon.baseWeapon).equipped = val
+        },
+        edit(){
+            Swal.fire({
+                title: "Upgrades",
+                text: "Available Upgrades: " + this.constantStore.getAvailableWeaponUpgrades(this.weapon.baseWeapon).map(x => x.name).join(", ") + "\nCurrentUpgrades: " + this.weapon.WeaponUpgrades.map(x => x.name + "(" + x.tier + ")"),
+                confirmButtonText: "Ok"
+            }).then((result) => {
+
+            })
+
         }
     },
     computed: {
@@ -25,7 +36,7 @@ export default {
             //attack bonus
             let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
             let modVal = 0;
-            if(baseWeapon.properties.includes('finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
+            if(baseWeapon.properties.includes('Finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
                 modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
             }else{
                 modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
@@ -47,7 +58,7 @@ export default {
             //additional damage added to roll
             let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
             let modVal = 0;
-            if(baseWeapon.properties.includes('finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
+            if(baseWeapon.properties.includes('Finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
                 modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
             }else{
                 modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
@@ -82,17 +93,23 @@ export default {
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
+            Upgrades
+            <div class="attrBox">{{ weapon.metal }}</div>
+            <template v-for="upgrade in constantStore.getAvailableWeaponUpgrades(this.weapon.baseWeapon)">
+                <div class="attrBox">{{ upgrade.name }}</div>
+            </template>
+        </div>
+        <div class="row">
             <div class="attrBox wepActive" v-if="equiped" @click="setEquiped(false)">Equipped</div>
             <div class="attrBox wepInactive" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
-            <div class="attrBox">{{ weapon.metal }}</div>
+            
             <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
                 <div class="attrBox">{{ property }}</div>
             </template>
             <div class="attrBox" v-if="critValue !== 20">Crit on {{critValue}}</div>
         </div>
         <div class="row">
-            <button class="btnRow">Edit</button>
-            <button class="btnRow">Unequip</button>
+            <button class="btnRow" @click="edit()">Edit</button>
         </div>
     </div>
 </template>
