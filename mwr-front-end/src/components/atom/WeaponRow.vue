@@ -87,6 +87,9 @@ export default {
         bonusDamage(){
             return this.constantStore.getWeaponBonusDamage(this.weapon.WeaponUpgrades);
         },
+        attackBonusDamage(){
+            return this.constantStore.getWeaponAttackBonusDamage(this.weapon.WeaponUpgrades);
+        },
         equiped(){
             return this.weapon.equipped
         }
@@ -101,13 +104,14 @@ export default {
             <span class="wepName">{{weapon.baseWeapon}}</span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
-            <span v-if="bonusDamage"> + </span><img class="rowIcon" src="../../assets/icons/d10.svg" v-if="bonusDamage"><span class="statText" v-if="bonusDamage">Damage: </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
+            <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
+            <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
             Upgrades
             <div class="attrBox">{{ weapon.metal }}</div>
-            <template v-for="upgrade in constantStore.getAvailableWeaponUpgrades(this.weapon.baseWeapon)">
+            <template v-for="upgrade in weapon.WeaponUpgrades">
                 <div class="attrBox">{{ upgrade.name }}</div>
             </template>
         </div>

@@ -32,13 +32,36 @@ export const useConstantStore = defineStore('constant', {
             for(let upgrade of upgradeList){
                 let wu = this.weaponUpgrades.find(up => up.name == upgrade.name).bonusDamage;
                 if(wu.type !== ""){
-                    console.log(wu)
                     let wuTier = wu.tier[upgrade.tier - 1]
-                    bonus.type = wu.type
-                    bonus.bonusDieRoll = wuTier.bonusDieRoll
-                    bonus.bonusDieCount = wuTier.bonusDieCount
-                    bonus.bonusDamageBonus = wuTier.bonusDamageBonus
-                    return bonus
+                    if(wuTier.bonusDieRoll != 0){
+                        bonus.type = wu.type
+                        bonus.bonusDieRoll = wuTier.bonusDieRoll
+                        bonus.bonusDieCount = wuTier.bonusDieCount
+                        bonus.bonusDamageBonus = wuTier.bonusDamageBonus
+                        return bonus
+                    }
+                }            
+            }
+            return
+        },
+        getWeaponAttackBonusDamage(upgradeList) {
+            let bonus = {
+                "type": "",
+                "bonusDieRoll": 0,
+                "bonusDieCount": 0,
+                "bonusDamageBonus": 0
+            }
+            for(let upgrade of upgradeList){
+                let wu = this.weaponUpgrades.find(up => up.name == upgrade.name).bonusDamage;
+                if(wu.type !== ""){
+                    let wuTier = wu.tier[upgrade.tier - 1]
+                    if(wuTier.bonusActionAttack.bonusDieRoll != 0){
+                        bonus.type = wu.type
+                        bonus.bonusDieRoll = wuTier.bonusActionAttack.bonusDieRoll
+                        bonus.bonusDieCount = wuTier.bonusActionAttack.bonusDieCount
+                        bonus.bonusDamageBonus = wuTier.bonusActionAttack.bonusDamageBonus
+                        return bonus
+                    }
                 }            
             }
             return
