@@ -9,7 +9,7 @@ export default {
   },
   methods: {
     updateCurrency(event){
-      console.log(event.target.value)
+      //console.log(event.target.value)
       this.playerStore.Currencies[this.title] = Number(event.target.value);
     }
   },
@@ -21,24 +21,27 @@ export default {
 </script>
 
 <template>
-  <div class="item">
-    <div class="name nameCurrency">
+  <div class="currencyItem">
+    <div class="nameCurrency">
         {{ title }}
     </div>
-    <input class="count inputCurrency" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
+    <input class="inputCurrency" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
   </div>
 </template>
 
 <style scoped>
-#currencyField {
-
+.inputCurrency{
+  width: 2.5em;
 }
 
 .nameCurrency {
-    width: 7rem;
+  margin-right: 0.2em;
 }
 
-.inputCurrency{
-    width: 2.5rem;
+.currencyItem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: var(--colMargin);
 }
 </style>

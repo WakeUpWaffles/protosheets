@@ -5,31 +5,24 @@ import { usePlayerStore } from '@/stores/player'
 export default {
   props: {
     name: String,
-    data: Object
+    data: Object,
+    container: String
   },
   data() {
     return {
-      componentKey: 0,
       moreShown: false
     };
   },
   methods: {
-    forceRender(){
-      this.componentKey += 1;
-    },
     updateCount(event){
       const c = Number(event.target.value);
-      this.playerStore.Inventory.find(item => item.id === this.data.id).count = c;
-      // On 0 remove functionality disabled since trashcan was added.
-      // if(c === 0){
-      //   this.$emit('zeroed')
-      // }
+      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).count = c;
     },
     updateWeight(event){
-      this.playerStore.Inventory.find(item => item.id === this.data.id).weight = Number(event.target.value);
+      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).weight = Number(event.target.value);
     },
     updateNotes(event){
-      this.playerStore.Inventory.find(item => item.id === this.data.id).notes = event.target.value;
+      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).notes = event.target.value;
     },
     moreDropdown(){
       this.moreShown = !this.moreShown;
@@ -52,9 +45,7 @@ export default {
     #<input class="fontSize number count" type="text" :value="data.count" @change="updateCount">
     <input class="fontSize number weight" type="text" :value="data.weight" @change="updateWeight">lbs
     <input class="fontSize notes" type="text" :value="data.notes" @change="updateNotes">
-    <div class="inv-icon">
-      <img src="../../assets/icons/trash.svg" @click="deleteItem">
-    </div>
+    <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteItem">
     <!-- <div class="dropdown">
       <div class="icon-box " @click="moreDropdown()">
         <i class="gg-more-vertical"></i>
@@ -91,18 +82,6 @@ export default {
   font-size: small;
   display: block;
   overflow: visible;
-}
-
-.fontSize{
-  font: medium;
-}
-
-.inv-icon {
-  display: flex;
-  & img {
-    height: 1.15em;
-    margin: 20px 20px 20px 0px;
-  }
 }
 
 .notes {

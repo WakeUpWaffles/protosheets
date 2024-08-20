@@ -25,6 +25,11 @@ export default {
       },
       updateScore(event){
         this.playerStore.scores[this.title].score = Number(event.target.value);
+
+        // If the 
+        if(this.title == "Strength") {
+          this.playerStore.updateMainCarryWeight();
+        }
       },
       updateProf(event){
         this.playerStore.scores[this.title].proficiencies.Save = event.target.checked;

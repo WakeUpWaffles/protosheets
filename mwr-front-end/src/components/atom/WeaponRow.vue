@@ -134,26 +134,12 @@ export default {
 <style scoped>
 
 .weaponRow {
-    width: calc(100% - (var(--colMargin) * 2));
-    margin: var(--colMargin);
+    width: 100%;
+    margin-bottom: var(--colMargin);
     display: flex;
     flex-direction: column;
     border: 1px solid white;
     padding: var(--colMargin);
-}
-
-.row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    width: 100%;
-    align-items: center;
-}
-
-.rowIcon {
-    height: 1.5em;
-    filter: invert();
-    margin: 0.2em;
 }
 
 .statText {
@@ -165,14 +151,6 @@ export default {
 .damType {
     margin-left: -1.2em;
     font-size: 13px;
-}
-
-.bold {
-    color: white;
-    font-style: normal;
-    font-weight: bold;
-    margin-right: 1em;
-    margin-left: 0.3em;
 }
 
 .wepName {

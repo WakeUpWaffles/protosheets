@@ -14,9 +14,9 @@ export default {
 </script>
 
 <template>
-    <div id="weaponTab">
-        <div class="btnRow">
-            <button>Add Weapon</button>
+    <div id="weaponTab" class="tab flexCol">
+        <div class="row centered">
+            <button class='noTop btnMajor'>Add Weapon</button>
         </div>
         <div v-for="weapon in playerStore.weapons">
             <WeaponRow :weapon="weapon"></WeaponRow>
@@ -25,17 +25,3 @@ export default {
         
     </div>
 </template>
-
-
-<style scoped>
-
-.btnRow {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    & button {
-        margin: 1em auto;
-    }
-}
-
-</style>
