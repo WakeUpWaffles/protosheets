@@ -18,7 +18,10 @@ export default {
         <div class="row centered">
             <button class='noTop btnMajor'>Add Weapon</button>
         </div>
-        <WeaponRow></WeaponRow>
-        <WeaponRow></WeaponRow>
+        <div v-for="weapon in playerStore.weapons">
+            <WeaponRow :weapon="weapon"></WeaponRow>
+        </div>
+        
+        
     </div>
 </template>

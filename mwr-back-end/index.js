@@ -3,6 +3,8 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
+import { getMetals, getWeapons, getWeaponUpgrades } from './constant.js'
+
 
 const httpServer = createServer()
 const io = new Server(httpServer, {
@@ -80,6 +82,16 @@ io.on('connection', (socket) => {
 
   socket.on("addUserAccess", (userId, sheetId) => {
     addUserAccess(userId, sheetId);
+  })
+
+  socket.on("getConstants", () => {
+    Promise.all([
+      getMetals(),
+      getWeapons(),
+      getWeaponUpgrades()
+    ]).then(constants => {
+      socket.emit("updateConstants", constants);
+    })
   })
 
   socket.on("disconnect", () => {
