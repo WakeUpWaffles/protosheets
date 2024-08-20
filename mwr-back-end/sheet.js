@@ -122,11 +122,12 @@ export function addSheet(userId, sheetId) {
             "saveDC": 0,
             "knownSpells": [
                 {
-                    "level": "cantrip",
-                    "prepared": 0,
-                    "used": 0,
-                    "slots": 0,
-                    "spells": []
+                    "level": "Cantrip", // Name of level of spell
+                    "prepared": 0,      // Prepared count of level
+                    "used": 0,          // Used count of level
+                    "slots": 0,         // Total slots of level
+                    "unlocked": false,  // Can caster utilize this level
+                    "spells": []        // List of spells at this level
                 },
                 {
                     "level": "1st",

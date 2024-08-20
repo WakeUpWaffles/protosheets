@@ -5,6 +5,9 @@ import { useUserStore } from '@/stores/user';
 
 
 export default {
+    props: {
+        spellList: Array
+    },
   computed: {
     ...mapStores(usePlayerStore, useUserStore)
   }
@@ -12,29 +15,21 @@ export default {
 </script>
 
 <template>
-    <tr class="spellRow">
-        <td><span class="spellName">Blight</span></td>
-        <td>Action</td>
-        <td>Instantaneous</td>
-        <td>Necromancy</td>
-        <td>30 ft</td>
-        <td>V, S</td>
+    <tr class="spellHeaderRow">
+        <th>Name</th>
+        <th>Casting</th>
+        <th>Duration</th>
+        <th>School</th>
+        <th>Range</th>
+        <th>Components</th>
     </tr>
-    <tr class="spellRow">
-        <td><span class="spellName">Blade Ward</span></td>
-        <td>Action</td>
-        <td>Concentration, up to 10 min</td>
-        <td>Abjuration</td>
-        <td>Self</td>
-        <td>V, S</td>
-    </tr>
-    <tr class="spellRow">
-        <td><span class="spellName">Distort Value</span></td>
-        <td>1 min</td>
-        <td>8 hours</td>
-        <td>Illusion</td>
-        <td>Touch</td>
-        <td>V</td>
+    <tr class="spellRow" v-for="spell in spellList">
+        <td><span class="spellName">{{ spell.name }}</span></td>
+        <td>{{ spell.castTime }}</td>
+        <td>{{ spell.duration }}</td>
+        <td>{{ spell.school }}</td>
+        <td>{{ spell.range }}</td>
+        <td>{{ spell.components }}</td>
     </tr>
 </template>
 
@@ -43,6 +38,12 @@ export default {
 
 .spellRow {
     font-size: 20px;
+    text-align: center;
+}
+
+.spellHeaderRow {
+    font-size: 20px;
+    color: white;
 }
 
 </style>

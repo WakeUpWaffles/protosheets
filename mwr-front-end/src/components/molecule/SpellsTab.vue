@@ -7,10 +7,32 @@ import SpellRow from '../atom/SpellRow.vue';
 
 
 export default {
-    methods: {
-        addSpell(spellLevel, spellList) {
-            console.log("User wants to add a spell to the " + spellLevel + " level list.");
+    setup() {
+        let name = '';
+        let castTime = '';
+        let range = ''; 
+        let spellComponents = '';
+        let duration = '';
+        let school = '';
+        return {
+            name,
+            castTime,
+            range,
+            spellComponents,
+            duration,
+            school
         }
+    },
+    methods: {
+        addSpell(spellLevel){
+            this.playerStore.addSpell(spellLevel, this.name, this.castTime, this.range, this.spellComponents, this.duration, this.school);
+            this.name = '';
+            this.castTime = '';
+            this.range = '';
+            this.spellComponents = '';
+            this.duration = '';
+            this.school = '';
+        },
     },
     computed: {
         ...mapStores(usePlayerStore, useUserStore),
@@ -18,7 +40,7 @@ export default {
             return this.playerStore.Spells;
         },
         // Filter to drop cantrip from the spell trackers list since v-for and v-if in one statement is bad
-        // To-Do: Add not including 0 slot trackers into the filter to prevent clutter for low level characters.
+        // To-Do: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
         spellLevels() {
             return this.playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip");
         }
@@ -48,16 +70,27 @@ export default {
                 </template>
             </div>
         </div>
+        <!-- TEMPORARY. REMOVE WHEN MODAL FUNCTIONALITY ADDED. -->
+        <div class="row centered" style="align-items: center;">
+            <span style="margin-right: 15px; margin-top: 0.5em; font-size: 20px;">[TEMP] Add a new spell:</span>
+            <input type="text" v-model="name" placeholder="Spell Name...">
+            <input type="text" v-model="school" placeholder="School...">
+            <input type="text" v-model="castTime" placeholder="Cast Time...">
+            <input type="text" v-model="range" placeholder="Range...">
+            <input type="text" v-model="spellComponents" placeholder="Components...">
+            <input type="text" v-model="duration" placeholder="Duration...">
+        </div>
+        <!-- TO-DO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
         <div class="row">
             <template v-for="index in spells.knownSpells" :key="index">
                 <div class="spellLevelBox flexCol">
                     <div class="row">
                     <span class="bold">{{ index.level }} Level Spells</span>
-                    <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/plus.svg" @click="addSpell(index.level, index.spells)">
+                    <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/plus.svg" @click="addSpell(index.level)">
                     </div>
                     <div class="row">
                         <table class="spellTable">
-                            <SpellRow></SpellRow>
+                            <SpellRow :spellList="index.spells"></SpellRow>
                         </table> 
                     </div>
                 </div>

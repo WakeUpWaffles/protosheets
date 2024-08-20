@@ -105,6 +105,16 @@ export const usePlayerStore = defineStore('player', {
                 isMain: false
             })
         },
+        addSpell(level, name, castTime, range, components, duration, school) {
+            this.Spells.knownSpells.find(lvl => lvl.level === level).spells.push({
+                name: name,
+                castTime: castTime,
+                range: range,
+                components: components,
+                duration: duration,
+                school: school
+            })
+        },
         // Updates the "Main" container's carry weight.
         // TO-DO: Currently just sets it = to strength * 10. Revisit w/ modifiers panel 
         updateMainCarryWeight(){ 
