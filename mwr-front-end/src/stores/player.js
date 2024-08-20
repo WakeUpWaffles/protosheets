@@ -19,6 +19,9 @@ export const usePlayerStore = defineStore('player', {
             Currencies: {
                 
             },
+            Spells: {
+                
+            },
             Trackers: {
                 
             },
@@ -101,6 +104,17 @@ export const usePlayerStore = defineStore('player', {
                 items: [],
                 capacity: 100, //Placeholder until modal for input added.
                 isMain: false
+            })
+        },
+        addSpell(level, name, castTime, range, components, duration, school) {
+            this.Spells.knownSpells.find(lvl => lvl.level === level).spells.push({
+                name: name,
+                prepared: false,
+                castTime: castTime,
+                range: range,
+                components: components,
+                duration: duration,
+                school: school
             })
         },
         // Updates the "Main" container's carry weight.
