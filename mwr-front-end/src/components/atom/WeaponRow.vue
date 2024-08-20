@@ -12,7 +12,7 @@ export default {
     },
     data() {
         return {
-            equiped: false
+            
         }
     },
     methods: {
@@ -36,12 +36,18 @@ export default {
             //attack bonus
             let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
             let modVal = 0;
+            // str/dex added to attack
             if(baseWeapon.properties.includes('Finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
                 modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
             }else{
                 modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
             }
-            return modVal;
+            // proficiency add
+            if(this.weapon.proficient){
+                modVal += this.playerStore.proficiencyBonus;
+            }
+
+            return modVal >= 0 ? '+' + modVal : modVal;
         },
         damageDie(){
             //dice type to roll
@@ -58,13 +64,19 @@ export default {
             //additional damage added to roll
             let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
             let modVal = 0;
+            // str/dex added to damage
             if(baseWeapon.properties.includes('Finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
                 modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
             }else{
                 modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
             }
+            // metal add
             modVal += this.constantStore.getMetal(this.weapon.metal).damageBonus
-            return modVal;
+            // proficiency add
+            if(this.weapon.proficient){
+                modVal += this.playerStore.proficiencyBonus;
+            }
+            return modVal >= 0 ? '+' + modVal : modVal;
         },
         damageType(){
             return this.constantStore.getWeapon(this.weapon.baseWeapon).damageType
@@ -88,8 +100,8 @@ export default {
         <div class="row">
             <span class="wepName">{{weapon.baseWeapon}}</span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
-            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}+{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
-            <span v-if="bonusDamage"> + </span><img class="rowIcon" src="../../assets/icons/d10.svg" v-if="bonusDamage"><span class="statText" v-if="bonusDamage">Damage: </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}+{{ bonusDamage.bonusDamageBonus }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
+            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
+            <span v-if="bonusDamage"> + </span><img class="rowIcon" src="../../assets/icons/d10.svg" v-if="bonusDamage"><span class="statText" v-if="bonusDamage">Damage: </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
