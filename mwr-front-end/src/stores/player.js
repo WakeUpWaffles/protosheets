@@ -108,6 +108,7 @@ export const usePlayerStore = defineStore('player', {
         addSpell(level, name, castTime, range, components, duration, school) {
             this.Spells.knownSpells.find(lvl => lvl.level === level).spells.push({
                 name: name,
+                prepared: false,
                 castTime: castTime,
                 range: range,
                 components: components,

@@ -82,7 +82,7 @@ export default {
         </div>
         <!-- TO-DO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
         <div class="row">
-            <template v-for="index in spells.knownSpells" :key="index">
+            <template v-for="index in spells.knownSpells" :key="index.level">
                 <div class="spellLevelBox flexCol">
                     <div class="row">
                     <span class="bold">{{ index.level }} Level Spells</span>

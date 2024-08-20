@@ -10,12 +10,18 @@ export default {
     },
   computed: {
     ...mapStores(usePlayerStore, useUserStore)
+  },
+  methods: {
+    updateSpellPrep(event, spellName) {
+        this.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
+    }
   }
 }
 </script>
 
 <template>
     <tr class="spellHeaderRow">
+        <th>Prep?</th>
         <th>Name</th>
         <th>Casting</th>
         <th>Duration</th>
@@ -24,6 +30,7 @@ export default {
         <th>Components</th>
     </tr>
     <tr class="spellRow" v-for="spell in spellList">
+        <td><input type="checkbox" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.name }}</span></td>
         <td>{{ spell.castTime }}</td>
         <td>{{ spell.duration }}</td>
