@@ -1,0 +1,1 @@
+[{"name":"Shortsword","acceptedTypes":["blade","hilt"],"baseAttackBonus":0,"baseDieRoll":6,"baseDieCount":1,"baseDamageBonus":0,"damageType":"Piercing","properties":["Finesse","Light"]},{"name":"Maul","acceptedTypes":["blunt"],"baseAttackBonus":0,"baseDieRoll":6,"baseDieCount":2,"baseDamageBonus":0,"damageType":"Bludgeoning","properties":["Heavy","Two-Handed"]}]
