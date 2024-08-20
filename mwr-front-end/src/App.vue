@@ -12,7 +12,7 @@ import WeaponTab from './components/molecule/WeaponTab.vue';
 import ArmorTab from './components/molecule/ArmorTab.vue';
 import SpellsTab from './components/molecule/SpellsTab.vue';
 import { ModalsContainer, useModal } from 'vue-final-modal'
-import ModalConfirmPlainCss from './components/molecule/ModalConfirmPlainCss.vue';
+import ModalConfirmPlainCss from './components/modal/ModalConfirmPlainCss.vue';
 
 
 const playerStore = usePlayerStore();
