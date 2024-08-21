@@ -35,14 +35,14 @@
   })
 
   function addWeapon(){
-    console.log(upgrades)
+    console.log(baseWeapon)
     let upgradeArray = [];
     for(let upgradeIdx in upgrades.value){
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
-    console.log(upgradeArray)
 
     playerStore.weapons.push({
+      'id': baseWeapon.value + '-' + metal + '-' + Math.floor(Math.random() * 9999),
       'baseWeapon': baseWeapon,
       'metal': metal,
       'WeaponUpgrades': upgradeArray,

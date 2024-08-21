@@ -17,7 +17,10 @@ export default {
     },
     methods: {
         setEquiped(val){
-            this.playerStore.weapons.find(w => w.baseWeapon === this.weapon.baseWeapon).equipped = val
+            this.playerStore.weapons.find(w => w.id === this.weapon.id).equipped = val
+        },
+        removeWeapon(){
+            this.playerStore.weapons = this.playerStore.weapons.filter(w => w.id !== this.weapon.id)
         },
         edit(){
             Swal.fire({
@@ -27,7 +30,6 @@ export default {
             }).then((result) => {
 
             })
-
         }
     },
     computed: {
@@ -106,7 +108,8 @@ export default {
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
-            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg">
+            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="edit()">
+            <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row">
             Upgrades
@@ -123,9 +126,7 @@ export default {
                 <div class="attrBox">{{ property }}</div>
             </template>
             <div class="attrBox" v-if="critValue !== 20">Crit on {{critValue}}</div>
-        </div>
-        <div class="row">
-            <button class="btnRow" @click="edit()">Edit</button>
+            <div class="attrBox" v-if="weapon.proficient">Proficient</div>
         </div>
     </div>
 </template>
