@@ -1,0 +1,102 @@
+<script setup lang="ts">
+  import { VueFinalModal } from 'vue-final-modal'  
+  import { usePlayerStore } from '@/stores/player';
+  import { useUserStore } from '@/stores/user';
+  import { useConstantStore } from '@/stores/constant';
+  import { ref } from 'vue'
+
+  const playerStore = usePlayerStore();
+  const constantStore = useConstantStore();
+
+  let baseWeapon = ref('');
+  let metal = '';
+  let proficient = false;
+  let upgrades = ref([]);
+
+
+  const emit = defineEmits<{
+    (e: 'confirm'): void
+  }>()
+
+  function addWeapon(){
+    console.log(upgrades)
+    let upgradeArray = [];
+    for(let upgrade of upgrades.value){
+      upgradeArray.push({ 'name': upgrade, 'tier': 1})
+    }
+    console.log(upgradeArray)
+
+    playerStore.weapons.push({
+      'baseWeapon': baseWeapon,
+      'metal': metal,
+      'WeaponUpgrades': upgradeArray,
+      'equipped': false,
+      'proficient': proficient
+    })
+    emit('confirm');
+  }
+
+
+</script>
+
+  <template>
+    <VueFinalModal
+      class="confirm-modal"
+      content-class="confirm-modal-content"
+      overlay-transition="vfm-fade"
+      content-transition="vfm-fade"
+    >
+      <h1>Add Weapon</h1>
+      <select v-model="baseWeapon">
+        <option :value="null">Select...</option>
+        <option v-for="data in constantStore.weapons" :value="data.name">{{ data.name }}</option>
+      </select>
+      <select v-model="metal">
+        <option :value="null">Select...</option>
+        <option v-for="data in constantStore.metals" :value="data.name">{{ data.name }}</option>
+      </select>
+      <select v-model="upgrades" multiple>
+        <option :value="null">Select...</option>
+        <template v-if="baseWeapon">
+          <option v-for="data in constantStore.getAvailableWeaponUpgrades(baseWeapon)" :value="data.name">{{ data.name }}</option>
+        </template>
+        <template v-else>
+          <option>Please select a weapon</option>
+        </template>
+      </select>
+      <span>Proficient? <input type="checkbox" v-model="proficient"></span>
+      <button @click="addWeapon()">
+        Confirm
+      </button>
+    </VueFinalModal>
+  </template>
+
+  <style>
+  .confirm-modal {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .confirm-modal-content {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    background: #fff;
+    border-radius: 0.5rem;
+  }
+  .confirm-modal-content > * + *{
+    margin: 0.5rem 0;
+  }
+  .confirm-modal-content h1 {
+    font-size: 1.375rem;
+  }
+  .confirm-modal-content button {
+    margin: 0.25rem 0 0 auto;
+    padding: 0 8px;
+    border: 1px solid;
+    border-radius: 0.5rem;
+  }
+  .dark .confirm-modal-content {
+    background: #000;
+  }
+  </style>

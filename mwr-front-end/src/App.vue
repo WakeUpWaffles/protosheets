@@ -123,9 +123,9 @@ function updateBackstory(newContent, oldContent, source){
 
         <!-- Pets Tab -->
         <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
-          <VButton @click="open">
+          <button @click="open">
             Open Modal
-          </VButton>
+          </button>
         </div>
         
         <!-- Details Tab -->
