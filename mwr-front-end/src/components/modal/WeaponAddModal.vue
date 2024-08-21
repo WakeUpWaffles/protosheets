@@ -3,7 +3,7 @@
   import { usePlayerStore } from '@/stores/player';
   import { useUserStore } from '@/stores/user';
   import { useConstantStore } from '@/stores/constant';
-  import { ref } from 'vue'
+  import { ref, watch } from 'vue'
 
   const playerStore = usePlayerStore();
   const constantStore = useConstantStore();
@@ -12,17 +12,33 @@
   let metal = '';
   let proficient = false;
   let upgrades = ref([]);
-
+  let upgradeTiers = [];
 
   const emit = defineEmits<{
     (e: 'confirm'): void
   }>()
 
+  watch(upgrades, (newUpgrades, oldUpgrades) => {
+    if(newUpgrades.length > oldUpgrades.length){
+      let currLength = oldUpgrades.length;
+      while(currLength <= newUpgrades.length){
+        upgradeTiers.push(0);
+        currLength++;
+      }
+    }else if (newUpgrades.length < oldUpgrades.length){
+      let currLength = oldUpgrades.length;
+      while(currLength >= newUpgrades.length){
+        upgradeTiers.pop();
+        currLength--;
+      }
+    }
+  })
+
   function addWeapon(){
     console.log(upgrades)
     let upgradeArray = [];
-    for(let upgrade of upgrades.value){
-      upgradeArray.push({ 'name': upgrade, 'tier': 1})
+    for(let upgradeIdx in upgrades.value){
+      upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
     console.log(upgradeArray)
 
@@ -64,6 +80,13 @@
           <option>Please select a weapon</option>
         </template>
       </select>
+      <template v-for="(upgrade, idx) in upgrades">
+        {{ upgrade }}
+        <select v-model="upgradeTiers[idx]">
+          <option :value="null">Select...</option>
+          <option v-for="data in [1, 2, 3, 4]" :value="data">{{ data }}</option>
+        </select>
+    </template>
       <span>Proficient? <input type="checkbox" v-model="proficient"></span>
       <button @click="addWeapon()">
         Confirm
