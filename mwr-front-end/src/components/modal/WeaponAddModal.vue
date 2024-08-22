@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
   import { VueFinalModal } from 'vue-final-modal'  
   import { usePlayerStore } from '@/stores/player';
   import { useUserStore } from '@/stores/user';
@@ -14,9 +14,9 @@
   let upgrades = ref([]);
   let upgradeTiers = [];
 
-  const emit = defineEmits<{
-    (e: 'confirm'): void
-  }>()
+  const emit = defineEmits([
+    'change'
+  ])
 
   watch(upgrades, (newUpgrades, oldUpgrades) => {
     if(newUpgrades.length > oldUpgrades.length){

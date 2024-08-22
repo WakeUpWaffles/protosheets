@@ -81,6 +81,9 @@ export const useConstantStore = defineStore('constant', {
         getAvailableWeaponUpgrades(weaponName){
             let acceptedTypes = this.weapons.find(w => w.name === weaponName).acceptedTypes;
             return this.weaponUpgrades.filter(wu => acceptedTypes.includes(wu.type));
+        },
+        getWeaponUpgrade(upgradeName) {
+            return this.weaponUpgrades.find(wu => wu.name === upgradeName);
         }
     },
 })

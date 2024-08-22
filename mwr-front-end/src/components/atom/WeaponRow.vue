@@ -1,103 +1,113 @@
-<script>
+<script setup>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '../../stores/constant';
 import Swal from 'sweetalert2';
+import WeaponAttributeItem from './WeaponAttributeItem.vue';
+import { computed } from 'vue';
+import WeaponEditModal from '../modal/WeaponEditModal.vue';
+
+import { ModalsContainer, useModal } from 'vue-final-modal'
 
 
-export default {
-    props: {
-        weapon: Object,
-    },
-    data() {
-        return {
-            
-        }
-    },
-    methods: {
-        setEquiped(val){
-            this.playerStore.weapons.find(w => w.id === this.weapon.id).equipped = val
-        },
-        removeWeapon(){
-            this.playerStore.weapons = this.playerStore.weapons.filter(w => w.id !== this.weapon.id)
-        },
-        edit(){
-            Swal.fire({
-                title: "Upgrades",
-                text: "Available Upgrades: " + this.constantStore.getAvailableWeaponUpgrades(this.weapon.baseWeapon).map(x => x.name).join(", ") + "\nCurrentUpgrades: " + this.weapon.WeaponUpgrades.map(x => x.name + "(" + x.tier + ")"),
-                confirmButtonText: "Ok"
-            }).then((result) => {
+const playerStore = usePlayerStore()
+const userStore = useUserStore()
+const constantStore = useConstantStore()
 
-            })
-        }
-    },
-    computed: {
-        ...mapStores(usePlayerStore, useUserStore, useConstantStore),
-        attackCalc(){
-            //attack bonus
-            let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
-            let modVal = 0;
-            // str/dex added to attack
-            if(baseWeapon.properties.includes('Finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
-                modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
-            }else{
-                modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
-            }
-            // proficiency add
-            if(this.weapon.proficient){
-                modVal += this.playerStore.proficiencyBonus;
-            }
+const props = defineProps({
+    weapon: Object,
+})
 
-            return modVal >= 0 ? '+' + modVal : modVal;
+const editWeaponModal = useModal({
+    component: WeaponEditModal,
+    attrs: {
+        onConfirm() {
+            editWeaponModal.close()
         },
-        damageDie(){
-            //dice type to roll
-            return this.constantStore.getWeapon(this.weapon.baseWeapon).baseDieRoll
-        },
-        damageCount(){
-            //number of dice to roll
-            let val = 0;
-            val += this.constantStore.getWeapon(this.weapon.baseWeapon).baseDieCount
-            val += this.constantStore.getMetal(this.weapon.metal).dieIncrease
-            return val;
-        },
-        staticDamage(){
-            //additional damage added to roll
-            let baseWeapon = this.constantStore.getWeapon(this.weapon.baseWeapon)
-            let modVal = 0;
-            // str/dex added to damage
-            if(baseWeapon.properties.includes('Finesse') && this.playerStore.scores.Dexterity.score > this.playerStore.scores.Strength.score){
-                modVal += Math.floor((this.playerStore.scores.Dexterity.score/2) - 5);
-            }else{
-                modVal += Math.floor((this.playerStore.scores.Strength.score/2) - 5);
-            }
-            // metal add
-            modVal += this.constantStore.getMetal(this.weapon.metal).damageBonus
-            // proficiency add
-            if(this.weapon.proficient){
-                modVal += this.playerStore.proficiencyBonus;
-            }
-            return modVal >= 0 ? '+' + modVal : modVal;
-        },
-        damageType(){
-            return this.constantStore.getWeapon(this.weapon.baseWeapon).damageType
-        },
-        critValue(){
-            return this.constantStore.getWeaponCrit(this.weapon.WeaponUpgrades);
-        },
-        bonusDamage(){
-            return this.constantStore.getWeaponBonusDamage(this.weapon.WeaponUpgrades);
-        },
-        attackBonusDamage(){
-            return this.constantStore.getWeaponAttackBonusDamage(this.weapon.WeaponUpgrades);
-        },
-        equiped(){
-            return this.weapon.equipped
-        }
+    }
+})
 
-  }
+
+function setEquiped(val){
+    playerStore.weapons.find(w => w.id === props.weapon.id).equipped = val
 }
+function removeWeapon(){
+    playerStore.weapons = playerStore.weapons.filter(w => w.id !== props.weapon.id)
+}
+function edit(){
+    editWeaponModal.open()
+}
+
+
+
+
+const attackCalc = computed(() => {
+    //attack bonus
+    let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
+    let modVal = 0;
+    // str/dex added to attack
+    if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+        modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
+    }else{
+        modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+    }
+    // proficiency add
+    if(props.weapon.proficient){
+        modVal += playerStore.proficiencyBonus;
+    }
+
+    return modVal >= 0 ? '+' + modVal : modVal;
+})
+
+const damageDie = computed(() => {
+    //dice type to roll
+    return constantStore.getWeapon(props.weapon.baseWeapon).baseDieRoll
+})
+
+const damageCount = computed(() => {
+    //number of dice to roll
+    let val = 0;
+    val += constantStore.getWeapon(props.weapon.baseWeapon).baseDieCount
+    val += constantStore.getMetal(props.weapon.metal).dieIncrease
+    return val;
+})
+
+const staticDamage = computed(() => {
+    //additional damage added to roll
+    let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
+    let modVal = 0;
+    // str/dex added to damage
+    if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+        modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
+    }else{
+        modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+    }
+    // metal add
+    modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+    // proficiency add
+    if(props.weapon.proficient){
+        modVal += playerStore.proficiencyBonus;
+    }
+    return modVal >= 0 ? '+' + modVal : modVal;
+})
+
+const damageType = computed(() => {
+    return constantStore.getWeapon(props.weapon.baseWeapon).damageType
+})
+const critValue = computed(() => {
+    return constantStore.getWeaponCrit(props.weapon.WeaponUpgrades);
+})
+const bonusDamage = computed(() => {
+    return constantStore.getWeaponBonusDamage(props.weapon.WeaponUpgrades);
+})
+const attackBonusDamage = computed(() => {
+    return constantStore.getWeaponAttackBonusDamage(props.weapon.WeaponUpgrades);
+})
+const equiped = computed(() => {
+    return props.weapon.equipped
+})
+
 </script>
 
 <template>
@@ -115,7 +125,7 @@ export default {
             Upgrades
             <div class="attrBox">{{ weapon.metal }}</div>
             <template v-for="upgrade in weapon.WeaponUpgrades">
-                <div class="attrBox">{{ upgrade.name }}</div>
+                <WeaponAttributeItem :weaponUpgrade="upgrade"></WeaponAttributeItem>
             </template>
         </div>
         <div class="row">
