@@ -1,7 +1,6 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
-import Swal from 'sweetalert2';
 import { reactive, computed } from 'vue'
 import { useModal } from 'vue-final-modal';
 import ModalAddItem from '../modal/ModalAddItem.vue';
@@ -31,10 +30,6 @@ const addContainerModal = useModal({
   },
 })
 
-// SHOW THIS TO COUSIN LOGAN PROBABLY.
-// To pass in parameters to a modal, the modal needs to be a child of the function
-// Otherwise the value for its attributes are cached at initialization and 
-// cannot be changed since it is a constant.
 function editContainer(containerId){ 
   const editContainerModal = useModal({
     component: ModalEditContainer,

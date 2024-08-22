@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { VueFinalModal } from 'vue-final-modal';
-import { reactive, computed } from 'vue'
-import { usePlayerStore } from '@/stores/player';
 
 let countInput = '';
 
