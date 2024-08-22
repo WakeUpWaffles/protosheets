@@ -84,7 +84,7 @@ export const usePlayerStore = defineStore('player', {
                 notes: ''
             })
         },
-        addContainer(container){
+        addContainer(container, capacity){
             let idExists = true;
             let newId = this.sheetName + '-' + getRandomInt(9999);
             // While loop to check through all container's IDs.
@@ -102,7 +102,7 @@ export const usePlayerStore = defineStore('player', {
                 name: container,
                 notes: '',
                 items: [],
-                capacity: 100, //Placeholder until modal for input added.
+                capacity: Number(capacity),
                 isMain: false
             })
         },
@@ -126,6 +126,11 @@ export const usePlayerStore = defineStore('player', {
                     container.capacity = strength * 10;
                 }
             }
+        },
+        editContainer(containerId, newName, newCapacity) {
+            let container = this.Inventory.find(cont => cont.id === containerId)
+            container.name = newName;
+            container.capacity = newCapacity;
         }
     },
 })

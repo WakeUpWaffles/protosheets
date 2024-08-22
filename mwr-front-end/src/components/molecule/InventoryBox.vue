@@ -1,92 +1,81 @@
-<script>
-import { storeToRefs } from 'pinia';
-import ScoreField from '../atom/ScoreField.vue';
-import { mapStores } from 'pinia'
+<script setup>
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
-import { reactive } from 'vue';
 import Swal from 'sweetalert2';
+import { reactive, computed } from 'vue'
+import { useModal } from 'vue-final-modal';
+import ModalAddItem from '../modal/ModalAddItem.vue';
+import ModalAddContainer from '../modal/ModalAddContainer.vue';
+import ModalEditContainer from '../modal/ModalEditContainer.vue';
+import ModalDeleteContainer from '../modal/ModalDeleteContainer.vue';
 
+const playerStore = usePlayerStore();
 
-export default {
-  setup() {
-    let name = "";
-    let count = '';
-    let weight = ''; 
-    let container = '';
-    return {
-        container,
-        name,
-        count,
-        weight
-    }
-  },
-  props: {
+let inv = reactive(playerStore.Inventory);
 
-  },
-  methods: {
-    addItem(){
-        if(!this.playerStore.Inventory.find(cont => cont.id === this.container)){
-          return; // Moved container creation to button
-        }
-        this.playerStore.addItem(this.container, this.name, this.count, this.weight);
-        this.container = '';
-        this.name = '';
-        this.count = '';
-        this.weight = '';
+const addItemModal = useModal({
+  component: ModalAddItem,
+  attrs: {
+    onConfirm() {
+      addItemModal.close()
     },
-    removeItem(container, id){
-      this.playerStore.Inventory.find(cont => cont.name === container).items = this.playerStore.Inventory.find(cont => cont.name===container).items.filter(item => item.id !== id);
-    },
-    promptAddContainer(){
-      Swal.fire({
-        title: "Container Name (cannot be changed later currently)",
-        input: "text",
-        confirmButtonText: "Add"
-      }).then((result) => {
-        if(result.isConfirmed){
-          this.playerStore.addContainer(result.value);
-        }
-      })
-    },
-    deleteContainer(container) {
-      let count = this.playerStore.Inventory.find(cont => cont.id === container).items.length;
-      Swal.fire({
-        title: "To delete container, enter the amount of items it has: " + count,
-        input: "text",
-        confirmButtonText: "Delete"
-      }).then((result) => {
-        if(result.isConfirmed && (count == parseInt(result.value))){
-          let index = this.playerStore.Inventory.findIndex(cont => cont.id === container);
-          this.playerStore.Inventory.splice(index, 1);
-        }
-      })
-    }
   },
-  computed: {
-    ...mapStores(usePlayerStore),
-    inv() {
-        return this.playerStore.Inventory
-    }
+})
+
+const addContainerModal = useModal({
+  component: ModalAddContainer,
+  attrs: {
+    onConfirm() {
+      addContainerModal.close()
+    },
   },
-  components: { ItemRow }
+})
+
+// SHOW THIS TO COUSIN LOGAN PROBABLY.
+// To pass in parameters to a modal, the modal needs to be a child of the function
+// Otherwise the value for its attributes are cached at initialization and 
+// cannot be changed since it is a constant.
+function editContainer(containerId){ 
+  const editContainerModal = useModal({
+    component: ModalEditContainer,
+    attrs: {
+      containerId: containerId,
+      onConfirm() {
+        editContainerModal.close()
+      },
+    },
+  })
+  editContainerModal.open();
+}
+
+function removeItem(container, id) {
+  playerStore.Inventory.find(cont => cont.name === container).items = playerStore.Inventory.find(cont => cont.name===container).items.filter(item => item.id !== id);
+}
+
+function deleteContainer(container) {
+  let count = playerStore.Inventory.find(cont => cont.id === container).items.length;
+
+  const deleteContainerModal = useModal({
+    component: ModalDeleteContainer,
+    attrs: {
+      count: count,
+      onConfirm() {
+        let index = playerStore.Inventory.findIndex(cont => cont.id === container);
+        playerStore.Inventory.splice(index, 1);
+        deleteContainerModal.close()
+      },
+    },
+  })
+
+  deleteContainerModal.open();
 }
 </script>
 
 <template>
   <div id="inventoryBox">
     <div class="row centered">
-      <button class="btnMajor" @click="addItem()">Add New Item</button>
-      <button class="btnMajor" @click="promptAddContainer">Add New Storage</button>
-    </div>
-    <div class="row centered" style='margin-bottom: 1em;'>
-        <select v-model="container"> 
-          <option :value="null">Select...</option>
-          <option v-for="data in inv" :value="data.id">{{ data.name }}</option>
-        </select>
-        <input class="name" type="text" v-model="name" placeholder="Item Name...">
-        #<input class="number count" type="text" v-model="count">
-        <input class="number weight" type="text" v-model="weight">lbs
+      <button class="btnMajor" @click="addItemModal.open()">Add New Item</button>
+      <button class="btnMajor" @click="addContainerModal.open()">Add New Storage</button>
     </div>
 
     <!-- Start Inventory Wrapper -->
@@ -98,7 +87,7 @@ export default {
           <div class='row'>
             <span class="containerName bold">{{ data.name }}</span>
             <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
-            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg">
+            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
             <div v-if="!data.isMain">
               <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
             </div>
