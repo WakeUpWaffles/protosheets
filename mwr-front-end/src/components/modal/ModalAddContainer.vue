@@ -15,9 +15,9 @@ const emit = defineEmits<{
 }>()
 
 function addContainer() {
-  playerStore.addContainer(this.name, this.capacity);
-  this.name = '';
-  this.capacity = '';
+  playerStore.addContainer(name, capacity);
+  name = '';
+  capacity = '';
   emit('confirm');
 }
 
