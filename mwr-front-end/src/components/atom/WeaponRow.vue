@@ -22,21 +22,18 @@ const props = defineProps({
 const editWeaponModal = useModal({
     component: WeaponEditModal,
     attrs: {
+        weapon: props.weapon,
         onConfirm() {
             editWeaponModal.close()
         },
     }
 })
 
-
 function setEquiped(val){
     playerStore.weapons.find(w => w.id === props.weapon.id).equipped = val
 }
 function removeWeapon(){
     playerStore.weapons = playerStore.weapons.filter(w => w.id !== props.weapon.id)
-}
-function edit(){
-    editWeaponModal.open()
 }
 
 
@@ -118,7 +115,7 @@ const equiped = computed(() => {
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
-            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="edit()">
+            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()">
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row">

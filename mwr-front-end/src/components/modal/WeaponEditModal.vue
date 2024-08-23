@@ -8,11 +8,16 @@
   const playerStore = usePlayerStore();
   const constantStore = useConstantStore();
 
-  let baseWeapon = ref('');
-  let metal = '';
-  let proficient = false;
-  let upgrades = ref([]);
-  let upgradeTiers = [];
+  let metal = ref(props.weapon.metal);
+  let proficient = props.weapon.proficient;
+  let upgrades = ref(props.weapon.WeaponUpgrades.map(wu => wu.name));
+  let upgradeTiers = props.weapon.WeaponUpgrades.map(wu => wu.tier);
+  let equipped = ref(props.weapon.equipped)
+
+  const props = defineProps([
+    'weapon'
+  ])
+
 
   const emit = defineEmits([
     'change'
@@ -34,21 +39,19 @@
     }
   })
 
-  function addWeapon(){
-    console.log(baseWeapon)
+  function editWeapon(){
     let upgradeArray = [];
     for(let upgradeIdx in upgrades.value){
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
+    console.log(upgradeArray);
 
-    playerStore.weapons.push({
-      'id': baseWeapon.value + '-' + metal + '-' + Math.floor(Math.random() * 9999),
-      'baseWeapon': baseWeapon,
-      'metal': metal,
-      'WeaponUpgrades': upgradeArray,
-      'equipped': false,
-      'proficient': proficient
-    })
+    let weapon = playerStore.weapons.find(w => w.id === props.weapon.id);
+    weapon.metal = metal;
+    weapon.WeaponUpgrades = upgradeArray;
+    weapon.equipped = equipped;
+    weapon.proficient = proficient;
+
     emit('confirm');
   }
 
@@ -63,18 +66,13 @@
       content-transition="vfm-fade"
     >
       <h1>Edit Weapon</h1>
-      <select v-model="baseWeapon">
-        <option :value="null">Select...</option>
-        <option v-for="data in constantStore.weapons" :value="data.name">{{ data.name }}</option>
-      </select>
+      {{ props.weapon.baseWeapon }}
       <select v-model="metal">
-        <option :value="null">Select...</option>
         <option v-for="data in constantStore.metals" :value="data.name">{{ data.name }}</option>
       </select>
       <select v-model="upgrades" multiple>
-        <option :value="null">Select...</option>
-        <template v-if="baseWeapon">
-          <option v-for="data in constantStore.getAvailableWeaponUpgrades(baseWeapon)" :value="data.name">{{ data.name }}</option>
+        <template v-if="props.weapon.baseWeapon">
+          <option v-for="data in constantStore.getAvailableWeaponUpgrades(props.weapon.baseWeapon)" :value="data.name">{{ data.name }}</option>
         </template>
         <template v-else>
           <option>Please select a weapon</option>
@@ -88,7 +86,7 @@
         </select>
     </template>
       <span>Proficient? <input type="checkbox" v-model="proficient"></span>
-      <button @click="addWeapon()">
+      <button @click="editWeapon()">
         Confirm
       </button>
     </VueFinalModal>
