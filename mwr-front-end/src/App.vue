@@ -11,25 +11,11 @@ import GearTab from './components/molecule/GearTab.vue';
 import WeaponTab from './components/molecule/WeaponTab.vue';
 import ArmorTab from './components/molecule/ArmorTab.vue';
 import SpellsTab from './components/molecule/SpellsTab.vue';
-import { ModalsContainer, useModal } from 'vue-final-modal'
-import ModalConfirmPlainCss from './components/molecule/ModalConfirmPlainCss.vue';
+import { ModalsContainer } from 'vue-final-modal';
 
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
-
-const { open, close } = useModal({
-  component: ModalConfirmPlainCss,
-  attrs: {
-    title: 'Hello World!',
-    onConfirm() {
-      close()
-    },
-  },
-  slots: {
-    default: '<p>The content of the modal</p>',
-  },
-})
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
 
