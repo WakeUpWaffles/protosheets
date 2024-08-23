@@ -194,6 +194,7 @@ export function addSheet(userId, sheetId) {
                 }
             ],
         },
+        "weapons": [],
         "Trackers": {},
         "lastUpdatedBy": "",
         "accessableBy": [
