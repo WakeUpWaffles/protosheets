@@ -17,14 +17,14 @@ const emit = defineEmits<{
 }>()
 
 function addItem() {
-  if(!playerStore.Inventory.find(cont => cont.id === this.container)){
+  if(!playerStore.Inventory.find(cont => cont.id === container)){
     return; // Moved container creation to button
   }
-  playerStore.addItem(this.container, this.name, this.count, this.weight);
-  this.container = '';
-  this.name = '';
-  this.count = '';
-  this.weight = '';
+  playerStore.addItem(container, name, count, weight);
+  container = '';
+  name = '';
+  count = '';
+  weight = '';
 
   emit('confirm');
 }
