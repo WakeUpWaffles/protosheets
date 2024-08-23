@@ -17,8 +17,8 @@
       overlay-transition="vfm-fade"
       content-transition="vfm-fade"
     >
-      <h1>{{ title }}</h1>
-      <slot />
+      <h1>Title</h1>
+      <span>Content of the modal</span>
       <button @click="emit('confirm')">
         Confirm
       </button>
