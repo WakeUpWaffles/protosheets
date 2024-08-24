@@ -1,11 +1,12 @@
-<script setup lang="ts">
+<script setup>
 import { VueFinalModal } from 'vue-final-modal';
 import { reactive, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
-const props = defineProps<{
-    containerId: string
-}>()
+const props = defineProps([
+    'containerId'
+])
+
 
 const playerStore = usePlayerStore();
 const containerId = props["containerId"]
@@ -14,9 +15,9 @@ let inv = reactive(playerStore.Inventory);
 let name = inv.find(cont => cont.id === containerId).name;
 let capacity = inv.find(cont => cont.id === containerId).capacity;
 
-const emit = defineEmits<{
-(e: 'confirm'): void
-}>()
+const emit = defineEmits([
+    'confirm'
+])
 
 function editContainer() {
   playerStore.editContainer(containerId, this.name, this.capacity);
