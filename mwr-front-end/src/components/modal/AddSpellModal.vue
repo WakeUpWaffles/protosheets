@@ -17,6 +17,7 @@ const emit = defineEmits([
 // To-Do: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
 function addSpell(spellLevel, spellIndex){
     //playerStore.addSpell(spellLevel, spellIndex);
+    console.log(constantStore.spells);
     for (spell in constantStore.spells) {
         console.log(spell);
     }
