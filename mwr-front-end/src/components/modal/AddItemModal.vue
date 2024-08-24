@@ -47,8 +47,8 @@ function addItem() {
     <span>Item Details</span>
     <div class="row centered">
         <input class="name" type="text" v-model="name" placeholder="Item Name...">
-        &nbsp;#<input class="number count" type="text" v-model="count">
-        <input class="number weight" type="text" v-model="weight">&nbsp;lbs
+        &nbsp;#<input class="number count" type="number" v-model="count">
+        <input class="number weight" type="number" v-model="weight">&nbsp;lbs
     </div>
     <button @click="addItem()">
     Confirm
