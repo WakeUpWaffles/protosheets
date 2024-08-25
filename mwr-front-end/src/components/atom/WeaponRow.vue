@@ -35,7 +35,18 @@ function setEquiped(val){
 function removeWeapon(){
     playerStore.weapons = playerStore.weapons.filter(w => w.id !== props.weapon.id)
 }
-
+function getUpgradeDesc(wu){
+    return "Tier " + wu.tier + ": " + constantStore.getWeaponUpgrade(wu.name).desc
+}
+function getMetalDesc(){
+    let metalInfo = constantStore.getMetal(props.weapon.metal)
+    let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
+    console.log(val);
+    return val
+}
+function getCritName(){
+    return "Crit on " + critValue
+}
 
 
 
@@ -142,9 +153,9 @@ const equiped = computed(() => {
         </div>
         <div class="row">
             Upgrades
-            <div class="attrBox">{{ weapon.metal }}</div>
+            <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">
-                <WeaponAttributeItem :weaponUpgrade="upgrade"></WeaponAttributeItem>
+                <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
             </template>
         </div>
         <div class="row">
@@ -152,10 +163,10 @@ const equiped = computed(() => {
             <div class="attrBox wepInactive" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
             
             <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
-                <div class="attrBox">{{ property }}</div>
+                <WeaponAttributeItem :name="property"></WeaponAttributeItem>
             </template>
-            <div class="attrBox" v-if="critValue !== 20">Crit on {{critValue}}</div>
-            <div class="attrBox" v-if="weapon.proficient">Proficient</div>
+            <WeaponAttributeItem v-if="critValue !== 20" :name="getCritName()"></WeaponAttributeItem>
+            <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem>
         </div>
     </div>
 </template>
