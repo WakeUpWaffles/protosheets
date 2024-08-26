@@ -17,7 +17,6 @@ export default {
   },
   methods: {
     populatePlayerSheet(e) {
-      console.log("e", e.target.value);
       socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, e.target.value);
       this.selectedSheet = e.target.value;
       //when switching sheets, defaults to weapons tab

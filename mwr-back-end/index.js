@@ -27,6 +27,7 @@ io.on('connection', (socket) => {
       if(userInfo !== null){
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
+          socket.emit("returnSheet", userSheets[0]);
         });
       }else{
         socket.emit("loginInvalid", username);
@@ -42,6 +43,7 @@ io.on('connection', (socket) => {
       if(userInfo !== null){
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
+          socket.emit("returnSheet", userSheets[0]);
         });
       }else{
         socket.emit("loginInvalid", username);
