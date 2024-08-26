@@ -4,6 +4,7 @@ import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades } from './constant.js'
+import { getUserCampaigns } from './data-objects/campaign.js'
 
 
 const httpServer = createServer()
@@ -27,7 +28,9 @@ io.on('connection', (socket) => {
       if(userInfo !== null){
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
-          socket.emit("returnSheet", userSheets[0]);
+          getUserCampaigns(userInfo.username).then(campaigns => {
+            socket.emit("returnCampaigns", campaigns)
+          })
         });
       }else{
         socket.emit("loginInvalid", username);
@@ -43,7 +46,9 @@ io.on('connection', (socket) => {
       if(userInfo !== null){
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
-          socket.emit("returnSheet", userSheets[0]);
+          getUserCampaigns(userInfo.username).then(campaigns => {
+            socket.emit("returnCampaigns", campaigns)
+          })
         });
       }else{
         socket.emit("loginInvalid", username);

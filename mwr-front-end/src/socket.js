@@ -103,3 +103,9 @@ socket.on('returnSheet', (data) => {
     //console.log('new sheet returned')
 })
 
+
+socket.on('returnCampaigns', (data) => {
+  userStore.$patch({
+    campaigns: data
+  })
+})

@@ -12,6 +12,7 @@ import WeaponTab from './components/molecule/WeaponTab.vue';
 import ArmorTab from './components/molecule/ArmorTab.vue';
 import SpellsTab from './components/molecule/SpellsTab.vue';
 import { ModalsContainer } from 'vue-final-modal';
+import HomePage from './components/molecule/HomePage.vue';
 
 
 const playerStore = usePlayerStore();
@@ -54,12 +55,16 @@ function updateBackstory(newContent, oldContent, source){
     <div><span class="inputWidth">Password</span><input class="loginInput" type="text" v-model="password"></div>
     <div><button class="loginButton" @click="login">Login</button></div>
   </div>
-  <div v-if="hasSessionId">
+  <div v-if="hasSessionId && !userStore.currentCampaign">
+    <HomePage></HomePage>
+  </div>
+  <div v-if="hasSessionId && userStore.currentCampaign">
     <header id="headerRow">
       <div id="headerRowColLeft">
         ProtoSheets
       </div>
       <div id="headerRowColCenter">
+        <div @click="userStore.currentCampaign = ''">{{ userStore.currentCampaign }}</div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">
