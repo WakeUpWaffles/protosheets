@@ -61,8 +61,8 @@ export default {
       <option><b v-if="selectedSheet === value">*</b>{{ value }}</option>
     </template>
     </select>
-    <button @click="promptName()">Add Sheet</button>
-    <button @click="editSheet()">Add Editor</button>
+    <!-- <button @click="promptName()">Add Sheet</button> -->
+    <!-- <button @click="editSheet()">Add Editor</button> -->
   </div>
 </template>
 

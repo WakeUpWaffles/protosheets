@@ -1,20 +1,28 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
-import ItemRow from '../atom/ItemRow.vue';
 import { reactive, computed } from 'vue'
 import { useModal } from 'vue-final-modal';
 import { useUserStore } from '../../stores/user';
+import { socket } from "@/socket";
+import Swal from 'sweetalert2';
+import SheetItem from '../atom/SheetItem.vue';
+import CampaignItem from '../atom/CampaignItem.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
-function loadCampaign(campaign){
-  userStore.currentCampaign = campaign.name;
-  userStore.campaignSheets = campaign.sheets.filter(s => userStore.sheets.includes(s));
-}
 
-function campaignSheetForUser(sheet){
-  return userStore.sheets.includes(sheet)
+
+function createSheet(){
+  Swal.fire({
+    title: "Sheet Name (cannot be changed later currently)",
+    input: "text",
+    confirmButtonText: "Add"
+  }).then((result) => {
+    if(result.isConfirmed){
+      socket.emit("createSheet", userStore.username, result.value);
+    }
+  })
 }
 
 
@@ -24,14 +32,14 @@ function campaignSheetForUser(sheet){
   <div>Home Page</div>
   <b>All Sheets</b>
   <div v-for="sheet in userStore.sheets">
-    - {{ sheet }} <button>Edit</button>
+    <SheetItem :sheet="sheet"></SheetItem>
+  </div>
+  <div>
+    <button @click="createSheet()">Create</button>
   </div>
   <br>
   <div v-for="campaign in userStore.campaigns">
-    {{ campaign.name }} <button>Edit</button>
-    <div @click="loadCampaign(campaign)" v-for="sheet in campaign.sheets">
-      <div v-if="campaignSheetForUser(sheet)"> - {{ sheet }}</div>
-    </div>
+    <CampaignItem :campaign="campaign"></CampaignItem>
   </div>
 </template>
 

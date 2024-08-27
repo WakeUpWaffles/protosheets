@@ -89,6 +89,7 @@ socket.on('updateConstants', (constants) => {
 })
 
 socket.on('returnSheet', (data) => {
+  console.log(data)
   if(
     data && (
       JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
@@ -102,7 +103,6 @@ socket.on('returnSheet', (data) => {
     
     //console.log('new sheet returned')
 })
-
 
 socket.on('returnCampaigns', (data) => {
   userStore.$patch({

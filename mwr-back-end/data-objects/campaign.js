@@ -5,15 +5,6 @@ const client = createClient({
 client.on('error', err => console.log('Redis Client Error', err));
 await client.connect();
 
-
-//TODO
-export function getCampaignSheets(campaignname, username) {
-    let strPath = '$[?(@.accessableBy[?(@ == "' + userId + '")])]'
-    return client.json.get('campaigns', {
-        path: strPath
-    });
-}
-
 //DONE
 export function getUserCampaigns(userId){
     let strPath = '$[?(@.accessableBy[?(@ == "' + userId + '")])]'
@@ -22,16 +13,26 @@ export function getUserCampaigns(userId){
     });
 }
 
-
-//TODO
-export function updateSheet(campaignname, newSheet){
-    const sheets = campaigns.find(c => c.name === campaignname.name);
-    let sheetIdx = sheets.findIndex(oldSheet => oldSheet.sheetName === newSheet.sheetName);
-    if(JSON.stringify(sheets[sheetIdx]) === JSON.stringify(newSheet)){
-        return false;
-    }
-    sheets[sheetIdx] = newSheet;
-    return true;
+export function updateCampaignUserAccess(userId, campaignId){
+    client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy', userId).then(result => {
+        
+    });
 }
 
+export function removeCampaignUserAccess(userId, campaignId){
+    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy[?(@ == "' + userId + '")]').then(result => {
+        
+    });
+}
 
+export function updateCampaignSheetAccess(sheetId, campaignId){
+    client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].sheets', sheetId).then(result => {
+        
+    });
+}
+
+export function removeCampaignSheetAccess(sheetId, campaignId){
+    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].sheets[?(@ == "' + sheetId + '")]').then(result => {
+        
+    });
+}
