@@ -14,3 +14,13 @@ app.use(pinia)
 app.use(vfm)
 
 app.mount('#app')
+
+function setElemActive(activeClass, event) {
+    let activeItems = document.getElementsByClassName(activeClass);
+    if(activeItems.length > 0) {
+        for(var index = 0; index < activeItems.length; index++) {
+            activeItems[index].classList.remove(activeClass);
+        }
+    }
+    event.target.classList.add(activeClass);
+}
