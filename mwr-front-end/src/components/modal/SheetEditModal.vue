@@ -20,9 +20,13 @@
   ])
 
   function addUser(){
-        console.log(newUser, playerStore.sheetName);
-        playerStore.accessableBy.push(newUser);
-        socket.emit("addUserAccess", newUser, playerStore.sheetName);
+    playerStore.accessableBy.push(newUser);
+    socket.emit("addUserAccess", newUser, playerStore.sheetName);
+  }
+
+  function removeUser(user) {
+    playerStore.accessableBy = playerStore.accessableBy.filter(u => u !== user);
+    socket.emit("removeUserAccess", user, playerStore.sheetName);
   }
 
 </script>
@@ -38,7 +42,7 @@
       <br>
       <h3>User Access</h3>
       <div v-for="user in playerStore.accessableBy">
-        - {{ user }}
+        - {{ user }} <button @click="removeUser(user)">Remove</button>
       </div>
       <div>
         <input type="textbox" v-model="newUser"><button @click="addUser()">Add User</button>

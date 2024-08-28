@@ -211,3 +211,8 @@ export function addUserAccess(userId, sheetId) {
     });
 }
 
+export function removeUserAccess(userId, sheetId) {
+    client.json.DEL('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@ == "' + userId + '")]').then(result => {
+        
+    });
+}

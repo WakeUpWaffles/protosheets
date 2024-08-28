@@ -1,7 +1,7 @@
 import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
-import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess } from './sheet.js'
+import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades } from './constant.js'
 import { getUserCampaigns, updateCampaignUserAccess , updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
@@ -107,6 +107,10 @@ io.on('connection', (socket) => {
 
   socket.on("addUserAccess", (userId, sheetId) => {
     addUserAccess(userId, sheetId);
+  })
+
+  socket.on("removeUserAccess", (userId, sheetId) => {
+    removeUserAccess(userId, sheetId);
   })
 
   socket.on("addUserCampaignAccess", (userId, campaignId) => {
