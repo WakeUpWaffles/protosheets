@@ -36,3 +36,14 @@ export function removeCampaignSheetAccess(sheetId, campaignId){
         
     });
 }
+
+export function addCampaign(userId, campaignId){
+    let blankCampaign = {
+        "name": campaignId,
+        "sheets": [],
+        "accessableBy": [
+            userId
+        ]
+    }
+    client.json.ARRAPPEND('campaigns', '$', blankCampaign)
+}

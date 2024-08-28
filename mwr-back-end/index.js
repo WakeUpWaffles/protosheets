@@ -4,7 +4,7 @@ import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades } from './constant.js'
-import { getUserCampaigns, updateCampaignUserAccess , updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess} from './data-objects/campaign.js'
+import { getUserCampaigns, updateCampaignUserAccess , updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
 
 
 const httpServer = createServer()
@@ -95,6 +95,13 @@ io.on('connection', (socket) => {
     addSheet(userId, sheetId);
     getUserSheets(userId).then(userSheets => {
       socket.emit("updateSheetList", userSheets)
+    })
+  })
+
+  socket.on('createCampaign', (userId, campaignId) => {
+    addCampaign(userId, campaignId)
+    getUserCampaigns(userId).then(campaigns => {
+      socket.emit("returnCampaigns", campaigns)
     })
   })
 

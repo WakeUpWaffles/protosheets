@@ -52,7 +52,7 @@ function updateBackstory(newContent, oldContent, source){
 <template>
   <div class="login" v-if="!hasSessionId">
     <div><span class="inputWidth">Username</span><input class="loginInput" type="text" v-model="username"></div>
-    <div><span class="inputWidth">Password</span><input class="loginInput" type="text" v-model="password"></div>
+    <div><span class="inputWidth">Password</span><input class="loginInput" type="password" v-model="password"></div>
     <div><button class="loginButton" @click="login">Login</button></div>
   </div>
   <div v-if="hasSessionId && !userStore.currentCampaign">
@@ -64,7 +64,7 @@ function updateBackstory(newContent, oldContent, source){
         ProtoSheets
       </div>
       <div id="headerRowColCenter">
-        <div @click="userStore.currentCampaign = ''">{{ userStore.currentCampaign }}</div>
+        <div @click="userStore.currentCampaign = ''" class="selectable">{{ userStore.currentCampaign }}</div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">

@@ -7,10 +7,25 @@ import { socket } from "@/socket";
 import Swal from 'sweetalert2';
 import SheetItem from '../atom/SheetItem.vue';
 import CampaignItem from '../atom/CampaignItem.vue';
+import CreateCampaignModal from '../modal/CreateCampaignModal.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
+const createCampaignModal = useModal({
+    component: CreateCampaignModal,
+    attrs: {
+        onConfirm() {
+            createCampaignModal.close()
+        },
+}
+})
+
+function logout(){
+  localStorage.setItem("username", "");
+  localStorage.setItem("sessionId", "");
+  socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
+}
 
 
 function createSheet(){
@@ -29,7 +44,13 @@ function createSheet(){
 </script>
 
 <template>
-  <div>Home Page</div>
+  <div>
+    <span>Home Page</span>
+    <span style="float:right">
+      {{ userStore.username }}
+      <button @click="logout">Logout</button>
+    </span>
+  </div>
   <b>All Sheets</b>
   <div v-for="sheet in userStore.sheets">
     <SheetItem :sheet="sheet"></SheetItem>
@@ -40,6 +61,9 @@ function createSheet(){
   <br>
   <div v-for="campaign in userStore.campaigns">
     <CampaignItem :campaign="campaign"></CampaignItem>
+  </div>
+  <div>
+    <button @click="createCampaignModal.open()">Create</button>
   </div>
 </template>
 

@@ -34,7 +34,7 @@ function campaignSheetForUser(sheet){
 </script>
 
 <template>
-    <span @click="loadCampaign(campaign)">{{ campaign.name }}</span><button @click="editCampaignModal.open()">Edit</button>
+    <span class="selectable" @click="loadCampaign(campaign)">{{ campaign.name }}</span><button class="selectable" @click="editCampaignModal.open()">Edit</button>
     <div v-for="sheet in campaign.sheets">
       <div v-if="campaignSheetForUser(sheet)"> - {{ sheet }}</div>
     </div>
