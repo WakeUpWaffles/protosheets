@@ -10,7 +10,7 @@ const playerStore = usePlayerStore();
 const constantStore = useConstantStore();
 
 let userSpells = reactive(playerStore.Spells);
-let selectedSpell = ref(constantStore.spells[0]);
+let selectedSpell = ref('');
 let selectedTab = ref('Cantrip');
 
 const tabSpellList = computed(() => constantStore.spells.filter((spell) => spell.Level === selectedTab.value));
@@ -26,7 +26,7 @@ function addSpell(spellLevel, spellIndex){
 
 function updateSpellDetails(spellName, event) {
     setElemActive('activeRow', event);
-    selectedSpell = constantStore.spells.find(spell => spell.Name === spellName);
+    selectedSpell.value = constantStore.spells.find(spell => spell.Name === spellName);
 }
 
 function selectTab(tab, event) {
@@ -69,7 +69,7 @@ function selectTab(tab, event) {
                 </div>
             </div>
             <div class="rightCol">
-                <div class="spellDetails">
+                <div class="spellDetails" v-if="selectedSpell != ''">
                     <div class="row">
                         <span class="spellDetailsName">{{ selectedSpell.Name }}</span>
                         <span class="spellDetailsSrc">{{ selectedSpell.Source }} pg. {{ selectedSpell.Page }}</span>
