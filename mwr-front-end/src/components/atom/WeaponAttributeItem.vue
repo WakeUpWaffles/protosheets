@@ -1,22 +1,27 @@
 <script setup>
 import { useConstantStore } from '../../stores/constant';
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-defineProps({
-    weaponUpgrade: Object
+const props = defineProps({
+    name: String,
+    desc: String
 })
 
 const constantStore = useConstantStore();
 let displayDesc = ref(false);
+
+const showDesc = computed(() => {
+    return props.desc && displayDesc.value
+})
 
 
 </script>
 
 <template>
     <div class="attrBox" @mouseover="displayDesc = true" @mouseleave="displayDesc = false">
-        {{ weaponUpgrade.name }}
+        {{ name }}
     </div>
-    <div class="popup" v-show="displayDesc">Tier {{ weaponUpgrade.tier }}: {{ constantStore.getWeaponUpgrade(weaponUpgrade.name).desc }}</div>
+    <div class="popup" v-show="showDesc"> {{ desc }}</div>
 </template>
 
 <style scoped>

@@ -44,7 +44,6 @@
     for(let upgradeIdx in upgrades.value){
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
-    console.log(upgradeArray);
 
     let weapon = playerStore.weapons.find(w => w.id === props.weapon.id);
     weapon.metal = metal;

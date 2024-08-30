@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { VueFinalModal } from 'vue-final-modal';
 import { reactive, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player';
@@ -8,11 +8,9 @@ const playerStore = usePlayerStore();
 let name = "";
 let capacity = '';
 
-let inv = reactive(playerStore.Inventory);
-
-const emit = defineEmits<{
-(e: 'confirm'): void
-}>()
+const emit = defineEmits([
+    'confirm'
+])
 
 function addContainer() {
   playerStore.addContainer(name, capacity);

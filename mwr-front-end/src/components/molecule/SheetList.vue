@@ -17,7 +17,6 @@ export default {
   },
   methods: {
     populatePlayerSheet(e) {
-      console.log("e", e.target.value);
       socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, e.target.value);
       this.selectedSheet = e.target.value;
       //when switching sheets, defaults to weapons tab
@@ -57,12 +56,13 @@ export default {
 <template>
   <div id="sheetList">
     <select @change="populatePlayerSheet">
-    <template v-for="[key,value] in Object.entries(userStore.sheets)">
+    <option default></option>
+    <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
       <option><b v-if="selectedSheet === value">*</b>{{ value }}</option>
     </template>
     </select>
-    <button @click="promptName()">Add Sheet</button>
-    <button @click="editSheet()">Add Editor</button>
+    <!-- <button @click="promptName()">Add Sheet</button> -->
+    <!-- <button @click="editSheet()">Add Editor</button> -->
   </div>
 </template>
 

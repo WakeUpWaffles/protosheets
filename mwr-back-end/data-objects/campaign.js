@@ -1,57 +1,49 @@
+import { createClient } from 'redis';
+const client = createClient({
+    url: process.env.MWR_REDIS_URL
+});
+client.on('error', err => console.log('Redis Client Error', err));
+await client.connect();
 
-let campaigns = [
-    {
-        name: "Campaign1",
-        settings: {
+//DONE
+export function getUserCampaigns(userId){
+    let strPath = '$[?(@.accessableBy[?(@ == "' + userId + '")])]'
+    return client.json.get('campaigns', {
+        path: strPath
+    });
+}
 
-        },
-        accessableBy: {
-            "WakeUpWaffles": {
-                favorite: true,
-                role: "Read"
-            },
-            "Rapture": {
-                favorite: true,
-                role: "Edit"
-            },
-        },
-        sheets: [
-            
-        ],
-        docs: [
-            
+export function updateCampaignUserAccess(userId, campaignId){
+    client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy', userId).then(result => {
+        
+    });
+}
+
+export function removeCampaignUserAccess(userId, campaignId){
+    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy[?(@ == "' + userId + '")]').then(result => {
+        
+    });
+}
+
+export function updateCampaignSheetAccess(sheetId, campaignId){
+    client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].sheets', sheetId).then(result => {
+        
+    });
+}
+
+export function removeCampaignSheetAccess(sheetId, campaignId){
+    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].sheets[?(@ == "' + sheetId + '")]').then(result => {
+        
+    });
+}
+
+export function addCampaign(userId, campaignId){
+    let blankCampaign = {
+        "name": campaignId,
+        "sheets": [],
+        "accessableBy": [
+            userId
         ]
-
     }
-]
-
-
-export function getSheet(campaignname, username, sheetname) {
-    const sheets = campaigns.find(c => c.name === campaignname.name);
-    const sheet = sheets.find(sheet => sheet.sheetName === sheetname);
-    if (sheet.accessableBy.includes(username)){
-        return sheet;
-    }
-    return null;
+    client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
-
-export function getUserCampaignSheets(campaignname, username){
-    const sheets = campaigns.find(c => c.name === campaignname.name);
-    return sheets.filter(sheet => sheet.accessableBy.includes(username));
-}
-
-export function getUserCampaigns(username){
-    return campaigns.find(c=> c.accessableBy.includes(username));
-}
-
-export function updateSheet(campaignname, newSheet){
-    const sheets = campaigns.find(c => c.name === campaignname.name);
-    let sheetIdx = sheets.findIndex(oldSheet => oldSheet.sheetName === newSheet.sheetName);
-    if(JSON.stringify(sheets[sheetIdx]) === JSON.stringify(newSheet)){
-        return false;
-    }
-    sheets[sheetIdx] = newSheet;
-    return true;
-}
-
-
