@@ -11,6 +11,7 @@ export default {
     changeSlotCount(count) {
         // To-Do add an upper and lower limit constrained at 0 & slots limit. Display toast when trying to go
         // Beyond the limit.
+        if(this.playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === this.level)[0].used == 0 && count == -1) { return }
         this.playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === this.level)[0].used += count;
     }
   },

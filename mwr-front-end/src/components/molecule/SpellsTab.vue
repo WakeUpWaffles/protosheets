@@ -22,6 +22,14 @@ const addSpellModal = useModal({
   },
 })
 
+function changePrepCount(val, level) {
+    if(val) {
+        playerStore.Spells.knownSpells.find(lvl => lvl.level === level).prepared += 1;
+    } else {
+        playerStore.Spells.knownSpells.find(lvl => lvl.level === level).prepared -= 1;
+    }
+}
+
 </script>
 
 <template>
@@ -50,15 +58,15 @@ const addSpellModal = useModal({
         </div>
         <!-- TO-DO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
         <div class="row">
-            <template v-for="index in spells.knownSpells" :key="index.level">
+            <template v-for="index in spells.knownSpells.filter(lvl => lvl.spells.length > 0)" :key="index.level">
                 <div class="spellLevelBox flexCol">
                     <div class="row">
                     <span class="bold">{{ index.level }} Level Spells</span>
-                    <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/plus.svg" @click="addSpell(index.level)"> -->
+                    <span class="prepText">Prepared: {{ index.prepared }}</span>
                     </div>
                     <div class="row">
                         <table class="spellTable">
-                            <SpellRow :spellList="index.spells"></SpellRow>
+                            <SpellRow :spellList="index.spells" :level="index.level" @changePrepCount="changePrepCount"></SpellRow>
                         </table> 
                     </div>
                 </div>
@@ -112,6 +120,12 @@ const addSpellModal = useModal({
     border: 1px solid white;
     border-collapse: collapse;
     width: 100%;
+}
+
+.prepText {
+    font-size: 20px;
+    margin-left: auto;
+    margin-right: 5px;
 }
 
 </style>

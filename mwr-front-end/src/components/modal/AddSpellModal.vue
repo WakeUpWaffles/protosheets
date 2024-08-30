@@ -21,7 +21,9 @@ const emit = defineEmits([
 
 // Filter to drop cantrip from the spell trackers list since v-for and v-if in one statement is bad
 // To-Do: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
-function addSpell(spellLevel, spellIndex){
+function addSpell(){
+    playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
+    emit('confirm');
 }
 
 function updateSpellDetails(spellName, event) {
