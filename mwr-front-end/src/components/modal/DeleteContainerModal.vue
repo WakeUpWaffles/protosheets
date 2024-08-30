@@ -1,18 +1,18 @@
-<script setup lang="ts">
+<script setup>
 import { VueFinalModal } from 'vue-final-modal';
 
 let countInput = '';
 
-const props = defineProps<{
-    count: number
-}>()
+const props = defineProps([
+    'count'
+])
 
-const emit = defineEmits<{
-(e: 'confirm'): void
-}>()
+const emit = defineEmits([
+    'confirm'
+])
 
 function deleteContainer() {
-    if(parseInt(this.countInput, 10) === props.count) {
+    if(parseInt(countInput, 10) === props.count) {
         emit('confirm');
     }
 }
