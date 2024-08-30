@@ -135,7 +135,3 @@
 }
 
 .attrBox:hover, .selectable:hover { cursor:pointer; }
-
-/* Vue-Drag-Resizable Main CSS. */
-.vdr {
-}
