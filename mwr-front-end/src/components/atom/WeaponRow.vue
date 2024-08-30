@@ -41,7 +41,6 @@ function getUpgradeDesc(wu){
 function getMetalDesc(){
     let metalInfo = constantStore.getMetal(props.weapon.metal)
     let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
-    console.log(val);
     return val
 }
 function getCritName(){

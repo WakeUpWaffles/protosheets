@@ -1,9 +1,10 @@
 import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
-import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess } from './sheet.js'
+import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import {getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades } from './constant.js'
+import { getUserCampaigns, updateCampaignUserAccess , updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
 
 
 const httpServer = createServer()
@@ -27,6 +28,9 @@ io.on('connection', (socket) => {
       if(userInfo !== null){
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
+          getUserCampaigns(userInfo.username).then(campaigns => {
+            socket.emit("returnCampaigns", campaigns)
+          })
         });
       }else{
         socket.emit("loginInvalid", username);
@@ -42,6 +46,9 @@ io.on('connection', (socket) => {
       if(userInfo !== null){
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
+          getUserCampaigns(userInfo.username).then(campaigns => {
+            socket.emit("returnCampaigns", campaigns)
+          })
         });
       }else{
         socket.emit("loginInvalid", username);
@@ -67,6 +74,17 @@ io.on('connection', (socket) => {
     }
   })
 
+  socket.on("getSheet", (userId, sessionId, sheetId) => {
+    let user = validateSession(userId, sessionId)
+    if(user !== null){
+      getSheet(userId, sheetId).then(sheetInfo => {
+        socket.emit("returnSheet", sheetInfo[0]);
+      }).catch(err => {
+        console.log("getSheet Error", err.message)
+      });
+    }
+  })
+
   socket.on("updateSheet", (state) => {
     updateSheet(state);
     socket.to(state.sheetName).volatile.emit("returnSheet", state);
@@ -80,9 +98,37 @@ io.on('connection', (socket) => {
     })
   })
 
+  socket.on('createCampaign', (userId, campaignId) => {
+    addCampaign(userId, campaignId)
+    getUserCampaigns(userId).then(campaigns => {
+      socket.emit("returnCampaigns", campaigns)
+    })
+  })
+
   socket.on("addUserAccess", (userId, sheetId) => {
     addUserAccess(userId, sheetId);
   })
+
+  socket.on("removeUserAccess", (userId, sheetId) => {
+    removeUserAccess(userId, sheetId);
+  })
+
+  socket.on("addUserCampaignAccess", (userId, campaignId) => {
+    updateCampaignUserAccess(userId, campaignId);
+  })
+
+  socket.on("removeUserCampaignAccess", (userId, campaignId) => {
+    removeCampaignUserAccess(userId, campaignId);
+  })
+
+  socket.on("addSheetCampaignAccess", (sheetId, campaignId) => {
+    updateCampaignSheetAccess(sheetId, campaignId);
+  })
+
+  socket.on("removeSheetCampaignAccess", (sheetId, campaignId) => {
+    removeCampaignSheetAccess(sheetId, campaignId);
+  })
+  
 
   socket.on("getConstants", () => {
     Promise.all([

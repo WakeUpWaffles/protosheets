@@ -31,7 +31,7 @@ export function updateSheet(newSheet){
         }
         return false;
     }).catch(err => {
-        console.log(err.message);
+        console.log("Update Sheet ERROR: ", err.message);
         return false;
     })
 }
@@ -211,3 +211,8 @@ export function addUserAccess(userId, sheetId) {
     });
 }
 
+export function removeUserAccess(userId, sheetId) {
+    client.json.DEL('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@ == "' + userId + '")]').then(result => {
+        
+    });
+}

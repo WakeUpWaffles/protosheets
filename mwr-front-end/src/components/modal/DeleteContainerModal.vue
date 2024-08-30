@@ -12,7 +12,7 @@ const emit = defineEmits([
 ])
 
 function deleteContainer() {
-    if(parseInt(this.countInput, 10) === props.count) {
+    if(parseInt(countInput, 10) === props.count) {
         emit('confirm');
     }
 }
