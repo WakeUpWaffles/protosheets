@@ -1,5 +1,7 @@
 <script setup>
 import { useConstantStore } from '@/stores/constant';
+import { ModalsContainer, useModal } from 'vue-final-modal'
+import { defineAsyncComponent } from 'vue'
 
 const constantStore = useConstantStore();
 
@@ -42,8 +44,17 @@ function removeSpell(name) {
     props.spellList.splice(index, 1);
 }
 
-function openSpellDetailsModal(name) {
-    console.log("User wants to open the detials for spell " + name);
+function openSpellDetailsModal(spellName) {
+    let spellDetails = constantStore.spells.find(s => s.Name === spellName);
+    const spellDetailsModal = useModal({
+        keepAlive: true,
+        component: defineAsyncComponent(() => import('../modal/SpellDetailsModal.vue')),
+        attrs: {
+            spell: spellDetails,
+            onBeforeUnmount() { destroy() }
+        }
+    })
+    spellDetailsModal.open();
 }
 
 </script>
@@ -59,7 +70,7 @@ function openSpellDetailsModal(name) {
         <th class="iconCol"></th> <!-- Col for trash -->
     </tr>
     <tr class="spellRow" v-for="spell in getSpellList()">
-        <td class="iconCol"><img class="rowIcon selectable" src="../../assets/icons/search.svg" @click="openSpellDetailsModal(spell.name);"></td>
+        <td class="iconCol"><img class="rowIcon selectable" src="../../assets/icons/search.svg" @click="openSpellDetailsModal(spell.name)"></td>
         <td><input type="checkbox" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.name }}</span></td>
         <td>{{ spell.castTime }}</td>
@@ -93,6 +104,5 @@ function openSpellDetailsModal(name) {
 .spellHeaderRow .iconCol, .spellRow .iconCol {
     width: 1em;
 }
-
 
 </style>
