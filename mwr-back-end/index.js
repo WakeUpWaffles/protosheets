@@ -2,9 +2,9 @@ import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
-import {getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades } from './constant.js'
-import { getUserCampaigns, updateCampaignUserAccess , updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
+import { getUser, validateSession, validateUser} from './users.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells } from './constant.js'
+import { getUserCampaigns, updateCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
 
 
 const httpServer = createServer()
@@ -134,7 +134,8 @@ io.on('connection', (socket) => {
     Promise.all([
       getMetals(),
       getWeapons(),
-      getWeaponUpgrades()
+      getWeaponUpgrades(),
+      getSpells()
     ]).then(constants => {
       socket.emit("updateConstants", constants);
     })

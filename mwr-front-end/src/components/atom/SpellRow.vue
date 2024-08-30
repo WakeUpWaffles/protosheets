@@ -1,42 +1,83 @@
-<script>
-import { mapStores } from 'pinia'
-import { usePlayerStore } from '@/stores/player';
-import { useUserStore } from '@/stores/user';
+<script setup>
+import { useConstantStore } from '@/stores/constant';
+import { ModalsContainer, useModal } from 'vue-final-modal'
+import { defineAsyncComponent } from 'vue'
 
+const constantStore = useConstantStore();
 
-export default {
-    props: {
-        spellList: Array
-    },
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  },
-  methods: {
-    updateSpellPrep(event, spellName) {
-        this.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
-    }
-  }
+const props = defineProps({
+    spellList : Array,
+    level : String
+})
+
+const emit = defineEmits([
+    'changePrepCount'
+])
+
+function updateSpellPrep(event, spellName) {
+    props.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
+    emit('changePrepCount', event.target.checked, props.level);
 }
+
+function getSpellList() {
+    let list = []
+
+    for(var x = 0; x < props.spellList.length; x++) {
+        let spellFromStore = constantStore.spells.find(s => s.Name === props.spellList[x]["name"]);
+        list.push({
+            prepared : props.spellList[x]['prepared'],
+            name : props.spellList[x]["name"],
+            castTime: spellFromStore['Casting Time'],
+            duration : spellFromStore['Duration'],
+            range : spellFromStore['Range']
+        })
+    }
+
+    return list;
+}
+
+function removeSpell(name) {
+    if(props.spellList.find(spell => spell.name === name).prepared) {
+        emit('changePrepCount', false, props.level);
+    }
+    let index = props.spellList.findIndex(spell => spell.name === name);
+    props.spellList.splice(index, 1);
+}
+
+function openSpellDetailsModal(spellName) {
+    let spellDetails = constantStore.spells.find(s => s.Name === spellName);
+    const spellDetailsModal = useModal({
+        keepAlive: true,
+        component: defineAsyncComponent(() => import('../modal/SpellDetailsModal.vue')),
+        attrs: {
+            spell: spellDetails,
+            onBeforeUnmount() { destroy() }
+        }
+    })
+    spellDetailsModal.open();
+}
+
 </script>
 
 <template>
     <tr class="spellHeaderRow">
-        <th>Prep?</th>
+        <th class="iconCol"></th> <!-- Col for more info -->
+        <th>Prepared</th>
         <th>Name</th>
         <th>Casting</th>
         <th>Duration</th>
-        <th>School</th>
         <th>Range</th>
-        <th>Components</th>
+        <th class="iconCol"></th> <!-- Col for trash -->
     </tr>
-    <tr class="spellRow" v-for="spell in spellList">
+    <tr class="spellRow" v-for="spell in getSpellList()">
+        <td class="iconCol"><img class="rowIcon selectable" src="../../assets/icons/search.svg" @click="openSpellDetailsModal(spell.name)"></td>
         <td><input type="checkbox" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.name }}</span></td>
         <td>{{ spell.castTime }}</td>
         <td>{{ spell.duration }}</td>
-        <td>{{ spell.school }}</td>
         <td>{{ spell.range }}</td>
         <td>{{ spell.components }}</td>
+        <td class="iconCol"><img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeSpell(spell.name);"></td>
     </tr>
 </template>
 
@@ -51,6 +92,17 @@ export default {
 .spellHeaderRow {
     font-size: 20px;
     color: white;
+}
+
+.rowIcon {
+    height: 1.2em;
+}
+.spellRow td, .spellHeaderRow th {
+    width: 20%;
+}
+
+.spellHeaderRow .iconCol, .spellRow .iconCol {
+    width: 1em;
 }
 
 </style>

@@ -22,4 +22,7 @@ export function getMetals() {
     return client.json.get('metals');
 }
 
-
+export function getSpells() {
+    let strPath = '$'
+    return client.json.get('spells');
+}

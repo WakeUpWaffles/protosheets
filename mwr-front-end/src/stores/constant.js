@@ -9,7 +9,8 @@ export const useConstantStore = defineStore('constant', {
         return {
             weaponUpgrades: [],
             metals: [],
-            weapons: []
+            weapons: [],
+            spells: []
         }
     },
     getters: {
@@ -84,6 +85,12 @@ export const useConstantStore = defineStore('constant', {
         },
         getWeaponUpgrade(upgradeName) {
             return this.weaponUpgrades.find(wu => wu.name === upgradeName);
+        },
+        getSpell(name) {
+            return this.spells.find(spell => spell.Name === name);
+        },
+        getSpellByIndex(index) {
+            return this.spells[index];
         }
     },
 })

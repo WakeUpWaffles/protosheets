@@ -84,7 +84,8 @@ socket.on('updateConstants', (constants) => {
   constantStore.$patch({
     metals: constants[0],
     weapons: constants[1],
-    weaponUpgrades: constants[2]
+    weaponUpgrades: constants[2],
+    spells: constants[3]
   })
 })
 

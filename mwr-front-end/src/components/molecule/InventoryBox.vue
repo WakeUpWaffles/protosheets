@@ -1,7 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
-import { reactive, computed } from 'vue'
+import { reactive, computed } from 'vue';
 import { useModal } from 'vue-final-modal';
 import AddItemModal from '../modal/AddItemModal.vue';
 import AddContainerModal from '../modal/AddContainerModal.vue';

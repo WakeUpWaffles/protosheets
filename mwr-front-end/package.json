@@ -15,7 +15,8 @@
     "socket.io-client": "^4.7.2",
     "sweetalert2": "^11.12.4",
     "vue": "^3.3.4",
-    "vue-final-modal": "^4.5.4"
+    "vue-final-modal": "^4.5.4",
+    "vue3-drag-resize": "^2.0.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^4.3.4",
