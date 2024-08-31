@@ -8,6 +8,9 @@ export const usePlayerStore = defineStore('player', {
     state: () => {
         return {
             sheetName: '',
+            playerInfo: {
+
+            },
             proficiencyBonus: NaN,
             scores: {
                 
