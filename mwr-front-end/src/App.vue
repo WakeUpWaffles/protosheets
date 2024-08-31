@@ -13,6 +13,8 @@ import ArmorTab from './components/molecule/ArmorTab.vue';
 import SpellsTab from './components/molecule/SpellsTab.vue';
 import { ModalsContainer } from 'vue-final-modal';
 import HomePage from './components/molecule/HomePage.vue';
+import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vue';
+import { useModal } from 'vue-final-modal';
 
 
 const playerStore = usePlayerStore();
@@ -46,6 +48,15 @@ const currentTab = computed(() => {
 function updateBackstory(newContent, oldContent, source){
   playerStore.Backstory = newContent;
 }
+
+const editCharacterModal = useModal({
+    component: EditCharacterInfoModal,
+    attrs: {
+        onConfirm() {
+            editCharacterModal.close()
+        },
+}
+})
 
 </script>
 
@@ -84,8 +95,8 @@ function updateBackstory(newContent, oldContent, source){
       <!-- Center Column Content -->
       <div id="centerCol">
         <!-- Center Column Top Row - Global Sheet Information -->
-        <div id="centerColTopRow">
-          <span>Character Name</span> | <span>Class</span> | <span>Campaign</span>
+        <div id="centerColTopRow" @click="editCharacterModal.open()">
+          <span>{{playerStore.playerInfo.name ? playerStore.playerInfo.name : "Character"}}</span> | <span>{{playerStore.playerInfo.class ? playerStore.playerInfo.class : "Class"}}</span> | <span>{{ userStore.currentCampaign }}</span>
         </div>
         <!-- Center Column Tab List - Sheet Tabs -->
         <div id="centerColTabs">
