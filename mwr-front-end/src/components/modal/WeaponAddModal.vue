@@ -43,10 +43,13 @@
     playerStore.weapons.push({
       'id': baseWeapon.value + '-' + metal + '-' + Math.floor(Math.random() * 9999),
       'baseWeapon': baseWeapon,
+      'displayName': baseWeapon,
       'metal': metal,
       'WeaponUpgrades': upgradeArray,
       'equipped': false,
-      'proficient': proficient
+      'proficient': proficient,
+      'bonusAttack': 0,
+      'bonusDamage': 0
     })
     emit('confirm');
   }

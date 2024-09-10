@@ -72,6 +72,7 @@ const attackCalc = computed(() => {
             modVal += playerStore.proficiencyBonus;
         }
     }
+    modVal += props.weapon.bonusAttack;
 
     return modVal >= 0 ? '+' + modVal : modVal;
 })
@@ -104,20 +105,15 @@ const staticDamage = computed(() => {
         }
         // metal add
         modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
     }else if (baseWeapon.attackType === 'Ranged'){
         // dex added to damage
         modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
         // metal add
         //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
     }
+    //additional damage manually added
+    modVal += props.weapon.bonusDamage;
+
     return modVal >= 0 ? '+' + modVal : modVal;
 })
 
@@ -142,7 +138,7 @@ const equiped = computed(() => {
 <template>
     <div class="weaponRow">
         <div class="row">
-            <span class="wepName">{{weapon.baseWeapon}}</span>
+            <span class="wepName">{{weapon.displayName}}</span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>

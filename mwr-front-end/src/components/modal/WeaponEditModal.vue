@@ -8,11 +8,14 @@
   const playerStore = usePlayerStore();
   const constantStore = useConstantStore();
 
+  let displayName = ref(props.weapon.displayName);
   let metal = ref(props.weapon.metal);
   let proficient = props.weapon.proficient;
   let upgrades = ref(props.weapon.WeaponUpgrades.map(wu => wu.name));
   let upgradeTiers = props.weapon.WeaponUpgrades.map(wu => wu.tier);
-  let equipped = ref(props.weapon.equipped)
+  let equipped = ref(props.weapon.equipped);
+  let bonusAttack = ref(props.weapon.bonusAttack)
+  let bonusDamage = ref(props.weapon.bonusDamage)
 
   const props = defineProps([
     'weapon'
@@ -46,10 +49,13 @@
     }
 
     let weapon = playerStore.weapons.find(w => w.id === props.weapon.id);
+    weapon.displayName = displayName;
     weapon.metal = metal;
     weapon.WeaponUpgrades = upgradeArray;
     weapon.equipped = equipped;
     weapon.proficient = proficient;
+    weapon.bonusAttack = Number(bonusAttack.value);
+    weapon.bonusDamage = Number(bonusDamage.value);
 
     emit('confirm');
   }
@@ -65,7 +71,7 @@
       content-transition="vfm-fade"
     >
       <h1>Edit Weapon</h1>
-      {{ props.weapon.baseWeapon }}
+      <input v-model="displayName">
       <select v-model="metal">
         <option v-for="data in constantStore.metals" :value="data.name">{{ data.name }}</option>
       </select>
@@ -83,8 +89,10 @@
           <option :value="null">Select...</option>
           <option v-for="data in [1, 2, 3, 4]" :value="data">{{ data }}</option>
         </select>
-    </template>
+      </template>
       <span>Proficient? <input type="checkbox" v-model="proficient"></span>
+      Additional Attack<input v-model="bonusAttack">
+      Additional Damage<input v-model="bonusDamage">
       <button @click="editWeapon()">
         Confirm
       </button>
