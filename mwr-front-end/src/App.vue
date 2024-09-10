@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, watch, onMounted } from 'vue';
 import ScoreBox from './components/molecule/ScoreBox.vue';
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
@@ -12,19 +12,23 @@ import WeaponTab from './components/molecule/WeaponTab.vue';
 import ArmorTab from './components/molecule/ArmorTab.vue';
 import SpellsTab from './components/molecule/SpellsTab.vue';
 import { ModalsContainer } from 'vue-final-modal';
+import HomePage from './components/molecule/HomePage.vue';
+import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vue';
+import { useModal } from 'vue-final-modal';
 
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
-
+// socket.emit("connectToSheet", userStore.username, userStore.sessionId, "", userStore.sheets[0]);
 
 let username = "";
 let password = "";
 
 function login(){
   socket.emit("login", username, password);
+  
 }
 
 function logout(){
@@ -45,88 +49,101 @@ function updateBackstory(newContent, oldContent, source){
   playerStore.Backstory = newContent;
 }
 
+const editCharacterModal = useModal({
+    component: EditCharacterInfoModal,
+    attrs: {
+        onConfirm() {
+            editCharacterModal.close()
+        },
+}
+})
+
 </script>
 
 <template>
-  <header id="headerRow">
-    <div id="headerRowColLeft">
-      ProtoSheets
-    </div>
-    <div id="headerRowColCenter">
-      <SheetList></SheetList>
-    </div>
-    <div id="headerRowColRight">
-      <div v-if="!hasSessionId">
-        <input type="text" v-model="username">
-        <input type="text" v-model="password">
-        <button @click="login">Login</button>
+  <div class="login" v-if="!hasSessionId">
+    <div><span class="inputWidth">Username</span><input class="loginInput" type="text" v-model="username"></div>
+    <div><span class="inputWidth">Password</span><input class="loginInput" type="password" v-model="password"></div>
+    <div><button class="loginButton" @click="login">Login</button></div>
+  </div>
+  <div v-if="hasSessionId && !userStore.currentCampaign">
+    <HomePage></HomePage>
+  </div>
+  <div v-if="hasSessionId && userStore.currentCampaign">
+    <header id="headerRow">
+      <div id="headerRowColLeft">
+        ProtoSheets
       </div>
-      <div v-else>
-        {{ userStore.username }}
-        <button @click="logout">Logout</button>
+      <div id="headerRowColCenter">
+        <div @click="userStore.currentCampaign = ''" class="selectable">{{ userStore.currentCampaign }}</div>
+        <SheetList></SheetList>
       </div>
-    </div>
-  </header>
-
-  <main>
-    <!-- Left Column Content -->
-    <div id='leftCol'>
-      <ScoreBox></ScoreBox>
-    </div>
-
-    <!-- Center Column Content -->
-    <div id="centerCol">
-      <!-- Center Column Top Row - Global Sheet Information -->
-      <div id="centerColTopRow">
-        <span>Character Name</span> | <span>Class</span> | <span>Campaign</span>
-      </div>
-      <!-- Center Column Tab List - Sheet Tabs -->
-      <div id="centerColTabs">
-        <SheetTabList></SheetTabList>
-      </div>
-      <!-- Center Column Tab Content - Selected Tab Content -->
-      <div id="centerColTabContent">
-
-        <!-- Weapons Tab -->
-        <div id="sheetTabWeapons" class='centerColContentTab' v-if="currentTab === 'weapons' && playerStore.proficiencyBonus !== NaN">
-          <WeaponTab></WeaponTab>
-        </div>
-
-        <!-- Armor Tab -->
-        <div id="sheetTabArmor" class='centerColContentTab' v-if="currentTab === 'armor' && playerStore.proficiencyBonus !== NaN">
-          <ArmorTab></ArmorTab>
-        </div>
-
-        <!-- Weapons Tab -->
-        <div id="sheetTabSpells" class='centerColContentTab' v-if="currentTab === 'spells' && playerStore.proficiencyBonus !== NaN">
-          <SpellsTab></SpellsTab>
-        </div>
-
-        <!-- Gear Tab -->
-        <div id="sheetTabGear" class='centerColContentTab' v-if="currentTab === 'gear' && playerStore.proficiencyBonus !== NaN">
-          <GearTab></GearTab>
-        </div>
-
-        <!-- Pets Tab -->
-        <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
-          <button @click="open">
-            Open Modal
-          </button>
-        </div>
-        
-        <!-- Details Tab -->
-        <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
-          <TextEditor/>
-        </div>
-
-        <!-- Profession Tab -->
-        <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
-          Profession tab
+      <div id="headerRowColRight">
+        <div>
+          {{ userStore.username }}
+          <button @click="logout">Logout</button>
         </div>
       </div>
-    </div>
+    </header>
 
-  </main>
+    <main>
+      <!-- Left Column Content -->
+      <div id='leftCol'>
+        <ScoreBox></ScoreBox>
+      </div>
+
+      <!-- Center Column Content -->
+      <div id="centerCol">
+        <!-- Center Column Top Row - Global Sheet Information -->
+        <div id="centerColTopRow" @click="editCharacterModal.open()">
+          <span>{{playerStore.playerInfo.name ? playerStore.playerInfo.name : "Character"}}</span> | <span>{{playerStore.playerInfo.class ? playerStore.playerInfo.class : "Class"}}</span> | <span>{{ userStore.currentCampaign }}</span>
+        </div>
+        <!-- Center Column Tab List - Sheet Tabs -->
+        <div id="centerColTabs">
+          <SheetTabList></SheetTabList>
+        </div>
+        <!-- Center Column Tab Content - Selected Tab Content -->
+        <div id="centerColTabContent">
+
+          <!-- Weapons Tab -->
+          <div id="sheetTabWeapons" class='centerColContentTab' v-if="currentTab === 'weapons' && playerStore.proficiencyBonus !== NaN">
+            <WeaponTab></WeaponTab>
+          </div>
+
+          <!-- Armor Tab -->
+          <div id="sheetTabArmor" class='centerColContentTab' v-if="currentTab === 'armor' && playerStore.proficiencyBonus !== NaN">
+            <ArmorTab></ArmorTab>
+          </div>
+
+          <!-- Weapons Tab -->
+          <div id="sheetTabSpells" class='centerColContentTab' v-if="currentTab === 'spells' && playerStore.proficiencyBonus !== NaN">
+            <SpellsTab></SpellsTab>
+          </div>
+
+          <!-- Gear Tab -->
+          <div id="sheetTabGear" class='centerColContentTab' v-if="currentTab === 'gear' && playerStore.proficiencyBonus !== NaN">
+            <GearTab></GearTab>
+          </div>
+
+          <!-- Pets Tab -->
+          <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
+            Pets Tab
+          </div>
+          
+          <!-- Details Tab -->
+          <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
+            <TextEditor/>
+          </div>
+
+          <!-- Profession Tab -->
+          <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
+            Profession tab
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
   <ModalsContainer />
 </template>
 
@@ -240,4 +257,26 @@ TextEditor {
   width: 100%;
   height: 100%;
 }
+
+.login {
+  text-align: center;
+}
+
+.inputWidth {
+  display: inline-block;
+  width: 7.25rem;
+  text-align: right;
+}
+
+.loginButton {
+  width: 17rem;
+  height: 2rem;
+}
+
+.loginInput {
+  width: 10rem;
+  height: 1.5rem;
+}
+
+
 </style>

@@ -31,7 +31,7 @@ export function updateSheet(newSheet){
         }
         return false;
     }).catch(err => {
-        console.log(err.message);
+        console.log("Update Sheet ERROR: ", err.message);
         return false;
     })
 }
@@ -41,6 +41,10 @@ export function addSheet(userId, sheetId) {
     console.log("adding", sheetId);
     let blankSheet = {
         "sheetName": sheetId,
+        "playerInfo": {
+            "name": sheetId,
+            "class": "Fighter"
+        },
         "proficiencyBonus": 0,
         "scores": {
             "Strength": {
@@ -211,3 +215,8 @@ export function addUserAccess(userId, sheetId) {
     });
 }
 
+export function removeUserAccess(userId, sheetId) {
+    client.json.DEL('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@ == "' + userId + '")]').then(result => {
+        
+    });
+}

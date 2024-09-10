@@ -9,7 +9,13 @@ export const useUserStore = defineStore('user', {
         return {
             username: '',
             sessionId: '',
+            currentCampaign: '',
             sheets: [
+            ],
+            campaigns: [
+            ],
+            campaignSheets: [
+
             ],
             currentTab: 'weapons'
         }

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import { VueFinalModal } from 'vue-final-modal';
 import { reactive, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player';
@@ -6,26 +6,16 @@ import { usePlayerStore } from '@/stores/player';
 const playerStore = usePlayerStore();
 
 let name = "";
-let count = '';
-let weight = ''; 
-let container = '';
+let capacity = '';
 
-let inv = reactive(playerStore.Inventory);
+const emit = defineEmits([
+    'confirm'
+])
 
-const emit = defineEmits<{
-(e: 'confirm'): void
-}>()
-
-function addItem() {
-  if(!playerStore.Inventory.find(cont => cont.id === container)){
-    return; // Moved container creation to button
-  }
-  playerStore.addItem(container, name, count, weight);
-  container = '';
+function addContainer() {
+  playerStore.addContainer(name, capacity);
   name = '';
-  count = '';
-  weight = '';
-
+  capacity = '';
   emit('confirm');
 }
 
@@ -38,19 +28,16 @@ function addItem() {
     overlay-transition="vfm-fade"
     content-transition="vfm-fade">
 
-    <h1>Add Item</h1>
-    <span>Choose storage container</span>
-    <select v-model="container"> 
-        <option disabled selected>Select...</option>
-        <option v-for="data in inv" :value="data.id">{{ data.name }}</option>
-    </select>
-    <span>Item Details</span>
+    <h1>Add Container</h1>
     <div class="row centered">
-        <input class="name" type="text" v-model="name" placeholder="Item Name...">
-        &nbsp;#<input class="number count" type="text" v-model="count">
-        <input class="number weight" type="text" v-model="weight">&nbsp;lbs
+        <span>Container Name:</span>
+        <input class="name" type="text" v-model="name" placeholder="Container Name...">
     </div>
-    <button @click="addItem()">
+    <div class="row centered">
+        <span>Capacity:</span>
+        <input class="number weight" type="number" v-model="capacity">&nbsp;lbs
+    </div>
+    <button @click="addContainer()">
     Confirm
     </button>
 </VueFinalModal>

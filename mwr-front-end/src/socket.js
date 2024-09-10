@@ -53,7 +53,6 @@ socket.on("disconnect", () => {
 });
 
 socket.on('loginValid', (userValue, sheetValue) => {
-  console.log(userValue);
   localStorage.setItem("username", userValue.username);
   localStorage.setItem("sessionId", userValue.private.sessionId);
   const sheetNames = sheetValue.map(sheet => sheet.sheetName)
@@ -76,27 +75,29 @@ socket.on('loginInvalid', (username) => {
 
 socket.on('updateSheetList', (sheetValue) => {
   const sheetNames = sheetValue.map(sheet => sheet.sheetName)
-  console.log(sheetNames)
   userStore.$patch({
     sheets: sheetNames
   })
 });
 
 socket.on('updateConstants', (constants) => {
-  console.log(constants);
   constantStore.$patch({
     metals: constants[0],
     weapons: constants[1],
-    weaponUpgrades: constants[2]
+    weaponUpgrades: constants[2],
+    spells: constants[3]
   })
 })
 
 socket.on('returnSheet', (data) => {
+  console.log(data)
   if(
-  JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
-  JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || 
-  JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory) ||
-  JSON.stringify(playerStore.Currencies) !== JSON.stringify(data.Currencies)
+    data && (
+      JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
+      JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || 
+      JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory) ||
+      JSON.stringify(playerStore.Currencies) !== JSON.stringify(data.Currencies)
+    )
   ){
     playerStore.$patch(data);
   }
@@ -104,3 +105,8 @@ socket.on('returnSheet', (data) => {
     //console.log('new sheet returned')
 })
 
+socket.on('returnCampaigns', (data) => {
+  userStore.$patch({
+    campaigns: data
+  })
+})

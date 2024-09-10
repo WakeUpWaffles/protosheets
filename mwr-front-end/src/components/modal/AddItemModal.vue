@@ -1,25 +1,31 @@
-<script setup lang="ts">
+<script setup>
 import { VueFinalModal } from 'vue-final-modal';
 import { reactive, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
-const props = defineProps<{
-    containerId: string
-}>()
-
 const playerStore = usePlayerStore();
-const containerId = props["containerId"]
+
+let name = "";
+let count = '';
+let weight = ''; 
+let container = '';
 
 let inv = reactive(playerStore.Inventory);
-let name = inv.find(cont => cont.id === containerId).name;
-let capacity = inv.find(cont => cont.id === containerId).capacity;
 
-const emit = defineEmits<{
-(e: 'confirm'): void
-}>()
+const emit = defineEmits([
+    'confirm'
+])
 
-function editContainer() {
-  playerStore.editContainer(containerId, this.name, this.capacity);
+function addItem() {
+  if(!playerStore.Inventory.find(cont => cont.id === container)){
+    return; // Moved container creation to button
+  }
+  playerStore.addItem(container, name, count, weight);
+  container = '';
+  name = '';
+  count = '';
+  weight = '';
+
   emit('confirm');
 }
 
@@ -32,16 +38,19 @@ function editContainer() {
     overlay-transition="vfm-fade"
     content-transition="vfm-fade">
 
-    <h1>Editing </h1>
+    <h1>Add Item</h1>
+    <span>Choose storage container</span>
+    <select v-model="container"> 
+        <option disabled selected>Select...</option>
+        <option v-for="data in inv" :value="data.id">{{ data.name }}</option>
+    </select>
+    <span>Item Details</span>
     <div class="row centered">
-        <span>Container Name:&nbsp;</span>
-        <input id='contName' class="name" type="text" v-model="name" placeholder="Container Name...">
+        <input class="name" type="text" v-model="name" placeholder="Item Name...">
+        &nbsp;#<input class="number count" type="number" v-model="count">
+        <input class="number weight" type="number" v-model="weight">&nbsp;lbs
     </div>
-    <div class="row centered">
-        <span>Capacity:&nbsp;</span>
-        <input id='contCapacity' class="name" type="number" v-model="capacity">&nbsp;lbs
-    </div>
-    <button @click="editContainer()">
+    <button @click="addItem()">
     Confirm
     </button>
 </VueFinalModal>

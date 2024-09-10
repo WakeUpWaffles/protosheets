@@ -1,19 +1,19 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
-import { reactive, computed } from 'vue'
+import { reactive, computed } from 'vue';
 import { useModal } from 'vue-final-modal';
-import ModalAddItem from '../modal/ModalAddItem.vue';
-import ModalAddContainer from '../modal/ModalAddContainer.vue';
-import ModalEditContainer from '../modal/ModalEditContainer.vue';
-import ModalDeleteContainer from '../modal/ModalDeleteContainer.vue';
+import AddItemModal from '../modal/AddItemModal.vue';
+import AddContainerModal from '../modal/AddContainerModal.vue';
+import EditContainerModal from '../modal/EditContainerModal.vue';
+import DeleteContainerModal from '../modal/DeleteContainerModal.vue';
 
 const playerStore = usePlayerStore();
 
 let inv = reactive(playerStore.Inventory);
 
 const addItemModal = useModal({
-  component: ModalAddItem,
+  component: AddItemModal,
   attrs: {
     onConfirm() {
       addItemModal.close()
@@ -22,7 +22,7 @@ const addItemModal = useModal({
 })
 
 const addContainerModal = useModal({
-  component: ModalAddContainer,
+  component: AddContainerModal,
   attrs: {
     onConfirm() {
       addContainerModal.close()
@@ -32,7 +32,7 @@ const addContainerModal = useModal({
 
 function editContainer(containerId){ 
   const editContainerModal = useModal({
-    component: ModalEditContainer,
+    component: EditContainerModal,
     attrs: {
       containerId: containerId,
       onConfirm() {
@@ -51,7 +51,7 @@ function deleteContainer(container) {
   let count = playerStore.Inventory.find(cont => cont.id === container).items.length;
 
   const deleteContainerModal = useModal({
-    component: ModalDeleteContainer,
+    component: DeleteContainerModal,
     attrs: {
       count: count,
       onConfirm() {

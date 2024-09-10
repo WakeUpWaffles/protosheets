@@ -35,7 +35,6 @@
   })
 
   function addWeapon(){
-    console.log(baseWeapon)
     let upgradeArray = [];
     for(let upgradeIdx in upgrades.value){
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
