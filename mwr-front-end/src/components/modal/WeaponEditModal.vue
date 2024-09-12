@@ -11,6 +11,7 @@
   let displayName = ref(props.weapon.displayName);
   let metal = ref(props.weapon.metal);
   let proficient = props.weapon.proficient;
+  let hasCount = props.weapon.count ? true : false;
   let upgrades = ref(props.weapon.WeaponUpgrades.map(wu => wu.name));
   let upgradeTiers = props.weapon.WeaponUpgrades.map(wu => wu.tier);
   let equipped = ref(props.weapon.equipped);
@@ -56,6 +57,11 @@
     weapon.proficient = proficient;
     weapon.bonusAttack = Number(bonusAttack.value);
     weapon.bonusDamage = Number(bonusDamage.value);
+    if(hasCount){
+      weapon.count = 1
+    }else if(weapon.count && !hasCount) {
+      delete weapon['count']
+    }
 
     emit('confirm');
   }
@@ -91,6 +97,7 @@
         </select>
       </template>
       <span>Proficient? <input type="checkbox" v-model="proficient"></span>
+      <span>Has count? <input type="checkbox" v-model="hasCount"></span>
       Additional Attack<input v-model="bonusAttack">
       Additional Damage<input v-model="bonusDamage">
       <button @click="editWeapon()">

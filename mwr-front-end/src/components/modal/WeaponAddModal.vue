@@ -13,6 +13,7 @@
   let proficient = false;
   let upgrades = ref([]);
   let upgradeTiers = [];
+  let hasCount = false;
 
   const emit = defineEmits([
     'change'
@@ -40,7 +41,7 @@
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
 
-    playerStore.weapons.push({
+    let newWeapon = {
       'id': baseWeapon.value + '-' + metal + '-' + Math.floor(Math.random() * 9999),
       'baseWeapon': baseWeapon,
       'displayName': baseWeapon,
@@ -50,7 +51,14 @@
       'proficient': proficient,
       'bonusAttack': 0,
       'bonusDamage': 0
-    })
+    }
+
+    if(hasCount) {
+      newWeapon['count'] = 1
+    }
+
+
+    playerStore.weapons.push(newWeapon)
     emit('confirm');
   }
 
@@ -90,6 +98,8 @@
         </select>
     </template>
       <span>Proficient? <input type="checkbox" v-model="proficient"></span>
+      <span>Has count? <input type="checkbox" v-model="hasCount"></span>
+      
       <button @click="addWeapon()">
         Confirm
       </button>
