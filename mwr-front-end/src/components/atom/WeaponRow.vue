@@ -17,7 +17,10 @@ const constantStore = useConstantStore()
 
 const props = defineProps({
     weapon: Object,
+    index: Number
 })
+
+const emit = defineEmits(['positionChange'])
 
 const editWeaponModal = useModal({
     component: WeaponEditModal,
@@ -144,6 +147,7 @@ const equiped = computed(() => {
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()">
+            <button @click="emit('positionChange', props.weapon.id, index-1)">Up</button><button  @click="emit('positionChange', props.weapon.id, index+1)">Down</button>
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row">
