@@ -17,7 +17,10 @@ const constantStore = useConstantStore()
 
 const props = defineProps({
     weapon: Object,
+    index: Number
 })
+
+const emit = defineEmits(['positionChange'])
 
 const editWeaponModal = useModal({
     component: WeaponEditModal,
@@ -47,6 +50,10 @@ function getCritName(){
     return "Crit on " + critValue
 }
 
+function setCount(val){
+    props.weapon.count = val;
+}
+
 
 
 const attackCalc = computed(() => {
@@ -72,6 +79,7 @@ const attackCalc = computed(() => {
             modVal += playerStore.proficiencyBonus;
         }
     }
+    modVal += props.weapon.bonusAttack;
 
     return modVal >= 0 ? '+' + modVal : modVal;
 })
@@ -104,20 +112,15 @@ const staticDamage = computed(() => {
         }
         // metal add
         modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
     }else if (baseWeapon.attackType === 'Ranged'){
         // dex added to damage
         modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
         // metal add
         //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
     }
+    //additional damage manually added
+    modVal += props.weapon.bonusDamage;
+
     return modVal >= 0 ? '+' + modVal : modVal;
 })
 
@@ -142,12 +145,14 @@ const equiped = computed(() => {
 <template>
     <div class="weaponRow">
         <div class="row">
-            <span class="wepName">{{weapon.baseWeapon}}</span>
+            <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">X {{ weapon.count }}</template></span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()">
+            <span><button @click="emit('positionChange', props.weapon.id, index-1)">Up</button><button  @click="emit('positionChange', props.weapon.id, index+1)">Down</button></span>
+            <span v-if="weapon.count !== undefined"><button @click="setCount(weapon.count-1)">-</button><button @click="setCount(weapon.count+1)">+</button></span>
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row">

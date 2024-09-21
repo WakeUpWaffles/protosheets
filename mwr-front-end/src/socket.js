@@ -96,7 +96,9 @@ socket.on('returnSheet', (data) => {
       JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
       JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || 
       JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory) ||
-      JSON.stringify(playerStore.Currencies) !== JSON.stringify(data.Currencies)
+      JSON.stringify(playerStore.Currencies) !== JSON.stringify(data.Currencies) ||
+      JSON.stringify(playerStore.weapons) !== JSON.stringify(data.weapons)||
+      JSON.stringify(playerStore.Spells) !== JSON.stringify(data.Spells)
     )
   ){
     playerStore.$patch(data);
