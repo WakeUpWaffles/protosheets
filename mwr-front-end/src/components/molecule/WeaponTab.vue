@@ -17,6 +17,20 @@ const addWeaponModal = useModal({
         },
     }
 })
+
+function moveWeapon(id, pos){
+    if(pos < 0){
+        pos = 0
+    }else if (pos > playerStore.weapons.length - 1){
+        pos = playerStore.weapons.length - 1
+    }
+    console.log(id, pos)
+    let weapon = playerStore.weapons.find(w=> w.id === id);
+    playerStore.weapons = playerStore.weapons.filter(w=> w.id !== id);
+    playerStore.weapons.splice(pos, 0, weapon);
+}
+
+
 </script>
 
 <template>
@@ -24,8 +38,8 @@ const addWeaponModal = useModal({
         <div class="row centered">
             <button class='noTop btnMajor' @click="addWeaponModal.open">Add Weapon</button>
         </div>
-        <div v-for="weapon in playerStore.weapons">
-            <WeaponRow :weapon="weapon"></WeaponRow>
+        <div v-for="(weapon, idx) in playerStore.weapons">
+            <WeaponRow :weapon="weapon" :index="idx" :key="weapon.id" @positionChange="moveWeapon"></WeaponRow>
         </div>
         
         
