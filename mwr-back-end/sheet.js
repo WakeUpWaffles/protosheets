@@ -31,7 +31,7 @@ export function updateSheet(newSheet){
         }
         return false;
     }).catch(err => {
-        console.log("Update Sheet ERROR: ", err.message);
+        console.log("Update Sheet ERROR: ", newSheet, err.message);
         return false;
     })
 }

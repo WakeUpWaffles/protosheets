@@ -5,17 +5,19 @@ import { usePlayerStore } from '@/stores/player';
 
 let playerStore = usePlayerStore();
 
-let name = playerStore.playerInfo.name;
-let pClass = playerStore.playerInfo.class;
+let name = '';
 
 const emit = defineEmits([
     'confirm'
 ])
 
 function editCharacter(){
-    playerStore.playerInfo.name = name;
-    playerStore.playerInfo.class = pClass;
-
+    if(!(playerStore.playerInfo instanceof Array)){
+        playerStore.playerInfo = [];
+    }
+    if(name){
+        playerStore.playerInfo.push({'name': name, 'value': ''});
+    }
     emit("confirm");
 }
 
@@ -30,7 +32,6 @@ function editCharacter(){
     content-transition="vfm-fade">
 
     Name <input type="text" v-model="name">
-    Class <input type="text" v-model="pClass">
     <button @click="editCharacter()">
     Confirm
     </button>
