@@ -31,6 +31,10 @@ function editInfo(){
     }
 }
 
+function deleteInfo(id){
+    playerStore.playerInfo = playerStore.playerInfo.filter(p=> p.name !== id);
+}
+
 function moveField(id, pos){
     if(pos < 0){
         pos = 0
@@ -47,25 +51,46 @@ function moveField(id, pos){
 
 <template>
     <div v-if="!isEditMode" class="flow">
-        <div v-for="(info, idx) in playerStore.playerInfo">
-            {{ info.name }} <input :value="info.value" @change="(event) => updateVal(idx, event)">
+        <div class="infoList" v-for="(info, idx) in playerStore.playerInfo">
+            {{ info.name }} <input class="editButtons" :value="info.value" @change="(event) => updateVal(idx, event)">
         </div>
     </div>
     <div v-else class="flow">
-        <div v-for="(info, idx) in playerStore.playerInfo">
-            {{ info.name }} <button @click="moveField(info.name, idx-1)">&lt;</button><button>Delete</button><button @click="moveField(info.name, idx+1)">&gt;</button>
+        <div class="infoList" v-for="(info, idx) in playerStore.playerInfo">
+            {{ info.name }} <div class="editButtons"><button @click="moveField(info.name, idx-1)">&lt;</button><button @click="deleteInfo(info.name)">Delete</button><button @click="moveField(info.name, idx+1)">&gt;</button></div>
         </div>
     </div>
-    
-    <button @click="editCharacterModal.open()">Add</button>
-    <button @click="editInfo">{{ isEditMode ? "Confirm" : "Edit" }}</button>
+    <div class="addButtons">
+        <button @click="editCharacterModal.open()">Add</button>
+        <button @click="editInfo">{{ isEditMode ? "Confirm" : "Edit" }}</button>
+    </div>
 </template>
 
 <style>
 .flow{
     overflow-x:scroll;
-    width: 30%;
+    width: 90%;
 }
 
+.infoList {
+    display: inline-block;
+    padding-right: 5px;
+    padding-left: 5px;
+}
+
+.editButtons {
+    display: inline-block;
+    width: 150px;
+}
+
+.addButtons{
+    margin-left: auto; 
+    margin-right: 0;
+    width: 125px;
+}
+.addButtons > button {
+    height: 100%;
+    width: 60px;
+}
 
 </style>

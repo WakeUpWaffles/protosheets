@@ -12,6 +12,9 @@ const emit = defineEmits([
 ])
 
 function editCharacter(){
+    if(!(playerStore.playerInfo instanceof Array)){
+        playerStore.playerInfo = [];
+    }
     if(name){
         playerStore.playerInfo.push({'name': name, 'value': ''});
     }
