@@ -1,29 +1,24 @@
-<script>
+<script setup>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 
+const props = defineProps({
+    armor: Object
+})
 
-export default {
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  }
-}
 </script>
 
 <template>
     <div class="armorRow">
         <div class="row">
-            <span class="wepName">Leather Helmet</span>
-            <img class="rowIcon" src="../../assets/icons/shield.svg"><span class="statText">AC: </span><span class="statText bold">4</span>
-            <img class="rowIcon" src="../../assets/icons/armor.svg"><span class="statText">AP: </span><span class="statText bold">15</span>
+            <span class="wepName">{{armor.baseArmor}} ({{ armor.material }}) {{ armor.pieceType }}</span>
+            <img class="rowIcon" src="../../assets/icons/armor.svg"><span class="statText">AP: </span><span class="statText bold">{{ armor.ap }}</span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg">
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
-            <div class="itemAttrBox">Head</div>
-            <div class="itemAttrBox">Light</div>
-            <div class="itemAttrBox">1d4 Piercing</div>
+            <div class="itemAttrBox">{{armor.armorCategory}}</div>
         </div>
     </div>
 </template>
@@ -35,6 +30,7 @@ export default {
     display: flex;
     flex-direction: column;
     border: 1px solid white;
+    margin: 3px;
     margin-bottom: var(--colMargin);
 }
 
