@@ -20,7 +20,7 @@ const emit = defineEmits([
 ])
 
 function editContainer() {
-  playerStore.editContainer(containerId, this.name, this.capacity);
+  playerStore.editContainer(containerId, name, capacity);
   emit('confirm');
 }
 

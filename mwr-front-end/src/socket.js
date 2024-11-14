@@ -98,7 +98,8 @@ socket.on('returnSheet', (data) => {
       JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory) ||
       JSON.stringify(playerStore.Currencies) !== JSON.stringify(data.Currencies) ||
       JSON.stringify(playerStore.weapons) !== JSON.stringify(data.weapons)||
-      JSON.stringify(playerStore.Spells) !== JSON.stringify(data.Spells)
+      JSON.stringify(playerStore.Spells) !== JSON.stringify(data.Spells) ||
+      JSON.stringify(playerStore.playerInfo) !== JSON.stringify(data.playerInfo)
     )
   ){
     playerStore.$patch(data);

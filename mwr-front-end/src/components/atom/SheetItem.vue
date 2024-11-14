@@ -20,5 +20,5 @@ const editSheetModal = useModal({
 </script>
 
 <template>
-    - {{ props.sheet }} <button @click="editSheetModal.open()">Edit</button>
+    - {{ props.sheet }} <button @click="editSheetModal.open()">Edit Sheet</button>
 </template>
