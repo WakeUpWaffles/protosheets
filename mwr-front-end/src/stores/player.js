@@ -58,7 +58,7 @@ export const usePlayerStore = defineStore('player', {
         }
     },
     actions: {
-        addItem(containerId, itemName, count, weight) {
+        addItem(containerId, itemName, count, weight, notes='') {
             let idExists = true;
             let newId = containerId + '-' + getRandomInt(9999);
             // While loop to check through all container's IDs.
@@ -83,7 +83,7 @@ export const usePlayerStore = defineStore('player', {
                 name: itemName,
                 count: Number(count),
                 weight: Number(weight),
-                notes: ''
+                notes: notes
             })
         },
         addContainer(container, capacity){

@@ -22,7 +22,7 @@ export default {
 
 <template>
   <div id="scoreBox">
-    <input type="text" class="profBonus" :value="playerStore.proficiencyBonus" @change="updateBonus">
+    Proficiency Bonus: <input type="text" class="profBonus" :value="playerStore.proficiencyBonus" @change="updateBonus">
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
       <ScoreField :title="key"></ScoreField>
     </template>

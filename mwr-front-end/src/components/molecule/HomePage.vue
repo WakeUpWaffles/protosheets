@@ -51,19 +51,24 @@ function createSheet(){
       <button @click="logout">Logout</button>
     </span>
   </div>
-  <b>All Sheets</b>
-  <div v-for="sheet in userStore.sheets">
-    <SheetItem :sheet="sheet"></SheetItem>
-  </div>
-  <div>
-    <button @click="createSheet()">Create</button>
+  <div style="border: 5px solid blue">
+    <b>All Sheets</b>
+    <div v-for="sheet in userStore.sheets">
+      <SheetItem :sheet="sheet"></SheetItem>
+    </div>
+    <div>
+      <button @click="createSheet()">Create Sheet</button>
+    </div>
   </div>
   <br>
-  <div v-for="campaign in userStore.campaigns">
-    <CampaignItem :campaign="campaign"></CampaignItem>
-  </div>
-  <div>
-    <button @click="createCampaignModal.open()">Create</button>
+  <div style="border: 5px solid blue">
+    <b>All Campaigns</b>
+    <div v-for="campaign in userStore.campaigns">
+      <CampaignItem :campaign="campaign"></CampaignItem>
+    </div>
+    <div>
+      <button @click="createCampaignModal.open()">Create Campaign</button>
+    </div>
   </div>
 </template>
 

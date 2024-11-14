@@ -18,10 +18,14 @@ export default {
       },
       saveCalc(scoreVal){
         let modVal = Math.floor((scoreVal/2) - 5);
-        if(!this.playerStore.scores[this.title].proficiencies.Save){
-          return modVal;
+        let profVal = 0;
+        let currentVal = this.playerStore.scores[this.title].proficiencies.Save
+        if(currentVal === true || currentVal === 'P'){
+          profVal = this.playerStore.proficiencyBonus;
+        }else if(currentVal === 'E'){
+          profVal = this.playerStore.proficiencyBonus * 2;
         }
-        return modVal + this.playerStore.proficiencyBonus;
+        return modVal + profVal;
       },
       updateScore(event){
         this.playerStore.scores[this.title].score = Number(event.target.value);
@@ -33,6 +37,23 @@ export default {
       },
       updateProf(event){
         this.playerStore.scores[this.title].proficiencies.Save = event.target.checked;
+      },
+      proficiencyDisplay(){
+        let val = this.playerStore.scores[this.title].proficiencies.Save;
+        if(val === false){
+          val = '-'
+        }else if(val === true){
+          val = 'P'
+        }
+        return val
+      },
+      proficiencyChange(){
+        let currentVal = this.playerStore.scores[this.title].proficiencies.Save;
+        if(currentVal === false || currentVal === '-'){
+          this.playerStore.scores[this.title].proficiencies.Save = 'P';
+        }else if(currentVal === true || currentVal === 'P'){
+          this.playerStore.scores[this.title].proficiencies.Save = '-';
+        }
       }
     },
     computed: {
@@ -48,7 +69,8 @@ export default {
       <b class="title">{{ title }}</b>
       <input type="text" class="mod" :value="modCalc(playerStore.scores[title].score)">
       <input type="text" class="save" :value="saveCalc(playerStore.scores[title].score)">
-      <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf">
+      <div @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
+      <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf"> -->
     </div>
     <div class="addAttr">
       <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies)">

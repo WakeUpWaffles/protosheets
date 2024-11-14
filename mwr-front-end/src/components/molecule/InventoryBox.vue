@@ -1,14 +1,16 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
-import { reactive, computed } from 'vue';
+import { reactive, computed, ref } from 'vue';
 import { useModal } from 'vue-final-modal';
 import AddItemModal from '../modal/AddItemModal.vue';
 import AddContainerModal from '../modal/AddContainerModal.vue';
 import EditContainerModal from '../modal/EditContainerModal.vue';
 import DeleteContainerModal from '../modal/DeleteContainerModal.vue';
+import { useUserStore } from '../../stores/user';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 let inv = reactive(playerStore.Inventory);
 
@@ -64,6 +66,21 @@ function deleteContainer(container) {
 
   deleteContainerModal.open();
 }
+
+function moveItems(containerId){
+  userStore.gearItemMove = containerId
+}
+
+function moveSelectedItemsTo(containerId){
+  for(let item of userStore.gearItemList){
+    playerStore.addItem(containerId, item.name, item.count, item.weight, item.notes);
+    console.log(playerStore.Inventory[0])
+    console.log(playerStore.Inventory.find(cont => cont.id === userStore.gearItemMove).items)
+    playerStore.Inventory.find(cont => cont.id === userStore.gearItemMove).items = playerStore.Inventory.find(cont => cont.id===userStore.gearItemMove).items.filter(itm => itm.id !== item.id);
+  }
+  userStore.gearItemList = []
+  userStore.gearItemMove = ''
+}
 </script>
 
 <template>
@@ -71,6 +88,7 @@ function deleteContainer(container) {
     <div class="row centered">
       <button class="btnMajor" @click="addItemModal.open()">Add New Item</button>
       <button class="btnMajor" @click="addContainerModal.open()">Add New Storage</button>
+      
     </div>
 
     <!-- Start Inventory Wrapper -->
@@ -82,7 +100,10 @@ function deleteContainer(container) {
           <div class='row'>
             <span class="containerName bold">{{ data.name }}</span>
             <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
-            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
+            <button v-if="userStore.gearItemMove === ''" class="" style="margin-left: auto;" @click="moveItems(data.id)">Move</button>
+            <button v-else-if="userStore.gearItemMove === data.id" class="" style="margin-left: auto;" @click="moveItems('')">Cancel</button>
+            <button v-else class="" style="margin-left: auto;" @click="moveSelectedItemsTo(data.id)">To</button>
+            <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
             <div v-if="!data.isMain">
               <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
             </div>
@@ -90,7 +111,7 @@ function deleteContainer(container) {
           <!-- Start For-Loop of Items in Container -->
           <template v-for="item in data.items" :key="item.id">
             <!-- Add item -->
-            <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)"></ItemRow>
+            <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)" :containerId="data.id" ></ItemRow>
           </template>
         </div>
       </template>
