@@ -45,3 +45,18 @@ function moveWeapon(id, pos){
         
     </div>
 </template>
+
+<style scoped>
+
+.wepActive {
+    background-color: blue;
+    font-weight: bold;
+    width: 14ch;
+}
+
+.wepInactive {
+    background-color: darkred;
+    font-weight: bold;
+    width: 14ch;
+}
+</style>

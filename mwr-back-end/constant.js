@@ -26,3 +26,8 @@ export function getSpells() {
     let strPath = '$'
     return client.json.get('spells');
 }
+
+export function getArmors(){
+    let strPath = '$';
+    return client.json.get('armors')
+}

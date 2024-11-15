@@ -2,52 +2,105 @@
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
+import { useConstantStore } from '@/stores/constant'
 import ArmorRow from '../atom/ArmorRow.vue';
+import {computed, ref} from 'vue'
+
+const constantStore = useConstantStore();
+const playerStore = usePlayerStore();
 
 let armorList = [
     {
     "baseArmor": "Leather",
     "pieceType": "Helmet",
     "material": "Worn Leather",
-    "armorCategory": "Light",
-    "ap": 2
+    "equipped": true
 },
 {
     "baseArmor": "Leather",
     "pieceType": "Gauntlet",
     "material": "Worn Leather",
-    "armorCategory": "Light",
-    "ap": 1
+    "equipped": true
 },
 {
     "baseArmor": "Leather",
     "pieceType": "Greave",
     "material": "Worn Leather",
     "armorCategory": "Light",
-    "ap": 1
+    "equipped": true
 },
 {
     "baseArmor": "Leather",
     "pieceType": "Chest",
     "material": "Worn Leather",
-    "armorCategory": "Light",
-    "ap": 3
+    "equipped": false
 },
 {
     "baseArmor": "Brigandine",
     "pieceType": "Chest",
     "material": "strengthened Textile",
-    "armorCategory": "Light",
-    "ap": 10
+    "equipped": false
 },
 {
     "baseArmor": "Splint Mail",
     "pieceType": "Chest",
     "material": "Adamantine",
-    "armorCategory": "Heavy",
-    "ap": 31
+    "equipped": false
+},
+{
+   "baseArmor": "Scale Mail",
+   "pieceType": "Chest",
+   "material": "Cold Iron",
+   "equipped": true
 }
 ]
+
+const currentAP = computed(() => {
+    let val = 0;
+    let pieces = []
+    for(let armorItem of armorList){
+        if(armorItem.equipped){
+            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
+            val += armorStats.ap;
+            pieces.push(armorItem.baseArmor + armorItem.material)
+        }
+    }
+    if(pieces.every(p => p === pieces[0])){
+        val += Math.ceil(val * .1);
+    }
+
+    return val;
+})
+
+const currentWeight = computed(() => {
+    let names = {
+        'Light': 0,
+        'Medium': 0,
+        'Heavy': 0
+    }
+    for(let armorItem of armorList){
+        if(armorItem.equipped){
+            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
+            names[armorStats.armorCategory] = 1;
+        }
+    }
+    
+    if(names['Heavy'] === 1){
+        return 'Heavy'
+    }else if(names['Medium'] === 1) {
+        return 'Medium'
+    }else {
+        return 'Light'
+    }
+})
+
+const currentAC = computed(() => {
+    let chest = armorList.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
+    
+    let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
+    return ac ? ac : 0;
+})
 
 </script>
 
@@ -63,6 +116,9 @@ let armorList = [
             <div class="part rightleg"></div>
         </div>
         <div class="armorPiecesSection">
+            <div>
+                Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}
+            </div>
             <div class="row centered">
                 <button class="btnMajor">Add Armor</button>
             </div>
@@ -74,20 +130,20 @@ let armorList = [
             </div>
             <div class="outline">
                 Chest
-                <div v-for="helmet in armorList.filter(a=>a.pieceType == 'Chest')">
-                    <ArmorRow :armor="helmet"></ArmorRow>
+                <div v-for="chest in armorList.filter(a=>a.pieceType == 'Chest')">
+                    <ArmorRow :armor="chest"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Gauntlets
-                <div v-for="helmet in armorList.filter(a=>a.pieceType == 'Gauntlet')">
-                    <ArmorRow :armor="helmet"></ArmorRow>
+                <div v-for="gauntlet in armorList.filter(a=>a.pieceType == 'Gauntlet')">
+                    <ArmorRow :armor="gauntlet"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Greaves
-                <div v-for="helmet in armorList.filter(a=>a.pieceType == 'Greave')">
-                    <ArmorRow :armor="helmet"></ArmorRow>
+                <div v-for="greave in armorList.filter(a=>a.pieceType == 'Greave')">
+                    <ArmorRow :armor="greave"></ArmorRow>
                 </div>
             </div>
         </div>

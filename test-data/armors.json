@@ -109,35 +109,45 @@
    "pieceType": "Chest",
    "material": "Worn Leather",
    "armorCategory": "Light",
-   "ap": 3
+   "ap": 3,
+   "ac": 11,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Leather",
    "pieceType": "Chest",
    "material": "Regular Leather",
    "armorCategory": "Light",
-   "ap": 3
+   "ap": 3,
+   "ac": 11,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Leather",
    "pieceType": "Chest",
    "material": "Hardened Leather",
    "armorCategory": "Light",
-   "ap": 4
+   "ap": 4,
+   "ac": 11,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Leather",
    "pieceType": "Chest",
    "material": "Blackened Leather",
    "armorCategory": "Light",
-   "ap": 5
+   "ap": 5,
+   "ac": 11,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Leather",
    "pieceType": "Chest",
    "material": "Monster Leather",
    "armorCategory": "Light",
-   "ap": 6
+   "ap": 6,
+   "ac": 11,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Studded Leather",
@@ -249,35 +259,45 @@
    "pieceType": "Chest",
    "material": "Worn Leather",
    "armorCategory": "Light",
-   "ap": 3
+   "ap": 3,
+   "ac": 12,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Studded Leather",
    "pieceType": "Chest",
    "material": "Regular Leather",
    "armorCategory": "Light",
-   "ap": 5
+   "ap": 5,
+   "ac": 12,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Studded Leather",
    "pieceType": "Chest",
    "material": "Hardened Leather",
    "armorCategory": "Light",
-   "ap": 6
+   "ap": 6,
+   "ac": 12,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Studded Leather",
    "pieceType": "Chest",
    "material": "Blackened Leather",
    "armorCategory": "Light",
-   "ap": 7
+   "ap": 7,
+   "ac": 12,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Studded Leather",
    "pieceType": "Chest",
    "material": "Monster Leather",
    "armorCategory": "Light",
-   "ap": 9
+   "ap": 9,
+   "ac": 12,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Brigandine",
@@ -389,35 +409,45 @@
    "pieceType": "Chest",
    "material": "Worn Textile",
    "armorCategory": "Light",
-   "ap": 4
+   "ap": 4,
+   "ac": 13,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Brigandine",
    "pieceType": "Chest",
    "material": "Regular Textile",
    "armorCategory": "Light",
-   "ap": 5
+   "ap": 5,
+   "ac": 13,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Brigandine",
    "pieceType": "Chest",
    "material": "Woven Textile",
    "armorCategory": "Light",
-   "ap": 6
+   "ap": 6,
+   "ac": 13,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Brigandine",
    "pieceType": "Chest",
    "material": "Reinforced Textile",
    "armorCategory": "Light",
-   "ap": 7
+   "ap": 7,
+   "ac": 13,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Brigandine",
    "pieceType": "Chest",
    "material": "strengthened Textile",
    "armorCategory": "Light",
-   "ap": 10
+   "ap": 10,
+   "ac": 13,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Spiked",
@@ -529,35 +559,49 @@
    "pieceType": "Chest",
    "material": "Worn Textile",
    "armorCategory": "Light",
-   "ap": 5
+   "ap": 5,
+   "ac": 14,
+   "maxDexMod": -1,
+   "properties": {
+    "damage": "1d4 piercing",
+    "property": "Light"
+  }
  },
  {
    "baseArmor": "Light Spiked",
    "pieceType": "Chest",
    "material": "Regular Textile",
    "armorCategory": "Light",
-   "ap": 7
+   "ap": 7,
+   "ac": 14,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Spiked",
    "pieceType": "Chest",
    "material": "Woven Textile",
    "armorCategory": "Light",
-   "ap": 9
+   "ap": 9,
+   "ac": 14,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Spiked",
    "pieceType": "Chest",
    "material": "Reinforced Textile",
    "armorCategory": "Light",
-   "ap": 11
+   "ap": 11,
+   "ac": 14,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Spiked",
    "pieceType": "Chest",
    "material": "strengthened Textile",
    "armorCategory": "Light",
-   "ap": 13
+   "ap": 13,
+   "ac": 14,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Carapace",
@@ -669,35 +713,45 @@
    "pieceType": "Chest",
    "material": "Worn Textile",
    "armorCategory": "Light",
-   "ap": 5
+   "ap": 5,
+   "ac": 15,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Carapace",
    "pieceType": "Chest",
    "material": "Regular Textile",
    "armorCategory": "Light",
-   "ap": 8
+   "ap": 8,
+   "ac": 15,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Carapace",
    "pieceType": "Chest",
    "material": "Woven Textile",
    "armorCategory": "Light",
-   "ap": 10
+   "ap": 10,
+   "ac": 15,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Carapace",
    "pieceType": "Chest",
    "material": "Reinforced Textile",
    "armorCategory": "Light",
-   "ap": 12
+   "ap": 12,
+   "ac": 15,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Light Carapace",
    "pieceType": "Chest",
    "material": "strengthened Textile",
    "armorCategory": "Light",
-   "ap": 17
+   "ap": 17,
+   "ac": 15,
+   "maxDexMod": -1
  },
  {
    "baseArmor": "Scale Mail",
@@ -956,84 +1010,144 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Medium",
-   "ap": 6
+   "ap": 6,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Medium",
-   "ap": 7
+   "ap": 7,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Medium",
-   "ap": 8
+   "ap": 8,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Medium",
-   "ap": 10
+   "ap": 10,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Medium",
-   "ap": 13
+   "ap": 13,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Medium",
-   "ap": 16
+   "ap": 16,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Medium",
-   "ap": 21
+   "ap": 21,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Medium",
-   "ap": 21
+   "ap": 21,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Medium",
-   "ap": 28
+   "ap": 28,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Medium",
-   "ap": 28
+   "ap": 28,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Medium",
-   "ap": 35
+   "ap": 35,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Scale Mail",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Medium",
-   "ap": 42
+   "ap": 42,
+   "ac": 14,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Breastplate",
@@ -1292,84 +1406,108 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Medium",
-   "ap": 6
+   "ap": 6,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Medium",
-   "ap": 7
+   "ap": 7,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Medium",
-   "ap": 8
+   "ap": 8,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Medium",
-   "ap": 10
+   "ap": 10,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Medium",
-   "ap": 13
+   "ap": 13,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Medium",
-   "ap": 16
+   "ap": 16,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Medium",
-   "ap": 21
+   "ap": 21,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Medium",
-   "ap": 21
+   "ap": 21,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Medium",
-   "ap": 28
+   "ap": 28,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Medium",
-   "ap": 28
+   "ap": 28,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Medium",
-   "ap": 35
+   "ap": 35,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Breastplate",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Medium",
-   "ap": 42
+   "ap": 42,
+   "ac": 14,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Half Plate",
@@ -1534,348 +1672,403 @@
  },
  {
    "baseArmor": "Half Plate",
-   "pieceType": "Gauntlet",
-   "material": "Mithril",
-   "armorCategory": "Medium",
-   "ap": 17
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Iron",
-   "armorCategory": "Medium",
-   "ap": 1
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Cold Iron",
-   "armorCategory": "Medium",
-   "ap": 2
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Steel",
-   "armorCategory": "Medium",
-   "ap": 3
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Hardened Steel",
-   "armorCategory": "Medium",
-   "ap": 4
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Blackened Steel",
-   "armorCategory": "Medium",
-   "ap": 5
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Orcinium",
-   "armorCategory": "Medium",
-   "ap": 7
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Adamantine",
-   "armorCategory": "Medium",
-   "ap": 9
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Ebony",
-   "armorCategory": "Medium",
-   "ap": 9
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Titanium",
-   "armorCategory": "Medium",
-   "ap": 11
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Dragon Steel",
-   "armorCategory": "Medium",
-   "ap": 11
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Tritanium",
-   "armorCategory": "Medium",
-   "ap": 13
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Greave",
-   "material": "Mithril",
-   "armorCategory": "Medium",
-   "ap": 17
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Iron",
-   "armorCategory": "Medium",
-   "ap": 7
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Cold Iron",
-   "armorCategory": "Medium",
-   "ap": 8
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Steel",
-   "armorCategory": "Medium",
-   "ap": 9
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Hardened Steel",
-   "armorCategory": "Medium",
-   "ap": 12
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Blackened Steel",
-   "armorCategory": "Medium",
-   "ap": 14
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Orcinium",
-   "armorCategory": "Medium",
-   "ap": 18
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Adamantine",
-   "armorCategory": "Medium",
-   "ap": 22
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Ebony",
-   "armorCategory": "Medium",
-   "ap": 22
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Titanium",
-   "armorCategory": "Medium",
-   "ap": 26
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Dragon Steel",
-   "armorCategory": "Medium",
-   "ap": 26
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Tritanium",
-   "armorCategory": "Medium",
-   "ap": 30
- },
- {
-   "baseArmor": "Half Plate",
-   "pieceType": "Chest",
-   "material": "Mithril",
-   "armorCategory": "Medium",
-   "ap": 38
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Iron",
-   "armorCategory": "Medium",
-   "ap": 3
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Cold Iron",
-   "armorCategory": "Medium",
-   "ap": 3
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Steel",
-   "armorCategory": "Medium",
-   "ap": 4
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Hardened Steel",
-   "armorCategory": "Medium",
-   "ap": 5
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Blackened Steel",
-   "armorCategory": "Medium",
-   "ap": 6
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Orcinium",
-   "armorCategory": "Medium",
-   "ap": 8
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Adamantine",
-   "armorCategory": "Medium",
-   "ap": 10
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Ebony",
-   "armorCategory": "Medium",
-   "ap": 10
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Titanium",
-   "armorCategory": "Medium",
-   "ap": 12
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Dragon Steel",
-   "armorCategory": "Medium",
-   "ap": 12
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Tritanium",
-   "armorCategory": "Medium",
-   "ap": 14
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Helmet",
-   "material": "Mithril",
-   "armorCategory": "Medium",
-   "ap": 18
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Iron",
-   "armorCategory": "Medium",
-   "ap": 1
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Cold Iron",
-   "armorCategory": "Medium",
-   "ap": 2
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Steel",
-   "armorCategory": "Medium",
-   "ap": 3
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Hardened Steel",
-   "armorCategory": "Medium",
-   "ap": 4
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Blackened Steel",
-   "armorCategory": "Medium",
-   "ap": 5
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Orcinium",
-   "armorCategory": "Medium",
-   "ap": 7
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Adamantine",
-   "armorCategory": "Medium",
-   "ap": 9
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Ebony",
-   "armorCategory": "Medium",
-   "ap": 9
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Titanium",
-   "armorCategory": "Medium",
-   "ap": 11
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Dragon Steel",
-   "armorCategory": "Medium",
-   "ap": 11
- },
- {
-   "baseArmor": "Laminar Plate",
-   "pieceType": "Gauntlet",
-   "material": "Tritanium",
-   "armorCategory": "Medium",
-   "ap": 13
- },
- {
-   "baseArmor": "Laminar Plate",
    "pieceType": "Gauntlet",
    "material": "Mithril",
    "armorCategory": "Medium",
    "ap": 17
  },
  {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Iron",
+   "armorCategory": "Medium",
+   "ap": 1
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Cold Iron",
+   "armorCategory": "Medium",
+   "ap": 2
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Steel",
+   "armorCategory": "Medium",
+   "ap": 3
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Hardened Steel",
+   "armorCategory": "Medium",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Blackened Steel",
+   "armorCategory": "Medium",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Orcinium",
+   "armorCategory": "Medium",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Adamantine",
+   "armorCategory": "Medium",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Ebony",
+   "armorCategory": "Medium",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Titanium",
+   "armorCategory": "Medium",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Dragon Steel",
+   "armorCategory": "Medium",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Tritanium",
+   "armorCategory": "Medium",
+   "ap": 13
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Greave",
+   "material": "Mithril",
+   "armorCategory": "Medium",
+   "ap": 17
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Iron",
+   "armorCategory": "Medium",
+   "ap": 7,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Cold Iron",
+   "armorCategory": "Medium",
+   "ap": 8
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Steel",
+   "armorCategory": "Medium",
+   "ap": 9,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Hardened Steel",
+   "armorCategory": "Medium",
+   "ap": 12,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Blackened Steel",
+   "armorCategory": "Medium",
+   "ap": 14,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Orcinium",
+   "armorCategory": "Medium",
+   "ap": 18,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Adamantine",
+   "armorCategory": "Medium",
+   "ap": 22,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Ebony",
+   "armorCategory": "Medium",
+   "ap": 22,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Titanium",
+   "armorCategory": "Medium",
+   "ap": 26,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Dragon Steel",
+   "armorCategory": "Medium",
+   "ap": 26,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Tritanium",
+   "armorCategory": "Medium",
+   "ap": 30,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Half Plate",
+   "pieceType": "Chest",
+   "material": "Mithril",
+   "armorCategory": "Medium",
+   "ap": 38,
+   "ac": 15,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage"
+  }
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Iron",
+   "armorCategory": "Medium",
+   "ap": 3
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Cold Iron",
+   "armorCategory": "Medium",
+   "ap": 3
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Steel",
+   "armorCategory": "Medium",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Hardened Steel",
+   "armorCategory": "Medium",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Blackened Steel",
+   "armorCategory": "Medium",
+   "ap": 6
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Orcinium",
+   "armorCategory": "Medium",
+   "ap": 8
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Adamantine",
+   "armorCategory": "Medium",
+   "ap": 10
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Ebony",
+   "armorCategory": "Medium",
+   "ap": 10
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Titanium",
+   "armorCategory": "Medium",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Dragon Steel",
+   "armorCategory": "Medium",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Tritanium",
+   "armorCategory": "Medium",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Helmet",
+   "material": "Mithril",
+   "armorCategory": "Medium",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Iron",
+   "armorCategory": "Medium",
+   "ap": 1
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Cold Iron",
+   "armorCategory": "Medium",
+   "ap": 2
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Steel",
+   "armorCategory": "Medium",
+   "ap": 3
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Hardened Steel",
+   "armorCategory": "Medium",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Blackened Steel",
+   "armorCategory": "Medium",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Orcinium",
+   "armorCategory": "Medium",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Adamantine",
+   "armorCategory": "Medium",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Ebony",
+   "armorCategory": "Medium",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Titanium",
+   "armorCategory": "Medium",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Dragon Steel",
+   "armorCategory": "Medium",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Tritanium",
+   "armorCategory": "Medium",
+   "ap": 13
+ },
+ {
+   "baseArmor": "Laminar Plate",
+   "pieceType": "Gauntlet",
+   "material": "Mithril",
+   "armorCategory": "Medium",
+   "ap": 17
+ },
+ {
    "baseArmor": "Laminar Plate",
    "pieceType": "Greave",
    "material": "Iron",
@@ -1971,77 +2164,99 @@
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Medium",
-   "ap": 8
+   "ap": 8,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Medium",
-   "ap": 9
+   "ap": 9,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Medium",
-   "ap": 12
+   "ap": 12,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Medium",
-   "ap": 14
+   "ap": 14,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Medium",
-   "ap": 18
+   "ap": 18,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Medium",
-   "ap": 22
+   "ap": 22,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Medium",
-   "ap": 22
+   "ap": 22,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Medium",
-   "ap": 26
+   "ap": 26,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Medium",
-   "ap": 26
+   "ap": 26,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Medium",
-   "ap": 30
+   "ap": 30,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Laminar Plate",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Medium",
-   "ap": 38
+   "ap": 38,
+   "ac": 15,
+   "maxDexMod": 2
  },
  {
    "baseArmor": "Medium Spiked",
@@ -2300,84 +2515,156 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Medium",
-   "ap": 5
+   "ap": 5,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Medium",
-   "ap": 12
+   "ap": 12,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Medium",
-   "ap": 14
+   "ap": 14,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Medium",
-   "ap": 16
+   "ap": 16,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Medium",
-   "ap": 18
+   "ap": 18,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Medium",
-   "ap": 22
+   "ap": 22,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Medium",
-   "ap": 31
+   "ap": 31,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Medium",
-   "ap": 31
+   "ap": 31,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Medium",
-   "ap": 37
+   "ap": 37,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Medium",
-   "ap": 37
+   "ap": 37,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Medium",
-   "ap": 43
+   "ap": 43,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Medium Spiked",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Medium",
-   "ap": 57
+   "ap": 57,
+   "ac": 16,
+   "maxDexMod": 2,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
@@ -2636,84 +2923,156 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Heavy",
-   "ap": 6
+   "ap": 6,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Heavy",
-   "ap": 6
+   "ap": 6,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Heavy",
-   "ap": 7
+   "ap": 7,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Heavy",
-   "ap": 11
+   "ap": 11,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Heavy",
-   "ap": 14
+   "ap": 14,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Heavy",
-   "ap": 20
+   "ap": 20,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Heavy",
-   "ap": 24
+   "ap": 24,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Heavy",
-   "ap": 24
+   "ap": 24,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Heavy",
-   "ap": 28
+   "ap": 28,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Heavy",
-   "ap": 28
+   "ap": 28,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Heavy",
-   "ap": 32
+   "ap": 32,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Chain Mail",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Heavy",
-   "ap": 43
+   "ap": 43,
+   "ac": 16,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "damage": "1d6 piercing"
+  }
  },
  {
    "baseArmor": "Splint Mail",
@@ -2972,84 +3331,156 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Heavy",
-   "ap": 5
+   "ap": 5,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Heavy",
-   "ap": 12
+   "ap": 12,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Heavy",
-   "ap": 14
+   "ap": 14,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Heavy",
-   "ap": 16
+   "ap": 16,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Heavy",
-   "ap": 18
+   "ap": 18,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Heavy",
-   "ap": 22
+   "ap": 22,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Heavy",
-   "ap": 31
+   "ap": 31,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Heavy",
-   "ap": 31
+   "ap": 31,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Heavy",
-   "ap": 37
+   "ap": 37,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Heavy",
-   "ap": 37
+   "ap": 37,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Heavy",
-   "ap": 43
+   "ap": 43,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Splint Mail",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Heavy",
-   "ap": 57
+   "ap": 57,
+   "ac": 17,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
  },
  {
    "baseArmor": "Full Plate",
@@ -3123,684 +3554,811 @@
  },
  {
    "baseArmor": "Full Plate",
-   "pieceType": "Helmet",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 20
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Helmet",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 24
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 4
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 5
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 11
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 12
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Gauntlet",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 4
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 5
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 11
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 12
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Greave",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 27
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 31
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 37
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 41
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 41
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 47
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 47
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 53
- },
- {
-   "baseArmor": "Full Plate",
-   "pieceType": "Chest",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 65
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 5
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 6
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 8
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 10
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 12
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 20
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Helmet",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 24
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 4
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 5
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 11
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 12
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Gauntlet",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 4
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 5
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 11
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 12
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 15
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Greave",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 18
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 27
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 31
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 37
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 41
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 41
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 47
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 47
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Tritanium",
-   "armorCategory": "Heavy",
-   "ap": 53
- },
- {
-   "baseArmor": "Lamellan Plate",
-   "pieceType": "Chest",
-   "material": "Mithril",
-   "armorCategory": "Heavy",
-   "ap": 65
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Iron",
-   "armorCategory": "Heavy",
-   "ap": 6
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Cold Iron",
-   "armorCategory": "Heavy",
-   "ap": 7
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Steel",
-   "armorCategory": "Heavy",
-   "ap": 8
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Hardened Steel",
-   "armorCategory": "Heavy",
-   "ap": 9
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Blackened Steel",
-   "armorCategory": "Heavy",
-   "ap": 10
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Orcinium",
-   "armorCategory": "Heavy",
-   "ap": 12
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Adamantine",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Ebony",
-   "armorCategory": "Heavy",
-   "ap": 14
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Titanium",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Heavy Spiked",
-   "pieceType": "Helmet",
-   "material": "Dragon Steel",
-   "armorCategory": "Heavy",
-   "ap": 16
- },
- {
-   "baseArmor": "Heavy Spiked",
    "pieceType": "Helmet",
    "material": "Tritanium",
    "armorCategory": "Heavy",
    "ap": 20
  },
  {
+   "baseArmor": "Full Plate",
+   "pieceType": "Helmet",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 24
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Gauntlet",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Greave",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 7,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 9,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 18,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 27,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 31,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 37,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 41,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 41,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 47,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 47,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 53,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Full Plate",
+   "pieceType": "Chest",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 65,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "stealth": "Disadvantage",
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 6
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 8
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 10
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 20
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Helmet",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 24
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Gauntlet",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 4
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 5
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 11
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 15
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Greave",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 18
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 7,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 18,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 27,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 31,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 37,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 41,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 41,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 47,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 47,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 53,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Lamellan Plate",
+   "pieceType": "Chest",
+   "material": "Mithril",
+   "armorCategory": "Heavy",
+   "ap": 65,
+   "ac": 18,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 15
+  }
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Iron",
+   "armorCategory": "Heavy",
+   "ap": 6
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Cold Iron",
+   "armorCategory": "Heavy",
+   "ap": 7
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Steel",
+   "armorCategory": "Heavy",
+   "ap": 8
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Hardened Steel",
+   "armorCategory": "Heavy",
+   "ap": 9
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Blackened Steel",
+   "armorCategory": "Heavy",
+   "ap": 10
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Orcinium",
+   "armorCategory": "Heavy",
+   "ap": 12
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Adamantine",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Ebony",
+   "armorCategory": "Heavy",
+   "ap": 14
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Titanium",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Dragon Steel",
+   "armorCategory": "Heavy",
+   "ap": 16
+ },
+ {
+   "baseArmor": "Heavy Spiked",
+   "pieceType": "Helmet",
+   "material": "Tritanium",
+   "armorCategory": "Heavy",
+   "ap": 20
+ },
+ {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Helmet",
    "material": "Mithril",
@@ -3980,84 +4538,180 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Heavy",
-   "ap": 14
+   "ap": 14,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Heavy",
-   "ap": 21
+   "ap": 21,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Heavy",
-   "ap": 28
+   "ap": 28,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Heavy",
-   "ap": 35
+   "ap": 35,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Heavy",
-   "ap": 42
+   "ap": 42,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Heavy",
-   "ap": 51
+   "ap": 51,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Heavy",
-   "ap": 57
+   "ap": 57,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Heavy",
-   "ap": 57
+   "ap": 57,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Heavy",
-   "ap": 66
+   "ap": 66,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Heavy",
-   "ap": 66
+   "ap": 66,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Heavy",
-   "ap": 84
+   "ap": 84,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Spiked",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Heavy",
-   "ap": 104
+   "ap": 104,
+   "ac": 19,
+   "maxDexMod": 0,
+   "properties": {
+    "strength": 17,
+    "stealth": "Disadvantage",
+    "damage": "1d8 piercing",
+    "property": "Heavy"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
@@ -4316,83 +4970,155 @@
    "pieceType": "Chest",
    "material": "Iron",
    "armorCategory": "Heavy",
-   "ap": 21
+   "ap": 21,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Cold Iron",
    "armorCategory": "Heavy",
-   "ap": 28
+   "ap": 28,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Steel",
    "armorCategory": "Heavy",
-   "ap": 37
+   "ap": 37,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Hardened Steel",
    "armorCategory": "Heavy",
-   "ap": 39
+   "ap": 39,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Blackened Steel",
    "armorCategory": "Heavy",
-   "ap": 48
+   "ap": 48,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Orcinium",
    "armorCategory": "Heavy",
-   "ap": 57
+   "ap": 57,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Adamantine",
    "armorCategory": "Heavy",
-   "ap": 70
+   "ap": 70,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Ebony",
    "armorCategory": "Heavy",
-   "ap": 70
+   "ap": 70,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Titanium",
    "armorCategory": "Heavy",
-   "ap": 84
+   "ap": 84,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Dragon Steel",
    "armorCategory": "Heavy",
-   "ap": 84
+   "ap": 84,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Tritanium",
    "armorCategory": "Heavy",
-   "ap": 96
+   "ap": 96,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  },
  {
    "baseArmor": "Heavy Carapace",
    "pieceType": "Chest",
    "material": "Mithril",
    "armorCategory": "Heavy",
-   "ap": 120
+   "ap": 120,
+   "ac": 19,
+   "maxDexMod": 20,
+   "properties": {
+    "strength": 19,
+    "stealth": "Disadvantage"
+  }
  }
 ]
