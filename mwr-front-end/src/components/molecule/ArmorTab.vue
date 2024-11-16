@@ -58,7 +58,7 @@ let armorList = [
 const currentAP = computed(() => {
     let val = 0;
     let pieces = []
-    for(let armorItem of armorList){
+    for(let armorItem of playerStore.armor){
         if(armorItem.equipped){
             let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
             val += armorStats.ap;
@@ -78,7 +78,7 @@ const currentWeight = computed(() => {
         'Medium': 0,
         'Heavy': 0
     }
-    for(let armorItem of armorList){
+    for(let armorItem of playerStore.armor){
         if(armorItem.equipped){
             let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
             names[armorStats.armorCategory] = 1;
@@ -89,13 +89,18 @@ const currentWeight = computed(() => {
         return 'Heavy'
     }else if(names['Medium'] === 1) {
         return 'Medium'
-    }else {
+    }else if (names['Light'] === 1){
         return 'Light'
+    }else {
+        return 'None'
     }
 })
 
 const currentAC = computed(() => {
-    let chest = armorList.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    if(!chest){
+        return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5)
+    }
     let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
     
     let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
@@ -124,25 +129,25 @@ const currentAC = computed(() => {
             </div>
             <div class="outline">
                 Helmets
-                <div v-for="helmet in armorList.filter(a=>a.pieceType == 'Helmet')">
+                <div v-for="helmet in playerStore.armor.filter(a=>a.pieceType == 'Helmet')">
                     <ArmorRow :armor="helmet"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Chest
-                <div v-for="chest in armorList.filter(a=>a.pieceType == 'Chest')">
+                <div v-for="chest in playerStore.armor.filter(a=>a.pieceType == 'Chest')">
                     <ArmorRow :armor="chest"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Gauntlets
-                <div v-for="gauntlet in armorList.filter(a=>a.pieceType == 'Gauntlet')">
+                <div v-for="gauntlet in playerStore.armor.filter(a=>a.pieceType == 'Gauntlet')">
                     <ArmorRow :armor="gauntlet"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Greaves
-                <div v-for="greave in armorList.filter(a=>a.pieceType == 'Greave')">
+                <div v-for="greave in playerStore.armor.filter(a=>a.pieceType == 'Greave')">
                     <ArmorRow :armor="greave"></ArmorRow>
                 </div>
             </div>

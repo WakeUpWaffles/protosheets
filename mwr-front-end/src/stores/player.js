@@ -27,6 +27,7 @@ export const usePlayerStore = defineStore('player', {
                 
             },
             weapons:[],
+            armor:[],
             accessableBy: []
         }
     },
