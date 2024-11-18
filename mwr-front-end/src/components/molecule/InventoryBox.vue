@@ -1,7 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import ItemRow from '../atom/ItemRow.vue';
-import { reactive, computed } from 'vue';
+import { reactive, ref, computed } from 'vue';
 import { useModal } from 'vue-final-modal';
 import AddItemModal from '../modal/AddItemModal.vue';
 import AddContainerModal from '../modal/AddContainerModal.vue';
@@ -10,7 +10,7 @@ import DeleteContainerModal from '../modal/DeleteContainerModal.vue';
 
 const playerStore = usePlayerStore();
 
-let inv = reactive(playerStore.Inventory);
+// const inv = ref(playerStore.Inventory);
 
 const addItemModal = useModal({
   component: AddItemModal,
@@ -76,7 +76,7 @@ function deleteContainer(container) {
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <template v-for="data in inv" :key="data.id">
+      <template v-for="data in playerStore.Inventory" :key="data.id">
         <!-- Add Container -->
         <div class='containerWrapper'>
           <div class='row'>
