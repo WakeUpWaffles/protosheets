@@ -14,9 +14,8 @@ const props = defineProps({
 
 let armorStats = constantStore.getArmor(props.armor.baseArmor, props.armor.pieceType, props.armor.material)
 
-function setEquiped(val){
-    return
-    playerStore.armor.find(w => w.id === props.armor.id).equipped = val
+function removeArmor(){
+    playerStore.armor = playerStore.armor.filter(armr => armr.id !== props.armor.id)
 }
 
 </script>
@@ -26,8 +25,8 @@ function setEquiped(val){
         <div class="row">
             <span class="wepName">{{armorStats.baseArmor}} ({{ armorStats.material }}) {{ armorStats.pieceType }}</span>
             <img class="rowIcon" src="../../assets/icons/armor.svg"><span class="statText">AP: </span><span class="statText bold">{{ armorStats.ap }}</span>
-            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg">
-            <img class="rowIcon selectable" src="../../assets/icons/trash.svg">
+            <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg"> -->
+            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg" @click="removeArmor()">
         </div>
         <div class="row">
             <div class="attrBox wepActive" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>

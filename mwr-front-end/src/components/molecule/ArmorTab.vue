@@ -5,9 +5,20 @@ import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant'
 import ArmorRow from '../atom/ArmorRow.vue';
 import {computed, ref} from 'vue'
+import ArmorAddModal from '../modal/ArmorAddModal.vue';
+import { ModalsContainer, useModal } from 'vue-final-modal'
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
+
+const addArmorModal = useModal({
+    component: ArmorAddModal,
+    attrs: {
+        onConfirm() {
+            addArmorModal.close()
+        },
+    }
+})
 
 const currentAP = computed(() => {
     let val = 0;
@@ -96,7 +107,7 @@ function updateEquipped(baseArmor, pieceType, material){
                 Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}
             </div>
             <div class="row centered">
-                <button class="btnMajor">Add Armor</button>
+                <button class="btnMajor" @click="addArmorModal.open">Add Armor</button>
             </div>
             <div class="outline">
                 Helmets
