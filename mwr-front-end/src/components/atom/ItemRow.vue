@@ -1,12 +1,14 @@
 <script>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '../../stores/user';
 
 export default {
   props: {
     name: String,
     data: Object,
-    container: String
+    container: String,
+    containerId: String
   },
   data() {
     return {
@@ -29,10 +31,18 @@ export default {
     },
     deleteItem() {
       this.$emit('zeroed')
+    },
+    adjustGearToMove(event){
+      console.log(this.data)
+      if(event.target.checked){
+        this.userStore.gearItemList.push(this.data)
+      }else {
+        this.userStore.gearItemList.pop(this.data)
+      }
     }
   },
   computed: {
-    ...mapStores(usePlayerStore)
+    ...mapStores(usePlayerStore, useUserStore)
   },
 }
 </script>
@@ -45,17 +55,12 @@ export default {
     #<input class="fontSize number count" type="text" :value="data.count" @change="updateCount">
     <input class="fontSize number weight" type="text" :value="data.weight" @change="updateWeight">lbs
     <input class="fontSize notes" type="text" :value="data.notes" @change="updateNotes">
-    <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteItem">
-    <!-- <div class="dropdown">
-      <div class="icon-box " @click="moreDropdown()">
-        <i class="gg-more-vertical"></i>
-      </div>
-      <div v-if="moreShown" class="dropdown-content">
-        <div>TEST1</div>
-        <div>TEST2</div>
-      </div>
-    </div> -->
-    
+    <div v-if="containerId!==userStore.gearItemMove">
+      <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteItem">
+    </div>
+    <div v-else>
+      <input type="checkbox" @change="adjustGearToMove">
+    </div>
   </div>
 </template>
 

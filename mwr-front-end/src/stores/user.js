@@ -17,7 +17,9 @@ export const useUserStore = defineStore('user', {
             campaignSheets: [
 
             ],
-            currentTab: 'weapons'
+            currentTab: 'weapons',
+            gearItemMove: '',
+            gearItemList: []
         }
     },
     getters: {
