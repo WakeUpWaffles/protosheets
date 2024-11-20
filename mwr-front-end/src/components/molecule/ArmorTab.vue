@@ -9,52 +9,6 @@ import {computed, ref} from 'vue'
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
 
-let armorList = [
-    {
-    "baseArmor": "Leather",
-    "pieceType": "Helmet",
-    "material": "Worn Leather",
-    "equipped": true
-},
-{
-    "baseArmor": "Leather",
-    "pieceType": "Gauntlet",
-    "material": "Worn Leather",
-    "equipped": true
-},
-{
-    "baseArmor": "Leather",
-    "pieceType": "Greave",
-    "material": "Worn Leather",
-    "armorCategory": "Light",
-    "equipped": true
-},
-{
-    "baseArmor": "Leather",
-    "pieceType": "Chest",
-    "material": "Worn Leather",
-    "equipped": false
-},
-{
-    "baseArmor": "Brigandine",
-    "pieceType": "Chest",
-    "material": "strengthened Textile",
-    "equipped": false
-},
-{
-    "baseArmor": "Splint Mail",
-    "pieceType": "Chest",
-    "material": "Adamantine",
-    "equipped": false
-},
-{
-   "baseArmor": "Scale Mail",
-   "pieceType": "Chest",
-   "material": "Cold Iron",
-   "equipped": true
-}
-]
-
 const currentAP = computed(() => {
     let val = 0;
     let pieces = []
@@ -107,6 +61,23 @@ const currentAC = computed(() => {
     return ac ? ac : 0;
 })
 
+function updateEquipped(baseArmor, pieceType, material){
+    for(let armorItem of playerStore.armor){
+        console.log(armorItem.pieceType, pieceType);
+        if(armorItem.pieceType === pieceType){
+            if(armorItem.baseArmor === baseArmor && armorItem.material === material){
+                if(armorItem.equipped){
+                    armorItem.equipped = false;
+                }else{
+                armorItem.equipped = true;
+                }
+            }else{
+                armorItem.equipped = false;
+            }
+        }
+    }
+}
+
 </script>
 
 <template>
@@ -130,25 +101,25 @@ const currentAC = computed(() => {
             <div class="outline">
                 Helmets
                 <div v-for="helmet in playerStore.armor.filter(a=>a.pieceType == 'Helmet')">
-                    <ArmorRow :armor="helmet"></ArmorRow>
+                    <ArmorRow :armor="helmet" :equip="updateEquipped"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Chest
                 <div v-for="chest in playerStore.armor.filter(a=>a.pieceType == 'Chest')">
-                    <ArmorRow :armor="chest"></ArmorRow>
+                    <ArmorRow :armor="chest" :equip="updateEquipped"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Gauntlets
                 <div v-for="gauntlet in playerStore.armor.filter(a=>a.pieceType == 'Gauntlet')">
-                    <ArmorRow :armor="gauntlet"></ArmorRow>
+                    <ArmorRow :armor="gauntlet" :equip="updateEquipped"></ArmorRow>
                 </div>
             </div>
             <div class="outline">
                 Greaves
                 <div v-for="greave in playerStore.armor.filter(a=>a.pieceType == 'Greave')">
-                    <ArmorRow :armor="greave"></ArmorRow>
+                    <ArmorRow :armor="greave" :equip="updateEquipped"></ArmorRow>
                 </div>
             </div>
         </div>

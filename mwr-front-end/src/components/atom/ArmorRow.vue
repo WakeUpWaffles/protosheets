@@ -8,7 +8,8 @@ const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
 
 const props = defineProps({
-    armor: Object
+    armor: Object,
+    equip: Function
 })
 
 let armorStats = constantStore.getArmor(props.armor.baseArmor, props.armor.pieceType, props.armor.material)
@@ -29,8 +30,8 @@ function setEquiped(val){
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg">
         </div>
         <div class="row">
-            <div class="attrBox wepActive" v-if="armor.equipped" @click="setEquiped(false)">Equipped</div>
-            <div class="attrBox wepInactive" v-if="!armor.equipped" @click="setEquiped(true)">Unequipped</div>
+            <div class="attrBox wepActive" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>
+            <div class="attrBox wepInactive" v-if="!props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Unequipped</div>
             <div class="itemAttrBox">{{armorStats.armorCategory}}</div>
         </div>
     </div>
