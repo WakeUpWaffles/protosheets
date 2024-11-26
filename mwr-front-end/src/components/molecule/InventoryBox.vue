@@ -12,7 +12,7 @@ import { useUserStore } from '../../stores/user';
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
-let inv = reactive(playerStore.Inventory);
+// const inv = ref(playerStore.Inventory);
 
 const addItemModal = useModal({
   component: AddItemModal,
@@ -94,7 +94,7 @@ function moveSelectedItemsTo(containerId){
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <template v-for="data in inv" :key="data.id">
+      <template v-for="data in playerStore.Inventory" :key="data.id">
         <!-- Add Container -->
         <div class='containerWrapper'>
           <div class='row'>

@@ -59,6 +59,7 @@ socket.on('loginValid', (userValue, sheetValue) => {
   userStore.$patch({
     username: userValue.username,
     sessionId: userValue.private.sessionId,
+    attemptedLogins: 0,
     sheets: sheetNames
   })
 });
@@ -71,6 +72,16 @@ socket.on('loginInvalid', (username) => {
     sessionId: ''
   })
   console.log('Login Invalid for ' + username)
+  userStore.attemptedLogins++
+});
+
+socket.on('loginSessionInvalid', (username) => {
+  localStorage.setItem("username", '');
+  localStorage.setItem("sessionId", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
 });
 
 socket.on('updateSheetList', (sheetValue) => {
@@ -85,7 +96,8 @@ socket.on('updateConstants', (constants) => {
     metals: constants[0],
     weapons: constants[1],
     weaponUpgrades: constants[2],
-    spells: constants[3]
+    spells: constants[3],
+    armors: constants[4]
   })
 })
 

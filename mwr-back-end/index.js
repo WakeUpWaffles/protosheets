@@ -3,7 +3,7 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades, getSpells } from './constant.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors } from './constant.js'
 import { getUserCampaigns, updateCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
 
 
@@ -33,7 +33,7 @@ io.on('connection', (socket) => {
           })
         });
       }else{
-        socket.emit("loginInvalid", username);
+        socket.emit("loginSessionInvalid", username);
       }
     }).catch(err => {
       console.log('Error checking session', err.message);
@@ -135,7 +135,8 @@ io.on('connection', (socket) => {
       getMetals(),
       getWeapons(),
       getWeaponUpgrades(),
-      getSpells()
+      getSpells(),
+      getArmors()
     ]).then(constants => {
       socket.emit("updateConstants", constants);
     })

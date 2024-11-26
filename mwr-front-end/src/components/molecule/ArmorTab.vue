@@ -1,16 +1,94 @@
-<script>
+<script setup>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
+import { useConstantStore } from '@/stores/constant'
 import ArmorRow from '../atom/ArmorRow.vue';
+import {computed, ref} from 'vue'
+import ArmorAddModal from '../modal/ArmorAddModal.vue';
+import { ModalsContainer, useModal } from 'vue-final-modal'
 
+const constantStore = useConstantStore();
+const playerStore = usePlayerStore();
 
-export default {
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  },
-  components: { ArmorRow }
+const addArmorModal = useModal({
+    component: ArmorAddModal,
+    attrs: {
+        onConfirm() {
+            addArmorModal.close()
+        },
+    }
+})
+
+const currentAP = computed(() => {
+    let val = 0;
+    let pieces = []
+    for(let armorItem of playerStore.armor){
+        if(armorItem.equipped){
+            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
+            val += armorStats.ap;
+            pieces.push(armorItem.baseArmor + armorItem.material)
+        }
+    }
+    if(pieces.every(p => p === pieces[0])){
+        val += Math.ceil(val * .1);
+    }
+
+    return val;
+})
+
+const currentWeight = computed(() => {
+    let names = {
+        'Light': 0,
+        'Medium': 0,
+        'Heavy': 0
+    }
+    for(let armorItem of playerStore.armor){
+        if(armorItem.equipped){
+            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
+            names[armorStats.armorCategory] = 1;
+        }
+    }
+    
+    if(names['Heavy'] === 1){
+        return 'Heavy'
+    }else if(names['Medium'] === 1) {
+        return 'Medium'
+    }else if (names['Light'] === 1){
+        return 'Light'
+    }else {
+        return 'None'
+    }
+})
+
+const currentAC = computed(() => {
+    let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    if(!chest){
+        return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5)
+    }
+    let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
+    
+    let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
+    return ac ? ac : 0;
+})
+
+function updateEquipped(baseArmor, pieceType, material){
+    for(let armorItem of playerStore.armor){
+        console.log(armorItem.pieceType, pieceType);
+        if(armorItem.pieceType === pieceType){
+            if(armorItem.baseArmor === baseArmor && armorItem.material === material){
+                if(armorItem.equipped){
+                    armorItem.equipped = false;
+                }else{
+                armorItem.equipped = true;
+                }
+            }else{
+                armorItem.equipped = false;
+            }
+        }
+    }
 }
+
 </script>
 
 <template>
@@ -25,16 +103,46 @@ export default {
             <div class="part rightleg"></div>
         </div>
         <div class="armorPiecesSection">
-            <div class="row centered">
-                <button class="btnMajor">Add Armor</button>
+            <div>
+                Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}
             </div>
-            <ArmorRow></ArmorRow>
+            <div class="row centered">
+                <button class="btnMajor" @click="addArmorModal.open">Add Armor</button>
+            </div>
+            <div class="outline">
+                Helmets
+                <div v-for="helmet in playerStore.armor.filter(a=>a.pieceType == 'Helmet')">
+                    <ArmorRow :armor="helmet" :equip="updateEquipped"></ArmorRow>
+                </div>
+            </div>
+            <div class="outline">
+                Chest
+                <div v-for="chest in playerStore.armor.filter(a=>a.pieceType == 'Chest')">
+                    <ArmorRow :armor="chest" :equip="updateEquipped"></ArmorRow>
+                </div>
+            </div>
+            <div class="outline">
+                Gauntlets
+                <div v-for="gauntlet in playerStore.armor.filter(a=>a.pieceType == 'Gauntlet')">
+                    <ArmorRow :armor="gauntlet" :equip="updateEquipped"></ArmorRow>
+                </div>
+            </div>
+            <div class="outline">
+                Greaves
+                <div v-for="greave in playerStore.armor.filter(a=>a.pieceType == 'Greave')">
+                    <ArmorRow :armor="greave" :equip="updateEquipped"></ArmorRow>
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-
+.outline {
+    border: 2px solid white;
+    margin: 3px;
+    margin-bottom: 25px;
+}
 .bodyBlock {
     height: 100%;
     background-color: darkgray;
