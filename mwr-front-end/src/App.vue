@@ -54,14 +54,18 @@ function updateBackstory(newContent, oldContent, source){
 </script>
 
 <template>
+  <!-- Login Page -->
   <div class="login" v-if="!hasSessionId">
     <div><span class="inputWidth">Username</span><input class="loginInput" type="text" v-model="username"></div>
-    <div><span class="inputWidth">Password</span><input class="loginInput" type="password" v-model="password"></div>
+    <div><span class="inputWidth">Password</span><input class="loginInput" type="password" @keyup.enter="login" v-model="password"></div>
     <div><button class="loginButton" @click="login">Login</button></div>
+    <div v-if="userStore.attemptedLogins > 0">WRONG LOGIN DUMMY {{userStore.attemptedLogins}}</div>
   </div>
+  <!-- Home Page  -->
   <div v-if="hasSessionId && !userStore.currentCampaign">
     <HomePage></HomePage>
   </div>
+  <!-- Sheets Page -->
   <div v-if="hasSessionId && userStore.currentCampaign">
     <header id="headerRow">
       <div id="headerRowColLeft">

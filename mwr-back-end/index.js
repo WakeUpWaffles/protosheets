@@ -33,7 +33,7 @@ io.on('connection', (socket) => {
           })
         });
       }else{
-        socket.emit("loginInvalid", username);
+        socket.emit("loginSessionInvalid", username);
       }
     }).catch(err => {
       console.log('Error checking session', err.message);
