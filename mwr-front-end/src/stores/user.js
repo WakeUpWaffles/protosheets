@@ -9,6 +9,7 @@ export const useUserStore = defineStore('user', {
         return {
             username: '',
             sessionId: '',
+            attemptedLogins: 0,
             currentCampaign: '',
             sheets: [
             ],

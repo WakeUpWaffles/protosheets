@@ -11,7 +11,7 @@ const userStore = useUserStore();
 const isEditMode = ref(false);
 
 function updateVal(idx, event){
-    this.playerStore.playerInfo[idx].value = event.target.value;
+    playerStore.playerInfo[idx].value = event.target.value;
 }
 
 const editCharacterModal = useModal({
