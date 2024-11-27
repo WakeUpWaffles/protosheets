@@ -125,7 +125,7 @@ function moveSelectedItemsTo(containerId){
     flex-direction: column;
     justify-content: end;
     align-items: center;
-    border: 1px solid white;
+    border: 1px solid var(--color-border);
 }
 
 .inventoryWrapper{
@@ -140,7 +140,7 @@ function moveSelectedItemsTo(containerId){
 .containerWrapper {
   display: flex;
   flex-direction: column;
-  border: 2px solid white;
+  border: 2px solid var(--color-border);
   margin-bottom: 1em;
 }
 

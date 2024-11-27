@@ -177,13 +177,13 @@ main {
 #leftCol {
   width: var(--leftColWidth);
   margin: var(--colMargin);
-  background-color: green;
+  background-color: var(--color-background);
 }
 
 #centerCol{
   width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
   margin-right: var(--colMargin);
-  background-color: red;
+  background-color: var(--color-background);
 }
 
 #headerRow{
@@ -200,7 +200,7 @@ main {
 
 #centerColTopRow {
   height: var(--centerColTopRowHeight);
-  background-color: blue;
+  background-color: var(--color-background);
 }
 
 #centerColTabs {
@@ -211,7 +211,7 @@ main {
   height: calc(100% - var(--centerColTopRowHeight) - var(--centerColTabsHeight));
   overflow-x: hidden;
   overflow-y: auto;
-  background-color: gray;
+  background-color: var(--color-background);
 }
 
 /* Sheet Tabs */
@@ -225,8 +225,7 @@ main {
   display: flex;
   flex-direction: row;
   width: calc(100% / 3);
-  border: 1px solid green;
-  background-color: darkgreen;
+  background-color: var(--color-border);
   margin-top: var(--colMargin);
   align-items: center;
 }

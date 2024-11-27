@@ -86,7 +86,7 @@ function moveField(id, pos){
 .addButtons{
     margin-left: auto; 
     margin-right: 0;
-    width: 125px;
+    width: 150px;
 }
 .addButtons > button {
     height: 100%;

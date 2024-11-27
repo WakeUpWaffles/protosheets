@@ -85,7 +85,7 @@ function changePrepCount(val, level) {
     height: 100%;
     display: flex;
     flex-direction: column;
-    border: 1px solid white;
+    border: 1px solid var(--color-border);
     border-radius: 0.4em;
     padding: 0.3em;
     align-items: center;
@@ -109,7 +109,7 @@ function changePrepCount(val, level) {
 .spellLevelBox {
     width: 100%;
     display: flex;
-    border: 1px solid white;
+    border: 1px solid var(--color-border);
     margin: var(--colMargin) 0;
     max-height: 8em;
     overflow-y: auto;
@@ -117,7 +117,7 @@ function changePrepCount(val, level) {
 }
 
 .spellTable {
-    border: 1px solid white;
+    border: 1px solid var(--color-border);
     border-collapse: collapse;
     width: 100%;
 }

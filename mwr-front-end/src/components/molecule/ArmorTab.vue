@@ -153,7 +153,7 @@ function updateEquipped(baseArmor, pieceType, material){
 .armorPiecesSection {
     height: 100%;
     width: 100%;
-    background-color: rgb(140, 140, 140);
+    background-color: var(--color-background);
     margin-left: var(--colMargin);
     overflow-x: hidden;
     overflow-y: auto;
