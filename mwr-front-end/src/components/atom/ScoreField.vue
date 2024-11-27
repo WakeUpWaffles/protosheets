@@ -105,7 +105,7 @@ input{
   padding-top: 1rem;
   padding-bottom: 1rem;
   margin: 0.5rem;
-  font-size: large;
+  font-size: 1.75rem;
 }
 .title{
   width: 40%;
@@ -132,8 +132,9 @@ input{
 }
 
 .save {
-  width: 1.75rem;
+  width: 2.5rem;
   margin: 0.5rem;
-  height: 1.5rem;
+  height: 2rem;
+  font-size: 1.15rem;
 }
 </style>

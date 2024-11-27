@@ -183,13 +183,13 @@ const equiped = computed(() => {
     margin-bottom: var(--colMargin);
     display: flex;
     flex-direction: column;
-    border: 1px solid white;
+    border: 1px solid var(--color-border);
     padding: var(--colMargin);
 }
 
 .statText {
     font-size: 20px;
-    color: white;
+    color: var(--color-text);
     font-style: italic;
 }
 

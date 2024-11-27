@@ -110,6 +110,9 @@
     height: 1.5em;
     filter: invert();
     margin: 0.2em;
+    filter: brightness(0) saturate(100%);
+    filter: var(--color-svg);
+    fill: var(--color-text);
 }
 
 .btn {
