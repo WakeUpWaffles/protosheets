@@ -83,10 +83,6 @@ function moveSelectedItemsTo(containerId){
   userStore.gearItemList = []
   userStore.gearItemMove = ''
 }
-
-function removeItemSync(e) {
-  //e.item.classList.add('display-none');
-}
 </script>
 
 <template>
@@ -100,7 +96,7 @@ function removeItemSync(e) {
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150">
+      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150" :key="playerStore.Inventory">
         <template v-for="data in playerStore.Inventory" :key="data.id">
           <!-- Add Container -->
           <div class='containerWrapper'>
@@ -117,7 +113,7 @@ function removeItemSync(e) {
               </div>
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" @remove="removeItemSync">
+            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" @add="addItemSync" @remove="removeItemSync" :key="data.items">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)" :containerId="data.id" ></ItemRow>
