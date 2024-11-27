@@ -20,7 +20,7 @@ export default {
       socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, e.target.value);
       this.selectedSheet = e.target.value;
       //when switching sheets, defaults to weapons tab
-      this.userStore.setCurrentTab('weapons');
+      this.userStore.currentSheet = this.selectedSheet;
     },
     promptName(){
       Swal.fire({

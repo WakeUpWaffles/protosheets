@@ -83,7 +83,7 @@ function updateBackstory(newContent, oldContent, source){
       </div>
     </header>
 
-    <main>
+    <main v-if="userStore.currentSheet !== ''">
       <!-- Left Column Content -->
       <div id='leftCol'>
         <ScoreBox></ScoreBox>

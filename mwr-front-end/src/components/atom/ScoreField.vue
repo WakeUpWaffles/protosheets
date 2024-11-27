@@ -57,7 +57,10 @@ export default {
       }
     },
     computed: {
-      ...mapStores(usePlayerStore)
+      ...mapStores(usePlayerStore),
+      proficienciesLength(){
+        return Object.keys(this.playerStore.scores[this.title].proficiencies).length
+      }
     }
 }
 </script>
@@ -73,9 +76,21 @@ export default {
       <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf"> -->
     </div>
     <div class="addAttr">
-      <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies)">
-        <AttributeField v-if="key != 'Save'" :title="title" :type="key"></AttributeField>
-      </template>
+      <div class="addAttrCol">
+        <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies).slice(0, Math.floor(proficienciesLength/2 + 1))">
+          <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
+        </template>
+      </div>
+      <div class="addAttrCol">
+        <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies).slice(Math.floor(proficienciesLength/2 + 1), proficienciesLength)">
+          <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
+        </template>
+        <template v-if="proficienciesLength % 2 === 0">
+          <div style="height: 40px"></div>
+        </template>
+      </div>
+
+      
       
     </div>
   </div>
@@ -129,6 +144,17 @@ input{
   align-items: center;
   flex-flow: row;
   flex-wrap: wrap;
+}
+
+.addAttrCol {
+  /* border: 0.05em solid red; */
+  width: 80%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-flow: column;
+  flex-wrap: wrap;
+  flex: 1;
 }
 
 .save {
