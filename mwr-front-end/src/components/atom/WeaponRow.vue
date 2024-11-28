@@ -145,13 +145,14 @@ const equiped = computed(() => {
 <template>
     <div class="weaponRow">
         <div class="row">
+            <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">X {{ weapon.count }}</template></span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()">
-            <span><button @click="emit('positionChange', props.weapon.id, index-1)">Up</button><button  @click="emit('positionChange', props.weapon.id, index+1)">Down</button></span>
+            <!-- <span><button @click="emit('positionChange', props.weapon.id, index-1)">Up</button><button  @click="emit('positionChange', props.weapon.id, index+1)">Down</button></span> -->
             <span v-if="weapon.count !== undefined"><button @click="setCount(weapon.count-1)">-</button><button @click="setCount(weapon.count+1)">+</button></span>
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>

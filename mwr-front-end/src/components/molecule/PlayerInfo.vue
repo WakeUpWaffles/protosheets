@@ -4,6 +4,7 @@ import { useUserStore } from '@/stores/user';
 import EditCharacterInfoModal from '../modal/EditCharacterInfoModal.vue';
 import { useModal } from 'vue-final-modal';
 import { ref } from 'vue';
+import { VueDraggable } from 'vue-draggable-plus';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -51,14 +52,16 @@ function moveField(id, pos){
 
 <template>
     <div v-if="!isEditMode" class="flow">
-        <div class="infoList" v-for="(info, idx) in playerStore.playerInfo">
-            {{ info.name }} <input class="editButtons" :value="info.value" @change="(event) => updateVal(idx, event)">
+        <div class="infoList" v-for="(info, idx) in playerStore.playerInfo" :key="info.name">
+            <span class="title">{{ info.name }}</span> <input class="editButtons" :value="info.value" @change="(event) => updateVal(idx, event)">
         </div>
     </div>
     <div v-else class="flow">
-        <div class="infoList" v-for="(info, idx) in playerStore.playerInfo">
-            {{ info.name }} <div class="editButtons"><button @click="moveField(info.name, idx-1)">&lt;</button><button @click="deleteInfo(info.name)">Delete</button><button @click="moveField(info.name, idx+1)">&gt;</button></div>
-        </div>
+        <VueDraggable v-model="playerStore.playerInfo" handle=".handle" :animation="150" :key="playerStore.playerInfo">
+            <div class="infoList" v-for="(info, idx) in playerStore.playerInfo" :key="info.name">
+                <span class="title">{{ info.name }}</span> <div class="editButtons"><img class="rowIcon selectable handle" src="../../assets/icons/draggable.png"><button @click="deleteInfo(info.name)">Delete</button></div>
+            </div>
+        </VueDraggable>
     </div>
     <div class="addButtons">
         <button @click="editCharacterModal.open()">Add</button>
@@ -77,12 +80,22 @@ function moveField(id, pos){
     padding-right: 5px;
     padding-left: 5px;
 }
+.title {
+    vertical-align:middle;
+}
 
 .editButtons {
     display: inline-block;
     width: 150px;
 }
-
+.editButtons > img {
+    display: inline-block;
+    vertical-align: middle;
+    height: 20px;
+}
+.editButtons > button {
+    text-align: center;
+}
 .addButtons{
     margin-left: auto; 
     margin-right: 0;
@@ -92,5 +105,6 @@ function moveField(id, pos){
     height: 100%;
     width: 60px;
 }
+
 
 </style>
