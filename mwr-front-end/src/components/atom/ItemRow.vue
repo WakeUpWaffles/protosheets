@@ -49,6 +49,7 @@ export default {
 
 <template>
   <div class="item">
+    <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
     <div class="fontSize name">
       {{ name }}
     </div>
