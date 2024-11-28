@@ -8,6 +8,8 @@ import AddContainerModal from '../modal/AddContainerModal.vue';
 import EditContainerModal from '../modal/EditContainerModal.vue';
 import DeleteContainerModal from '../modal/DeleteContainerModal.vue';
 import { useUserStore } from '../../stores/user';
+import { VueDraggable } from 'vue-draggable-plus';
+import { storeToRefs } from 'pinia';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -94,27 +96,32 @@ function moveSelectedItemsTo(containerId){
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <template v-for="data in playerStore.Inventory" :key="data.id">
-        <!-- Add Container -->
-        <div class='containerWrapper'>
-          <div class='row'>
-            <span class="containerName bold">{{ data.name }}</span>
-            <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
-            <button v-if="userStore.gearItemMove === ''" class="" style="margin-left: auto;" @click="moveItems(data.id)">Move</button>
-            <button v-else-if="userStore.gearItemMove === data.id" class="" style="margin-left: auto;" @click="moveItems('')">Cancel</button>
-            <button v-else class="" style="margin-left: auto;" @click="moveSelectedItemsTo(data.id)">To</button>
-            <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
-            <div v-if="!data.isMain">
-              <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
+      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150" :key="playerStore.Inventory">
+        <template v-for="data in playerStore.Inventory" :key="data.id">
+          <!-- Add Container -->
+          <div class='containerWrapper'>
+            <div class='row'>
+              <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
+              <span class="containerName bold">{{ data.name }}</span>
+              <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
+              <button v-if="userStore.gearItemMove === ''" class="" style="margin-left: auto;" @click="moveItems(data.id)">Move</button>
+              <button v-else-if="userStore.gearItemMove === data.id" class="" style="margin-left: auto;" @click="moveItems('')">Cancel</button>
+              <button v-else class="" style="margin-left: auto;" @click="moveSelectedItemsTo(data.id)">To</button>
+              <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
+              <div v-if="!data.isMain">
+                <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
+              </div>
             </div>
+            <!-- Start For-Loop of Items in Container -->
+            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" @add="addItemSync" @remove="removeItemSync" :key="data.items">
+              <template v-for="item in data.items" :key="item.id">
+                <!-- Add item -->
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)" :containerId="data.id" ></ItemRow>
+              </template>
+            </VueDraggable>
           </div>
-          <!-- Start For-Loop of Items in Container -->
-          <template v-for="item in data.items" :key="item.id">
-            <!-- Add item -->
-            <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)" :containerId="data.id" ></ItemRow>
-          </template>
-        </div>
-      </template>
+        </template>
+      </VueDraggable>
     </div>
   </div>
 </template>
@@ -150,6 +157,14 @@ function moveSelectedItemsTo(containerId){
 
 .space {
   width: 3em;
+}
+
+.handle {
+  filter: grayscale(1) invert(0.1) opacity(1);
+}
+
+.display-none {
+  display: none;
 }
 
 </style>
