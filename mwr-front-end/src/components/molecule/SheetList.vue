@@ -55,17 +55,30 @@ export default {
 
 <template>
   <div id="sheetList">
-    <select @change="populatePlayerSheet">
-    <option default></option>
-    <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
-      <option><b v-if="selectedSheet === value">*</b>{{ value }}</option>
-    </template>
-    </select>
-    <!-- <button @click="promptName()">Add Sheet</button> -->
-    <!-- <button @click="editSheet()">Add Editor</button> -->
+    <!-- I hate stacking divs like this but custom-select's width needs to not be overridden -->
+    <div class="sheetListWrapper">
+      <div class="custom-select">
+        <select @change="populatePlayerSheet">
+        <option default value="">Select sheet...</option>
+        <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
+          <option><b v-if="selectedSheet === value">*</b>{{ value }}</option>
+        </template>
+        </select>
+        <div class="select-arrow"></div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+
+#sheetList {
+  margin-left: calc(var(--colMargin) / 2);
+  width: 50%;
+}
+
+.sheetListWrapper {
+  width: 80%;
+}
 
 </style>

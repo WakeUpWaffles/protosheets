@@ -69,17 +69,15 @@ function updateBackstory(newContent, oldContent, source){
   <div v-if="hasSessionId && userStore.currentCampaign">
     <header id="headerRow">
       <div id="headerRowColLeft">
-        <span id='siteTitle'>ProtoSheets</span>
+        <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
       </div>
       <div id="headerRowColCenter">
-        <div @click="userStore.currentCampaign = ''" class="selectable">{{ userStore.currentCampaign }}</div>
+        <div class="campaignName"><span @click="userStore.currentCampaign = ''" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">
-        <div>
-          {{ userStore.username }}
-          <button @click="logout">Logout</button>
-        </div>
+        <span class="header-4 username">{{ userStore.username }}</span>
+        <button class="logoutButton" @click="logout">Logout</button>
       </div>
     </header>
 
@@ -190,7 +188,6 @@ main {
 #headerRow{
   display: flex;
   flex-direction: row;
-  background-color: var(--color-background);
 }
 
 /* Center Col Layout - prefix 'centerCol' */
@@ -230,7 +227,6 @@ main {
   width: calc(100% / 3);
   background-color: var(--color-background);
   border-bottom: 2px solid var(--color-border);
-  margin-top: var(--colMargin);
   align-items: center;
 }
 
@@ -243,6 +239,7 @@ main {
   justify-content: right;
   margin-right: var(--colMargin);
 }
+
 #headerRowColCenter {
   justify-content: center;
 }
@@ -257,6 +254,24 @@ main {
   font-weight: 400;
   font-style: italic;
   font-size: 2em;
+}
+
+.campaignName {
+  margin-left: auto;
+  text-align: right;
+  margin-right: calc(var(--colMargin) / 2);
+  width: 50%;
+  max-width: 50%;
+  font-style: italic;
+}
+
+.campaignName span:hover {
+  color: var(--color-contrast);
+}
+
+.username {
+  align-self: center;
+  margin-right: 0.5em;
 }
 
 /* Text Editor Layout */
@@ -275,6 +290,7 @@ TextEditor {
   text-align: right;
 }
 
+/* Login/Logout Buttons */
 .loginButton {
   width: 17rem;
   height: 2rem;
@@ -285,5 +301,7 @@ TextEditor {
   height: 1.5rem;
 }
 
-
+.logoutButton {
+	padding: 10px 15px 10px 15px;
+}
 </style>
