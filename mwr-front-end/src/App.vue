@@ -168,7 +168,6 @@ main {
 #leftCol, #centerCol {
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
   height: calc(100% - (var(--colMargin) * 2));
   margin-top: var(--colMargin);
   margin-bottom: var(--colMargin);
@@ -178,12 +177,14 @@ main {
   width: var(--leftColWidth);
   margin: var(--colMargin);
   background-color: var(--color-background);
+  justify-content: start;
 }
 
 #centerCol{
   width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
   margin-right: var(--colMargin);
   background-color: var(--color-background);
+  justify-content: space-around;
 }
 
 #headerRow{

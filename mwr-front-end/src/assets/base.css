@@ -6,7 +6,7 @@
   --tritary-fill-dark: invert(92%) sepia(25%) saturate(233%) hue-rotate(344deg) brightness(95%) contrast(102%);
   --quantary-dark: #6D5959;
   --pentenary-dark: #EA7317;
-  --sextenary-dark: #38636a;
+  --sextenary-dark: #41737a;
 
   --primary-light: #D0FEF5;
   --secondary-light: #60993E;
@@ -36,6 +36,11 @@
   --centerColTabsHeight: 3em;
   --centerColTopRowHeight: 5em;
   --cornerRadius: 10px;
+}
+
+/* Misc variables */
+:root {
+  --border-highlight: 2px solid var(--color-highlight);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -123,9 +128,17 @@ button:hover {
 }
 
 input {
+  border: 2px solid var(--color-background);
   color: var(--color-text);
   background-color: var(--color-input-background);
   border-radius: var(--cornerRadius);
-  border: 0px solid white;
   padding: 5px;
+}
+
+input:hover {
+  border: var(--border-highlight);
+}
+
+input:focus {
+  outline: none;
 }

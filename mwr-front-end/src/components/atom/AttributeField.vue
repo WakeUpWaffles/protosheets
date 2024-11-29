@@ -50,9 +50,9 @@ export default {
 
 <template>
   <div class="attrField">
-    <input type="text" class="score" :value="attrCalc()">
+    <input type="text" class="score subheader-3" :value="attrCalc()">
     <div class="attrProfChange selectable prevent-highlight" @click="proficiencyChange()">{{ proficiencyDisplay() }}</div>
-    <b class="type subheader-2">{{ type }}</b>
+    <b class="type subheader-4">{{ type }}</b>
   </div>
 </template>
 
@@ -70,19 +70,18 @@ input {
 }
 
 .score{
-  width: 20%;
-  margin: 0.5em 0em;
-  height: 1.5em;
-  border-radius: 5px;
+  width: 3em;
+  margin: 0.1em 0em;
+  border-radius: 8px;
 }
 
 .attrProfChange {
   width: 10%;
-  margin: 0em 0.5em ;
+  margin: 0em 0.35em ;
 }
 
 .type {
-  width: 70%;
+  max-width: 70%;
   text-align: left;
 }
 </style>

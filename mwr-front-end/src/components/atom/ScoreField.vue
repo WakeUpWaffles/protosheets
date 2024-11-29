@@ -68,10 +68,10 @@ export default {
 <template>
   <div class="row centered">
     <div class="mainAttr row centered">
-      <input type="text" class="score" :value="playerStore.scores[title].score" @change="updateScore">
+      <input type="text" class="score subheader-2 bold" :value="playerStore.scores[title].score" @change="updateScore">
       <span class="bold title">{{ title }}</span>
       <input type="text" class="mod header-3" :value="modCalc(playerStore.scores[title].score)">
-      <input type="text" class="save" :value="saveCalc(playerStore.scores[title].score)">
+      <input type="text" class="save subheader-2 bold" :value="saveCalc(playerStore.scores[title].score)">
       <div class="profChange selectable prevent-highlight" @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
       <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf"> -->
     </div>
@@ -104,7 +104,7 @@ input{
 }
 
 .score{
-  width: 10%;
+  width: 3em;
   margin-right: 10px;
 }
 

@@ -23,7 +23,7 @@ export default {
 <template>
   <div id="scoreBox">
     <div class="row centered">
-      <span class='subheader-1'>Proficiency:</span><input type="text" class="profBonusInput" :value="playerStore.proficiencyBonus" @change="updateBonus">
+      <span class='subheader-1'>Proficiency:</span><input type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
     </div>
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
       <ScoreField :title="key"></ScoreField>
@@ -43,7 +43,7 @@ export default {
 }
 
 .profBonusInput {
-  width: 15%;
+  width: 3em;
   padding: 5px;
   margin-left: 5px;
   text-align: center;
