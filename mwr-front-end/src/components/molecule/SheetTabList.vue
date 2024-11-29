@@ -1,52 +1,45 @@
-<script>
-import { mapStores } from 'pinia'
+<script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { socket } from "@/socket";
+import { reactive, computed, ref } from 'vue';
+import setElemActive from '../utilities/library.js';
 
+const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
-export default {
-  data() {
-    return {
-
-    }
-  },
-  props: {
-
-  },
-  methods: {
-    
-  },
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  },
-  components: {  }
+function updateTab(tabName, event) {
+  userStore.setCurrentTab(tabName);
+  setElemActive('activeSheetTab', event)
 }
+
 </script>
 
 <template>
-  <div id="sheetTabList">
-    <button @click="userStore.setCurrentTab('weapons')"><b v-if="this.userStore.currentTab === 'weapons'">*</b>Weapons</button>
-    <button @click="userStore.setCurrentTab('armor')"><b v-if="this.userStore.currentTab === 'armor'">*</b>Armor</button>
-    <button @click="userStore.setCurrentTab('spells')"><b v-if="this.userStore.currentTab === 'spells'">*</b>Spells</button>
-    <button @click="userStore.setCurrentTab('gear')"><b v-if="this.userStore.currentTab === 'gear'">*</b>Gear</button>
-    <button @click="userStore.setCurrentTab('pets')"><b v-if="this.userStore.currentTab === 'pets'">*</b>Pets</button>
-    <button @click="userStore.setCurrentTab('details')"><b v-if="this.userStore.currentTab === 'details'">*</b>Details</button>
-    <button @click="userStore.setCurrentTab('profession')"><b v-if="this.userStore.currentTab === 'profession'">*</b>Profession</button>
-    <button @click="userStore.setCurrentTab('other')"><b v-if="this.userStore.currentTab === 'other'">*</b>Other</button>
+  <div id="sheetTabList" class="header-5">
+    <button @click="updateTab('weapons', $event)">Weapons</button>
+    <button @click="updateTab('armor', $event)">Armor</button>
+    <button @click="updateTab('spells', $event)">Spells</button>
+    <button @click="updateTab('gear', $event)">Gear</button>
+    <button @click="updateTab('pets', $event)">Pets</button>
+    <button @click="updateTab('details', $event)">Details</button>
+    <button @click="updateTab('profession', $event)">Profession</button>
+    <button @click="updateTab('other', $event)">Other</button>
   </div>
 </template>
 
 <style scoped>
-
 #sheetTabList {
 
   & button {
     font-size: 1em;
+    border-radius: 10px 10px 0px 0px;
+    margin: 10px 5px 10px 0px;
+    border: 0px;
   }
 
 }
 
-
-
+.activeSheetTab {
+  color: var(--color-contrast);
+}
 </style>

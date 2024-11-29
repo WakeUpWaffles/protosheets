@@ -1,6 +1,7 @@
 @import './base.css';
 @import 'quill/dist/quill.snow.css';
 @import url("https://css.gg/css");
+@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
 
 .number{
     height: 2.25rem;

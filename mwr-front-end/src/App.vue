@@ -69,7 +69,7 @@ function updateBackstory(newContent, oldContent, source){
   <div v-if="hasSessionId && userStore.currentCampaign">
     <header id="headerRow">
       <div id="headerRowColLeft">
-        ProtoSheets
+        <span id='siteTitle'>ProtoSheets</span>
       </div>
       <div id="headerRowColCenter">
         <div @click="userStore.currentCampaign = ''" class="selectable">{{ userStore.currentCampaign }}</div>
@@ -250,6 +250,13 @@ main {
 .logo {
   display: block;
   margin: 0 auto 2rem;
+}
+
+#siteTitle {
+  font-family: "Audiowide", sans-serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 2em;
 }
 
 /* Text Editor Layout */

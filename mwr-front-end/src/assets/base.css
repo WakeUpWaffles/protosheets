@@ -27,6 +27,7 @@
   --color-border-button: var(--secondary-light);
   --color-input-background: var(--secondary-light);
   --color-highlight: var(--sextenary-light);
+  --color-contrast: var(--pentenary-light);
 }
 
 /* Sizing vars */
@@ -53,6 +54,7 @@
     --color-border-button: var(--secondary-dark);
     --color-input-background: var(--secondary-dark);
     --color-highlight: var(--sextenary-dark);
+    --color-contrast: var(--pentenary-dark);
   }
 }
 
@@ -117,14 +119,17 @@ body {
 
 button {
   color: var(--color-text);
-  background-color: var(--color-button);
-  border-radius: 10px;
-  border-color: var(--color-border-button);
-  padding:8px;
+  background-color: var(--color-border);
+  border-radius: var(--cornerRadius);
+  border: 2px solid var(--color-background);
+  padding: 8px;
   margin: 2px;
+  outline: none;
+  cursor: pointer;
 }
+
 button:hover {
-  transform: scale(1.05);
+  color: var(--color-contrast);
 }
 
 input {
