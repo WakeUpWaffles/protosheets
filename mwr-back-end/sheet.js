@@ -41,10 +41,12 @@ export function addSheet(userId, sheetId) {
     console.log("adding", sheetId);
     let blankSheet = {
         "sheetName": sheetId,
-        "playerInfo": {
-            "name": sheetId,
-            "class": "Fighter"
-        },
+        "playerInfo": [
+            {
+                "name": "Name",
+                "value": sheetId
+            }
+        ],
         "proficiencyBonus": 0,
         "scores": {
             "Strength": {
