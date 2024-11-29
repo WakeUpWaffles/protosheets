@@ -133,9 +133,9 @@ function updateBackstory(newContent, oldContent, source){
           </div>
 
           <!-- Profession Tab -->
-          <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
+          <!-- <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
             Profession tab
-          </div>
+          </div> -->
         </div>
       </div>
 
