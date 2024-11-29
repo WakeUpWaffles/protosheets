@@ -66,13 +66,13 @@ export default {
 </script>
 
 <template>
-  <div class="scoreField">
-    <div class="mainAttr">
+  <div class="row centered">
+    <div class="mainAttr row centered">
       <input type="text" class="score" :value="playerStore.scores[title].score" @change="updateScore">
-      <b class="title">{{ title }}</b>
-      <input type="text" class="mod" :value="modCalc(playerStore.scores[title].score)">
+      <span class="bold title">{{ title }}</span>
+      <input type="text" class="mod header-3" :value="modCalc(playerStore.scores[title].score)">
       <input type="text" class="save" :value="saveCalc(playerStore.scores[title].score)">
-      <div @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
+      <div class="profChange selectable prevent-highlight" @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
       <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf"> -->
     </div>
     <div class="addAttr">
@@ -89,9 +89,6 @@ export default {
           <div style="height: 40px"></div>
         </template>
       </div>
-
-      
-      
     </div>
   </div>
 </template>
@@ -100,67 +97,46 @@ export default {
 input{
   text-align: center;
 }
-.scoreField {
-  width: 100%;
-  display:flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-
-}
-.score{
-  width: 1.75rem;
-  margin: 0.5rem;
-  height: 1.5rem;
-}
-.mod{
-  width: 5rem;
-  padding-left: 0.25rem;
-  padding-right: 0.25rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  margin: 0.5rem;
-  font-size: 1.75rem;
-}
-.title{
-  width: 40%;
-  display: flex;
-  justify-content: center;
-}
 
 .mainAttr {
-  /* border: 0.05em solid red; */
   width: 100%;
-  display: flex;
-  justify-content: left;
-  align-items: center;
+  margin-top: var(--colMargin);
 }
 
-.addAttr {
-  /* border: 0.05em solid red; */
-  width: 80%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-flow: row;
-  flex-wrap: wrap;
+.score{
+  width: 10%;
+  margin-right: 10px;
 }
 
-.addAttrCol {
-  /* border: 0.05em solid red; */
-  width: 80%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-flow: column;
-  flex-wrap: wrap;
-  flex: 1;
+.title {
+  width: 40%;
+}
+
+.mod{
+  width: 20%;
+  height: 1.75em;
 }
 
 .save {
-  width: 2.5rem;
-  margin: 0.5rem;
-  height: 2rem;
-  font-size: 1.15rem;
+  width: 10%;
+  margin: 0px 10px;
+}
+
+.profChange {
+  width: 5%;
+}
+
+.addAttr {
+  width: 80%;
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  margin-top: 5px;
+}
+
+.addAttrCol {
+  width: 50%;
+  display: flex;
+  flex-direction: column;
 }
 </style>

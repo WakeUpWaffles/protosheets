@@ -51,20 +51,16 @@ export default {
 <template>
   <div class="attrField">
     <input type="text" class="score" :value="attrCalc()">
-    <div @click="proficiencyChange()">{{ proficiencyDisplay() }}</div>
-    <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies[type]" @change="updateProf"> -->
-    <b class="title">{{ type }}</b>
+    <div class="attrProfChange selectable prevent-highlight" @click="proficiencyChange()">{{ proficiencyDisplay() }}</div>
+    <b class="type subheader-2">{{ type }}</b>
   </div>
 </template>
 
 <style scoped>
-input{
+input {
   text-align: center;
 }
-.title{
-  font-size: small;
-  padding: 0.2rem;
-}
+
 .attrField {
   /* border: 0.05em solid red; */
   display: flex;
@@ -74,8 +70,19 @@ input{
 }
 
 .score{
-  width: 1.75rem;
-  margin: 0.5rem;
-  height: 1.5rem;
+  width: 20%;
+  margin: 0.5em 0em;
+  height: 1.5em;
+  border-radius: 5px;
+}
+
+.attrProfChange {
+  width: 10%;
+  margin: 0em 0.5em ;
+}
+
+.type {
+  width: 70%;
+  text-align: left;
 }
 </style>

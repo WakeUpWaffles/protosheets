@@ -189,6 +189,7 @@ main {
 #headerRow{
   display: flex;
   flex-direction: row;
+  background-color: var(--color-background);
 }
 
 /* Center Col Layout - prefix 'centerCol' */
@@ -226,7 +227,8 @@ main {
   display: flex;
   flex-direction: row;
   width: calc(100% / 3);
-  background-color: var(--color-border);
+  background-color: var(--color-background);
+  border-bottom: 2px solid var(--color-border);
   margin-top: var(--colMargin);
   align-items: center;
 }

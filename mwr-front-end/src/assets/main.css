@@ -5,7 +5,7 @@
 .number{
     height: 2.25rem;
     width: 2.5rem;
-  }
+}
   
 .count{
     margin-right: 10px; 
@@ -28,7 +28,6 @@
 }
 
 .item {
-    /* border: 0.05em solid red; */
     display: flex;
     align-items: center;
     width: 100%;
@@ -53,14 +52,6 @@
 }
 
 /* Global CSS */
-
-:root {
-  /* Sizing vars */
-  --colMargin: 0.5em;
-  --leftColWidth: 15em;
-  --centerColTabsHeight: 3em;
-  --centerColTopRowHeight: 5em;
-}
 
 .tab {
     padding: var(--colMargin);
@@ -130,11 +121,39 @@
 }
 
 .bold {
-    color: white;
     font-style: normal;
     font-weight: bold;
+}
+
+.spaced {
     margin-right: 1em;
     margin-left: 0.3em;
 }
 
+.text-center {
+    text-align: center;
+}
+
+.prevent-highlight {
+    -webkit-user-select: none; /* Safari */
+    -ms-user-select: none; /* IE 10 and IE 11 */
+    user-select: none; /* Standard syntax */
+}
+
 .attrBox:hover, .selectable:hover { cursor:pointer; }
+
+/* Text content classes */
+
+/* HEADERS */
+/* Default size of text in body is 20px */
+.header-1 { font-size: 2.5em; }
+.header-2 { font-size: 1.5em; }
+.header-3 { font-size: 1.25em; }
+.header-4 { font-size: 1.1em; }
+.header-5 { font-size: 1em; }
+
+/* SUBHEADERS */
+.subheader-1 { font-size: 0.8em; }
+.subheader-2 { font-size: 0.6em; }
+.subheader-3 { font-size: 0.4em; }
+.subheader-4 { font-size: 0.2em; }

@@ -102,7 +102,7 @@ function moveSelectedItemsTo(containerId){
           <div class='containerWrapper'>
             <div class='row'>
               <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
-              <span class="containerName bold">{{ data.name }}</span>
+              <span class="containerName bold spaced">{{ data.name }}</span>
               <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
               <button v-if="userStore.gearItemMove === ''" class="" style="margin-left: auto;" @click="moveItems(data.id)">Move</button>
               <button v-else-if="userStore.gearItemMove === data.id" class="" style="margin-left: auto;" @click="moveItems('')">Cancel</button>

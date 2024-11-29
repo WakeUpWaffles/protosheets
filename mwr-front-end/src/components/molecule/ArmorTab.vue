@@ -93,6 +93,8 @@ function updateEquipped(baseArmor, pieceType, material){
 
 <template>
     <div id="armorTab" class="tab flexRow">
+        <!--
+        This is commented out until it can be addressed properly
         <div class="bodyBlock">
             <img src="../../assets/bodyoutline.png">
             <div class="part head"></div>
@@ -101,7 +103,7 @@ function updateEquipped(baseArmor, pieceType, material){
             <div class="part rightarm"></div>
             <div class="part leftleg"></div>
             <div class="part rightleg"></div>
-        </div>
+        </div>-->
         <div class="armorPiecesSection">
             <div>
                 Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}
