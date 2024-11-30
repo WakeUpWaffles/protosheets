@@ -78,23 +78,33 @@
     >
       <h1>Edit Weapon</h1>
       <input v-model="displayName">
-      <select v-model="metal">
-        <option v-for="data in constantStore.metals" :value="data.name">{{ data.name }}</option>
-      </select>
-      <select v-model="upgrades" multiple>
-        <template v-if="props.weapon.baseWeapon">
-          <option v-for="data in constantStore.getAvailableWeaponUpgrades(props.weapon.baseWeapon)" :value="data.name">{{ data.name }}</option>
-        </template>
-        <template v-else>
-          <option>Please select a weapon</option>
-        </template>
-      </select>
+      <div class="custom-select">
+        <select v-model="metal">
+          <option v-for="data in constantStore.metals" :value="data.name">{{ data.name }}</option>
+        </select>
+        <div class="select-arrow"></div>
+      </div>
+
+      <div class="custom-select-no-arrow">
+        <select v-model="upgrades" multiple>
+          <template v-if="props.weapon.baseWeapon">
+            <option v-for="data in constantStore.getAvailableWeaponUpgrades(props.weapon.baseWeapon)" :value="data.name">{{ data.name }}</option>
+          </template>
+          <template v-else>
+            <option>Please select a weapon</option>
+          </template>
+        </select>
+      </div>
+
       <template v-for="(upgrade, idx) in upgrades">
         {{ upgrade }}
-        <select v-model="upgradeTiers[idx]">
-          <option :value="null">Select...</option>
-          <option v-for="data in [1, 2, 3, 4]" :value="data">{{ data }}</option>
-        </select>
+        <div class="custom-select">
+          <select v-model="upgradeTiers[idx]">
+            <option :value="null">Select...</option>
+            <option v-for="data in [1, 2, 3, 4]" :value="data">{{ data }}</option>
+          </select>
+        <div class="select-arrow"></div>
+      </div>
       </template>
       <span>Proficient? <input type="checkbox" v-model="proficient"></span>
       <span>Has count? <input type="checkbox" v-model="hasCount"></span>
@@ -107,30 +117,7 @@
   </template>
 
   <style>
-  .confirm-modal {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  .confirm-modal-content {
-    display: flex;
-    flex-direction: column;
-    padding: 1rem;
-    background: #fff;
-    border-radius: 0.5rem;
-  }
-  .confirm-modal-content > * + *{
-    margin: 0.5rem 0;
-  }
-  .confirm-modal-content h1 {
-    font-size: 1.375rem;
-  }
-  .confirm-modal-content button {
-    margin: 0.25rem 0 0 auto;
-    padding: 0 8px;
-    border: 1px solid;
-    border-radius: 0.5rem;
-  }
+  
   .dark .confirm-modal-content {
     background: #000;
   }
