@@ -171,9 +171,10 @@ input:focus {
 }
 
 .btnMajor {
-    font-size: 20px;
+    font-size: 1em;
     padding: 10px;
-    margin: var(--colMargin);
+    margin-bottom: var(--colMargin);
+    margin-right: var(--colMargin);
 }
 
 .bold {

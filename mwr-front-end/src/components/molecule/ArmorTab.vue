@@ -104,12 +104,10 @@ function updateEquipped(baseArmor, pieceType, material){
             <div class="part leftleg"></div>
             <div class="part rightleg"></div>
         </div>-->
-        <div class="armorPiecesSection">
-            <div>
-                Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}
-            </div>
-            <div class="row centered">
+        <div class="armorPiecesSection tab flexCol">
+            <div class="row">
                 <button class="btnMajor" @click="addArmorModal.open">Add Armor</button>
+                <span class="leftOfBtnMajor">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
             </div>
             <div class="outline">
                 Helmets
@@ -139,11 +137,12 @@ function updateEquipped(baseArmor, pieceType, material){
     </div>
 </template>
 
-<style scoped>
+<style>
 .outline {
-    border: 2px solid white;
+    border: 2px solid var(--color-border);
     margin: 3px;
     margin-bottom: 25px;
+    border-radius: var(--cornerRadius);
 }
 .bodyBlock {
     height: 100%;
@@ -156,7 +155,6 @@ function updateEquipped(baseArmor, pieceType, material){
     height: 100%;
     width: 100%;
     background-color: var(--color-background);
-    margin-left: var(--colMargin);
     overflow-x: hidden;
     overflow-y: auto;
 }
@@ -209,6 +207,13 @@ function updateEquipped(baseArmor, pieceType, material){
 .rightleg {
     right: 33%;
     top: 18em;
+}
+
+.leftOfBtnMajor {
+  width: auto;
+  display: flex;
+  flex-direction: row;
+  margin-left: auto;
 }
 
 

@@ -37,7 +37,7 @@ function moveWeapon(id, pos){
 <template>
     <div id="weaponTab" class="tab flexCol">
         <div class="row">
-            <button class='button buttonMajor' style='margin-bottom: 10px;' @click="addWeaponModal.open">Add Weapon</button>
+            <button class='buttonMajor' @click="addWeaponModal.open">Add Weapon</button>
         </div>
         <VueDraggable v-model="playerStore.weapons" handle=".handle" :animation="150" :key="playerStore.weapons">
             <div v-for="(weapon, idx) in playerStore.weapons" :key="weapon.id">
