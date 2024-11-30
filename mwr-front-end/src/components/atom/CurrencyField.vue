@@ -1,23 +1,16 @@
-<script>
-import { mapStores } from 'pinia'
+<script setup>
 import { usePlayerStore } from '@/stores/player'
 
+const playerStore = usePlayerStore();
 
-export default {
-  props: {
-    title: String
-  },
-  methods: {
-    updateCurrency(event){
-      //console.log(event.target.value)
-      this.playerStore.Currencies[this.title] = Number(event.target.value);
-    }
-  },
-  computed: {
-    ...mapStores(usePlayerStore)
-  },
-  components: {  }
+const props = defineProps([
+    'title'
+])
+
+function updateCurrency(event){
+  playerStore.Currencies[props.title] = Number(event.target.value);
 }
+
 </script>
 
 <template>
@@ -31,7 +24,8 @@ export default {
 
 <style scoped>
 .inputCurrency{
-  width: 2.5em;
+  width: 4em;
+  height: 2.25em;
 }
 
 .nameCurrency {
@@ -42,6 +36,6 @@ export default {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  margin: var(--colMargin);
+  margin-left: var(--colMargin);
 }
 </style>

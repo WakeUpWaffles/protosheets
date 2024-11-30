@@ -10,7 +10,6 @@ import WeaponEditModal from '../modal/WeaponEditModal.vue';
 
 import { ModalsContainer, useModal } from 'vue-final-modal'
 
-
 const playerStore = usePlayerStore()
 const userStore = useUserStore()
 const constantStore = useConstantStore()
@@ -35,26 +34,28 @@ const editWeaponModal = useModal({
 function setEquiped(val){
     playerStore.weapons.find(w => w.id === props.weapon.id).equipped = val
 }
+
 function removeWeapon(){
     playerStore.weapons = playerStore.weapons.filter(w => w.id !== props.weapon.id)
 }
+
 function getUpgradeDesc(wu){
     return "Tier " + wu.tier + ": " + constantStore.getWeaponUpgrade(wu.name).desc
 }
+
 function getMetalDesc(){
     let metalInfo = constantStore.getMetal(props.weapon.metal)
     let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
     return val
 }
+
 function getCritName(){
     return "Crit on " + critValue
 }
 
 function setCount(val){
-    props.weapon.count = val;
+    props.weapon.count = Math.max(val, 0);
 }
-
-
 
 const attackCalc = computed(() => {
     //attack bonus
@@ -145,28 +146,23 @@ const equiped = computed(() => {
 <template>
     <div class="weaponRow">
         <div class="row">
-            <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
-            <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">X {{ weapon.count }}</template></span>
-            <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold">{{ attackCalc }}</span>
-            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
-            <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
-            <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
-            <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()">
-            <!-- <span><button @click="emit('positionChange', props.weapon.id, index-1)">Up</button><button  @click="emit('positionChange', props.weapon.id, index+1)">Down</button></span> -->
-            <span v-if="weapon.count !== undefined"><button @click="setCount(weapon.count-1)">-</button><button @click="setCount(weapon.count+1)">+</button></span>
+            <img class="rowIcon handle" src="../../assets/icons/draggable.png">
+            <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
+            <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ attackCalc }}</span>
+            <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
+            <span v-if="bonusDamage"> + </span><span class="statText bold spaced" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
+            <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold spaced" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
+            <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' @click="setCount(weapon.count-1)">-</button><button  class='modWepCountBtn header-3' @click="setCount(weapon.count+1)">+</button></span>
+            <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()" v-bind:style="weapon.count == undefined ? 'margin-left: auto' : ''">
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
-        <div class="row">
-            Upgrades
+        <div class="row prevent-highlight">
+            <div class="wepAttrBox selectable itemEquipped" v-if="equiped" @click="setEquiped(false)">Equipped</div>
+            <div class="wepAttrBox selectable itemUnequipped" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">
                 <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
             </template>
-        </div>
-        <div class="row">
-            <div class="attrBox wepActive" v-if="equiped" @click="setEquiped(false)">Equipped</div>
-            <div class="attrBox wepInactive" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
-            
             <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
                 <WeaponAttributeItem :name="property"></WeaponAttributeItem>
             </template>
@@ -184,13 +180,15 @@ const equiped = computed(() => {
     margin-bottom: var(--colMargin);
     display: flex;
     flex-direction: column;
-    border: 1px solid white;
+    border: 0px;
     padding: var(--colMargin);
+    border-radius: var(--cornerRadius);
+    background-color: var(--color-border);
 }
 
 .statText {
     font-size: 20px;
-    color: white;
+    color: var(--color-text);
     font-style: italic;
 }
 
@@ -203,34 +201,19 @@ const equiped = computed(() => {
     margin-right: 1em;
 }
 
-.attrBox {
-    font-size: 15px;
-    color: white;
-    background-color: darkgray;
-    padding: 2px 20px;
-    margin: 5px 15px 5px 0px;
+.modWepCountBtn {
+    background-color: var(--color-background);
+    height: 1em;
+    padding: 12px 10px;
+    align-items: center;
+    display: flex;
+    text-align: center;
+    border: 2px solid var(--color-background);
+    margin-right: 3px;
 }
 
-.btnRow {
-    font-size: 15px;
-    color: white;
-    background-color: black;
-    padding: 2px 20px;
-    margin: 5px 15px 5px 0px;
+.modWepCountBtn:hover {
+    border: 2px solid var(--color-contrast);
 }
-
-.wepActive {
-    background-color: blue;
-    font-weight: bold;
-    width: 14ch;
-}
-
-.wepInactive {
-    background-color: darkred;
-    font-weight: bold;
-    width: 14ch;
-}
-
-.attrBox:hover, .selectable:hover { cursor:pointer; }
 
 </style>

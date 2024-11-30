@@ -1,1 +1,530 @@
-[{"name":"Piercing Tip","desc":"","type":"blunt","bonusDamage":{"type":"piercing","tier":[{"bonusAttackBonus":0,"bonusDieRoll":4,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":6,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":8,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":10,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}}]}},{"name":"Flaming Edge","desc":"","type":"blade","bonusDamage":{"type":"bleed","tier":[{"bonusAttackBonus":0,"bonusDieRoll":4,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":6,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":8,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":10,"bonusDieCount":1,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}}]}},{"name":"Studded Face","desc":"","type":"blunt","bonusDamage":{"type":"","tier":[{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":19,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":19,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":18,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":18,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}}]}},{"name":"Covered Handguard","desc":"","type":"hilt","bonusDamage":{"type":"","tier":[{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":1,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":1,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":2,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":3,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0}}]}},{"name":"Spiked Handguard","desc":"","type":"hilt","bonusDamage":{"type":"piercing","tier":[{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":4,"bonusDieCount":1,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":6,"bonusDieCount":1,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":8,"bonusDieCount":1,"bonusDamageBonus":0}},{"bonusAttackBonus":0,"bonusDieRoll":0,"bonusDieCount":0,"bonusDamageBonus":0,"bonusAC":0,"crit":20,"bonusActionAttack":{"bonusAttackBonus":0,"bonusDieRoll":10,"bonusDieCount":1,"bonusDamageBonus":0}}]}}]
+[
+    {
+        "name": "Piercing Tip",
+        "desc": "Fuck your enemy up with a triangular tip on the end of your massive metal stick. Deal an additional bleed damage to targets that can bleed. The weapon now does piercing and bludgeoning damage",
+        "type": "blunt",
+        "bonusDamage": {
+            "type": "piercing",
+            "tier": [
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 4,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 6,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 8,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 10,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Flaming Edge",
+        "desc": "Like a flamberge - deal an additional bleed damage to targets that can bleed.",
+        "type": "blade",
+        "bonusDamage": {
+            "type": "bleed",
+            "tier": [
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 4,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 6,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 8,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 10,
+                    "bonusDieCount": 1,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Studded Face",
+        "desc": "Increase critical hit chance.",
+        "type": "blunt",
+        "bonusDamage": {
+            "type": "",
+            "tier": [
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 19,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 19,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 18,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 18,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Covered Handguard",
+        "desc": "A metal cover to protect those little piggies during the most brutal of combat. The handguard must be of the same tier of metal that the blade is made of.",
+        "type": "hilt",
+        "bonusDamage": {
+            "type": "",
+            "tier": [
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 1,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 1,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 2,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 3,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Razor Sharp Edge",
+        "desc": "Ultra sharp baby - increase critical hit chance.",
+        "type": "blade",
+        "bonusDamage": {
+            "type": "",
+            "tier": [
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 19,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 19,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 18,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 0,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 18,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Lightweight Crossguard",
+        "desc": "A thinner crossguard that allows for better maneuverability.",
+        "type": "hilt",
+        "bonusDamage": {
+            "type": "",
+            "tier": [
+                {
+                    "bonusAttackBonus": 1,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 2,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 3,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 4,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 0,
+                        "bonusDieCount": 0,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Spiked Handguard",
+        "desc": "Use a bonus action to punch your foe with this spikes handguard.",
+        "type": "hilt",
+        "bonusDamage": {
+            "type": "piercing",
+            "tier": [
+                {
+                    "bonusAttackBonus": 1,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 4,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 2,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 6,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 3,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 8,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 4,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 6,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    },
+    {
+        "name": "Hooked Edge",
+        "desc": "Disarm an opponent with a weapon in their hand. Weapon has to be physical and not bound - adds chance to disarm enemy. As a reaction (which consumes a bonus action), if any enemy targets and hits you, you may roll against their AC to disarm them. If you meet or beat, you successfuly disarm them. Additionally, during your turn, you may use an action to disarm the opponent. You must meet or beat their AC to be successful.",
+        "type": "blade",
+        "bonusDamage": {
+            "type": "",
+            "tier": [
+                {
+                    "bonusAttackBonus": 1,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 4,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 2,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 6,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 3,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 8,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                },
+                {
+                    "bonusAttackBonus": 4,
+                    "bonusDieRoll": 0,
+                    "bonusDieCount": 0,
+                    "bonusDamageBonus": 0,
+                    "bonusAC": 0,
+                    "crit": 20,
+                    "bonusActionAttack": {
+                        "bonusAttackBonus": 0,
+                        "bonusDieRoll": 6,
+                        "bonusDieCount": 1,
+                        "bonusDamageBonus": 0
+                    }
+                }
+            ]
+        }
+    }
+]

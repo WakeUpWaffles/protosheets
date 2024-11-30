@@ -7,14 +7,10 @@ import AddItemModal from '../modal/AddItemModal.vue';
 import AddContainerModal from '../modal/AddContainerModal.vue';
 import EditContainerModal from '../modal/EditContainerModal.vue';
 import DeleteContainerModal from '../modal/DeleteContainerModal.vue';
-import { useUserStore } from '../../stores/user';
 import { VueDraggable } from 'vue-draggable-plus';
-import { storeToRefs } from 'pinia';
+import CurrencyBox from './CurrencyBox.vue';
 
 const playerStore = usePlayerStore();
-const userStore = useUserStore();
-
-// const inv = ref(playerStore.Inventory);
 
 const addItemModal = useModal({
   component: AddItemModal,
@@ -69,6 +65,7 @@ function deleteContainer(container) {
   deleteContainerModal.open();
 }
 
+/*
 function moveItems(containerId){
   userStore.gearItemMove = containerId
 }
@@ -83,14 +80,15 @@ function moveSelectedItemsTo(containerId){
   userStore.gearItemList = []
   userStore.gearItemMove = ''
 }
+*/
 </script>
 
 <template>
   <div id="inventoryBox">
-    <div class="row centered">
-      <button class="btnMajor" @click="addItemModal.open()">Add New Item</button>
-      <button class="btnMajor" @click="addContainerModal.open()">Add New Storage</button>
-      
+    <div class="row">
+      <button class="button buttonMajor" @click="addItemModal.open()">Add New Item</button>
+      <button class="button buttonMajor" @click="addContainerModal.open()">Add New Storage</button>
+      <CurrencyBox></CurrencyBox>
     </div>
 
     <!-- Start Inventory Wrapper -->
@@ -101,19 +99,20 @@ function moveSelectedItemsTo(containerId){
           <!-- Add Container -->
           <div class='containerWrapper'>
             <div class='row'>
-              <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
-              <span class="containerName bold">{{ data.name }}</span>
-              <span class="containerCapacity">{{ playerStore.weightInContainer(data.id) }} / {{ data.capacity }} lb</span>
-              <button v-if="userStore.gearItemMove === ''" class="" style="margin-left: auto;" @click="moveItems(data.id)">Move</button>
+              <img class="rowIcon handle" src="../../assets/icons/draggable.png">
+              <span class="containerName bold spaced">{{ data.name }}</span>
+              <span class="containerCapacity">
+                <span v-bind:style="playerStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ playerStore.weightInContainer(data.id) }}</span> 
+                / {{ data.capacity }} lb
+              </span>
+              <!-- <button v-if="userStore.gearItemMove === ''" class="" style="margin-left: auto;" @click="moveItems(data.id)">Move</button>
               <button v-else-if="userStore.gearItemMove === data.id" class="" style="margin-left: auto;" @click="moveItems('')">Cancel</button>
-              <button v-else class="" style="margin-left: auto;" @click="moveSelectedItemsTo(data.id)">To</button>
-              <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
-              <div v-if="!data.isMain">
-                <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
-              </div>
+              <button v-else class="" style="margin-left: auto;" @click="moveSelectedItemsTo(data.id)">To</button> -->
+              <img class="rowIcon selectable" style='margin-left: auto' src="../../assets/icons/edit.svg" @click="editContainer(data.id)">
+              <img v-if="!data.isMain" class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteContainer(data.id)">
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" @add="addItemSync" @remove="removeItemSync" :key="data.items">
+            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.name, item.id)" :containerId="data.id" ></ItemRow>
@@ -132,7 +131,6 @@ function moveSelectedItemsTo(containerId){
     flex-direction: column;
     justify-content: end;
     align-items: center;
-    border: 1px solid white;
 }
 
 .inventoryWrapper{
@@ -147,8 +145,10 @@ function moveSelectedItemsTo(containerId){
 .containerWrapper {
   display: flex;
   flex-direction: column;
-  border: 2px solid white;
+  background-color: var(--color-border);
+  border-radius: var(--cornerRadius);
   margin-bottom: 1em;
+  padding: 10px;
 }
 
 .containerCapacity {
@@ -157,14 +157,6 @@ function moveSelectedItemsTo(containerId){
 
 .space {
   width: 3em;
-}
-
-.handle {
-  filter: grayscale(1) invert(0.1) opacity(1);
-}
-
-.display-none {
-  display: none;
 }
 
 </style>

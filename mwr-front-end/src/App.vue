@@ -16,6 +16,8 @@ import HomePage from './components/molecule/HomePage.vue';
 import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vue';
 import { useModal } from 'vue-final-modal';
 import PlayerInfo from './components/molecule/PlayerInfo.vue';
+import MainTrackersField from './components/atom/MainTrackersField.vue';
+import TrackersBar from './components/molecule/TrackersBar.vue';
 
 
 const playerStore = usePlayerStore();
@@ -69,21 +71,19 @@ function updateBackstory(newContent, oldContent, source){
   <div v-if="hasSessionId && userStore.currentCampaign">
     <header id="headerRow">
       <div id="headerRowColLeft">
-        ProtoSheets
+        <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
       </div>
       <div id="headerRowColCenter">
-        <div @click="userStore.currentCampaign = ''" class="selectable">{{ userStore.currentCampaign }}</div>
+        <div class="campaignName"><span @click="userStore.currentCampaign = ''" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">
-        <div>
-          {{ userStore.username }}
-          <button @click="logout">Logout</button>
-        </div>
+        <span class="header-4 username">{{ userStore.username }}</span>
+        <button class="logoutButton" @click="logout">Logout</button>
       </div>
     </header>
 
-    <main>
+    <main v-if="userStore.currentSheet !== ''">
       <!-- Left Column Content -->
       <div id='leftCol'>
         <ScoreBox></ScoreBox>
@@ -93,7 +93,7 @@ function updateBackstory(newContent, oldContent, source){
       <div id="centerCol">
         <!-- Center Column Top Row - Global Sheet Information -->
         <div id="centerColTopRow">
-          <PlayerInfo></PlayerInfo>
+          <TrackersBar></TrackersBar>
         </div>
         <!-- Center Column Tab List - Sheet Tabs -->
         <div id="centerColTabs">
@@ -133,9 +133,9 @@ function updateBackstory(newContent, oldContent, source){
           </div>
 
           <!-- Profession Tab -->
-          <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
+          <!-- <div id="sheetTabProfession" class='centerColContentTab' v-if="currentTab === 'profession' && playerStore.proficiencyBonus !== NaN">
             Profession tab
-          </div>
+          </div> -->
         </div>
       </div>
 
@@ -168,7 +168,6 @@ main {
 #leftCol, #centerCol {
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
   height: calc(100% - (var(--colMargin) * 2));
   margin-top: var(--colMargin);
   margin-bottom: var(--colMargin);
@@ -177,13 +176,16 @@ main {
 #leftCol {
   width: var(--leftColWidth);
   margin: var(--colMargin);
-  background-color: green;
+  background-color: var(--color-background);
+  justify-content: start;
 }
 
 #centerCol{
-  width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
+  width: calc(100% - (var(--leftColWidth) + (var(--colMargin) * 2))); /* 100% - leftCol - (margin on one half) */
   margin-right: var(--colMargin);
-  background-color: red;
+  margin-left: calc(var(--colMargin));
+  background-color: var(--color-background);
+  justify-content: space-around;
 }
 
 #headerRow{
@@ -200,7 +202,7 @@ main {
 
 #centerColTopRow {
   height: var(--centerColTopRowHeight);
-  background-color: blue;
+  background-color: var(--color-background);
 }
 
 #centerColTabs {
@@ -211,7 +213,7 @@ main {
   height: calc(100% - var(--centerColTopRowHeight) - var(--centerColTabsHeight));
   overflow-x: hidden;
   overflow-y: auto;
-  background-color: gray;
+  background-color: var(--color-background);
 }
 
 /* Sheet Tabs */
@@ -225,9 +227,8 @@ main {
   display: flex;
   flex-direction: row;
   width: calc(100% / 3);
-  border: 1px solid green;
-  background-color: darkgreen;
-  margin-top: var(--colMargin);
+  background-color: var(--color-background);
+  border-bottom: 2px solid var(--color-border);
   align-items: center;
 }
 
@@ -240,6 +241,7 @@ main {
   justify-content: right;
   margin-right: var(--colMargin);
 }
+
 #headerRowColCenter {
   justify-content: center;
 }
@@ -248,6 +250,31 @@ main {
   display: block;
   margin: 0 auto 2rem;
 }
+
+#siteTitle {
+  font-family: "Audiowide", sans-serif;
+  font-weight: 400;
+  font-style: italic;
+  font-size: 2em;
+}
+
+.campaignName {
+  margin-left: auto;
+  text-align: right;
+  margin-right: calc(var(--colMargin) / 2);
+  width: 50%;
+  max-width: 50%;
+  font-style: italic;
+}
+
+.campaignName span:hover {
+  color: var(--color-contrast);
+}
+
+.username {
+  align-self: center;
+  margin-right: 0.5em;
+} 
 
 /* Text Editor Layout */
 TextEditor {
@@ -265,6 +292,7 @@ TextEditor {
   text-align: right;
 }
 
+/* Login/Logout Buttons */
 .loginButton {
   width: 17rem;
   height: 2rem;
@@ -275,5 +303,7 @@ TextEditor {
   height: 1.5rem;
 }
 
-
+.logoutButton {
+	padding: 10px 15px 10px 15px;
+}
 </style>

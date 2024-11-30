@@ -11,6 +11,7 @@ export const useUserStore = defineStore('user', {
             sessionId: '',
             attemptedLogins: 0,
             currentCampaign: '',
+            currentSheet: '',
             sheets: [
             ],
             campaigns: [
