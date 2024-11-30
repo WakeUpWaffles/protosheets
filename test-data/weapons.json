@@ -1,1 +1,715 @@
-[{"name":"Shortsword","acceptedTypes":["blade","hilt"],"baseAttackBonus":0,"baseDieRoll":6,"baseDieCount":1,"baseDamageBonus":0,"damageType":"Piercing","properties":["Finesse","Light"]},{"name":"Maul","acceptedTypes":["blunt"],"baseAttackBonus":0,"baseDieRoll":6,"baseDieCount":2,"baseDamageBonus":0,"damageType":"Bludgeoning","properties":["Heavy","Two-Handed"]}]
+[
+    {
+        "name": "Battleaxe",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Versatile (1d10)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Blowgun",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": "",
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (25/100 ft.)",
+            "Loading"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Club",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Light"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Dagger",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Finesse",
+            "Light",
+            "Thrown (20/60 ft.)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Dart",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Finesse",
+            "Thrown (20/60 ft.)"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Double-Bladed Scimitar",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 2,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Special",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Flail",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Glaive",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 10,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Heavy",
+            "Reach",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Greataxe",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 12,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Heavy",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Greatclub",
+        "acceptedTypes": [
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Greatsword",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 2,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Heavy",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Halberd",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 10,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Heavy",
+            "Reach",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Hand Crossbow",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (30/120 ft.)",
+            "Light",
+            "Loading"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Handaxe",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Light",
+            "Thrown (20/60 ft.)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Heavy Crossbow",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 10,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (100/400 ft.)",
+            "Heavy",
+            "Loading",
+            "Two-Handed"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Hoopak",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (40/160 ft.)",
+            "Finesse",
+            "Special",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Javelin",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Thrown (30/120 ft.)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Lance",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 12,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Reach",
+            "Special"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Light Crossbow",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (80/320 ft.)",
+            "Loading",
+            "Two-Handed"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Light Hammer",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Light",
+            "Thrown (20/60 ft.)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Longbow",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (150/600 ft.)",
+            "Heavy",
+            "Two-Handed"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Longsword",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Versatile (1d10)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Mace",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Maul",
+        "acceptedTypes": [
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 2,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Heavy",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Morningstar",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Net",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 0,
+        "baseDieCount": 0,
+        "baseDamageBonus": 0,
+        "damageType": "",
+        "properties": [
+            "Thrown (5/15 ft.)",
+            "Special"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Pike",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 10,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Heavy",
+            "Reach",
+            "Two-Handed"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Quarterstaff",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Versatile (1d8)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Rapier",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Finesse"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Scimitar",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Finesse",
+            "Light"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Shortbow",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Ammunition (80/320 ft.)",
+            "Two-Handed"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Shortsword",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Finesse",
+            "Light"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Sickle",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Light"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Sling",
+        "acceptedTypes": [
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Ammunition (30/120 ft.)"
+        ],
+        "attackType": "Ranged",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Spear",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Thrown (20/60 ft.)",
+            "Versatile (1d8)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Staff",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Versatile (1d8)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Trident",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Thrown (20/60 ft.)",
+            "Versatile (1d8)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "War Pick",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Warhammer",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Versatile (1d10)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Whip",
+        "acceptedTypes": [
+            "blade"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 4,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Slashing",
+        "properties": [
+            "Finesse",
+            "Reach"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Martial"
+    },
+    {
+        "name": "Wooden Staff",
+        "acceptedTypes": [
+            "hilt",
+            "blunt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 6,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Bludgeoning",
+        "properties": [
+            "Versatile (1d8)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    },
+    {
+        "name": "Yklwa",
+        "acceptedTypes": [
+            "blade",
+            "hilt"
+        ],
+        "baseAttackBonus": 0,
+        "baseDieRoll": 8,
+        "baseDieCount": 1,
+        "baseDamageBonus": 0,
+        "damageType": "Piercing",
+        "properties": [
+            "Thrown (10/30 ft.)"
+        ],
+        "attackType": "Melee",
+        "weaponType": "Simple"
+    }
+]

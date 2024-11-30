@@ -5,6 +5,7 @@ import { useUserStore } from '@/stores/user';
 import WeaponRow from '../atom/WeaponRow.vue';
 import { ModalsContainer, useModal } from 'vue-final-modal'
 import WeaponAddModal from '../modal/WeaponAddModal.vue';
+import { VueDraggable } from 'vue-draggable-plus';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -35,14 +36,14 @@ function moveWeapon(id, pos){
 
 <template>
     <div id="weaponTab" class="tab flexCol">
-        <div class="row centered">
-            <button class='noTop btnMajor' @click="addWeaponModal.open">Add Weapon</button>
+        <div class="row">
+            <button class='buttonMajor' @click="addWeaponModal.open">Add Weapon</button>
         </div>
-        <div v-for="(weapon, idx) in playerStore.weapons">
-            <WeaponRow :weapon="weapon" :index="idx" :key="weapon.id" @positionChange="moveWeapon"></WeaponRow>
-        </div>
-        
-        
+        <VueDraggable v-model="playerStore.weapons" handle=".handle" :animation="150" :key="playerStore.weapons">
+            <div v-for="(weapon, idx) in playerStore.weapons" :key="weapon.id">
+                <WeaponRow :weapon="weapon" :index="idx" :key="weapon.id" @positionChange="moveWeapon"></WeaponRow>
+            </div>
+        </VueDraggable>
     </div>
 </template>
 

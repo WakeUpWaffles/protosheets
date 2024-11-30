@@ -93,6 +93,8 @@ function updateEquipped(baseArmor, pieceType, material){
 
 <template>
     <div id="armorTab" class="tab flexRow">
+        <!--
+        This is commented out until it can be addressed properly
         <div class="bodyBlock">
             <img src="../../assets/bodyoutline.png">
             <div class="part head"></div>
@@ -101,13 +103,11 @@ function updateEquipped(baseArmor, pieceType, material){
             <div class="part rightarm"></div>
             <div class="part leftleg"></div>
             <div class="part rightleg"></div>
-        </div>
-        <div class="armorPiecesSection">
-            <div>
-                Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}
-            </div>
-            <div class="row centered">
-                <button class="btnMajor" @click="addArmorModal.open">Add Armor</button>
+        </div>-->
+        <div class="armorPiecesSection tab flexCol">
+            <div class="row">
+                <button class="buttonMajor" @click="addArmorModal.open">Add Armor</button>
+                <span class="leftOfBtnMajor">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
             </div>
             <div class="outline">
                 Helmets
@@ -137,11 +137,10 @@ function updateEquipped(baseArmor, pieceType, material){
     </div>
 </template>
 
-<style scoped>
+<style>
 .outline {
-    border: 2px solid white;
-    margin: 3px;
-    margin-bottom: 25px;
+    border: 0px solid var(--color-border);
+    border-radius: var(--cornerRadius);
 }
 .bodyBlock {
     height: 100%;
@@ -153,8 +152,7 @@ function updateEquipped(baseArmor, pieceType, material){
 .armorPiecesSection {
     height: 100%;
     width: 100%;
-    background-color: rgb(140, 140, 140);
-    margin-left: var(--colMargin);
+    background-color: var(--color-background);
     overflow-x: hidden;
     overflow-y: auto;
 }
@@ -207,6 +205,16 @@ function updateEquipped(baseArmor, pieceType, material){
 .rightleg {
     right: 33%;
     top: 18em;
+}
+
+.leftOfBtnMajor {
+  width: auto;
+  display: flex;
+  flex-direction: row;
+  margin-left: auto;
+  background-color: var(--color-border);
+  padding: 5px 15px;
+  border-radius: var(--cornerRadius);
 }
 
 

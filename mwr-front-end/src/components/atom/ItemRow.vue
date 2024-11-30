@@ -1,96 +1,96 @@
-<script>
-import { mapStores } from 'pinia'
+<script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '../../stores/user';
 
-export default {
-  props: {
-    name: String,
-    data: Object,
-    container: String,
-    containerId: String
-  },
-  data() {
-    return {
-      moreShown: false
-    };
-  },
-  methods: {
-    updateCount(event){
-      const c = Number(event.target.value);
-      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).count = c;
-    },
-    updateWeight(event){
-      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).weight = Number(event.target.value);
-    },
-    updateNotes(event){
-      this.playerStore.Inventory.find(cont => cont.name === this.container).items.find(item => item.id === this.data.id).notes = event.target.value;
-    },
-    moreDropdown(){
-      this.moreShown = !this.moreShown;
-    },
-    deleteItem() {
-      this.$emit('zeroed')
-    },
-    adjustGearToMove(event){
-      console.log(this.data)
-      if(event.target.checked){
-        this.userStore.gearItemList.push(this.data)
-      }else {
-        this.userStore.gearItemList.pop(this.data)
-      }
-    }
-  },
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  },
+const playerStore = usePlayerStore();
+const userStore = useUserStore();
+
+const props = defineProps([
+    'name',
+    'data',
+    'container',
+    'containerId'
+])
+
+const emit = defineEmits([
+  'zeroed'
+])
+
+function updateName(event){
+  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+}
+
+function updateCount(event){
+  const c = Number(event.target.value);
+  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+}
+
+function updateWeight(event){
+  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+}
+
+function updateNotes(event){
+  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+}
+
+function deleteItem() {
+  emit('zeroed');
 }
 </script>
 
 <template>
   <div class="item">
-    <div class="fontSize name">
-      {{ name }}
-    </div>
-    #<input class="fontSize number count" type="text" :value="data.count" @change="updateCount">
-    <input class="fontSize number weight" type="text" :value="data.weight" @change="updateWeight">lbs
-    <input class="fontSize notes" type="text" :value="data.notes" @change="updateNotes">
-    <div v-if="containerId!==userStore.gearItemMove">
-      <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteItem">
-    </div>
-    <div v-else>
-      <input type="checkbox" @change="adjustGearToMove">
-    </div>
+    <img class="rowIcon handle prevent-highlight" src="../../assets/icons/draggable.png">
+    <input class="name" type="text" :value="data.name" @change="updateName">
+    #<input class="number count" type="text" :value="data.count" @change="updateCount">
+    <input class="number weight" type="text" :value="data.weight" @change="updateWeight">lbs
+    <input class="notes" type="text" :value="data.notes" @change="updateNotes">
+    <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="deleteItem">
   </div>
 </template>
 
 <style scoped>
 
-
-.dropdown {
-  position: relative;
-  display: inline-block;
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: calc(var(--colMargin) / 2);
 }
 
-.dropdown-content {
-  position: absolute;
-  background-color: bisque;
-  min-width: 160px;
-  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-  z-index: 200;
-  overflow: visible;
+.item input {
+  height: 2.25rem;
+  background-color: var(--color-background);
+  font-size: 0.75em;
 }
 
-.dropdown-content div {
-  color: black;
-  padding: 12px 16px;
-  font-size: small;
-  display: block;
-  overflow: visible;
+.name, .notes {
+  margin: 0px 10px;
+  padding: 10px;
+}
+
+.name{
+  width: 20%;
+  text-align: right;
+  margin-left: 0px;
 }
 
 .notes {
-  width: 50%;
+  flex: 1;
+}
+
+.number{
+  width: 2.5rem;
+  text-align: center;
+  margin: 0px 5px;
+}
+
+.count{
+  margin-right: 10px; 
+}
+
+.weight{
+  margin-left: 10px;
 }
 
 </style>
