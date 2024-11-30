@@ -28,10 +28,10 @@ function removeArmor(){
             <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg"> -->
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg" @click="removeArmor()">
         </div>
-        <div class="row">
-            <div class="attrBox wepActive" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>
-            <div class="attrBox wepInactive" v-if="!props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Unequipped</div>
-            <div class="itemAttrBox">{{armorStats.armorCategory}}</div>
+        <div class="row prevent-highlight">
+            <div class="wepAttrBox itemEquipped" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>
+            <div class="wepAttrBox itemUnequipped" v-if="!props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Unequipped</div>
+            <div class="wepAttrBox">{{armorStats.armorCategory}}</div>
         </div>
     </div>
 </template>
@@ -40,11 +40,14 @@ function removeArmor(){
 <style scoped>
 
 .armorRow {
+    width: 100%;
+    margin-bottom: var(--colMargin);
     display: flex;
     flex-direction: column;
-    border: 1px solid white;
-    margin: 3px;
-    margin-bottom: var(--colMargin);
+    border: 0px;
+    padding: var(--colMargin);
+    border-radius: var(--cornerRadius);
+    background-color: var(--color-border);
 }
 
 .statText {
@@ -66,17 +69,6 @@ function removeArmor(){
     margin-right: 1em;
 }
 
-.wepActive {
-    background-color: blue;
-    font-weight: bold;
-    width: 14ch;
-}
-
-.wepInactive {
-    background-color: darkred;
-    font-weight: bold;
-    width: 14ch;
-}
 
 
 </style>
