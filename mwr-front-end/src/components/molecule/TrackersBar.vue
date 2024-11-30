@@ -12,7 +12,7 @@ const constantStore = useConstantStore();
 let activeTab = ref(undefined);
 
 function swapTab(tab, event) {
-    setElemActive('activeTab', event);
+    setElemActive('activeTrackerTab', event);
 
     if(activeTab.value != undefined) { 
         activeTab.value.style.display = 'none'; 
@@ -34,7 +34,7 @@ function swapTab(tab, event) {
 <template>
     <div id='trackersBar' class="row">
         <div id="trackersTabSelect" class="row">
-            <span class='selectable prevent-highlight activeTab' @click="swapTab('main', $event)">Main</span>
+            <span class='selectable prevent-highlight activeTrackerTab' @click="swapTab('main', $event)">Main</span>
             <span class='selectable prevent-highlight' @click="swapTab('extra', $event)">Extra</span>
         </div>
         <div id="trackersTabMain" class="row trackerTab">
@@ -68,7 +68,7 @@ function swapTab(tab, event) {
     border: 1px solid var(--color-border);
 }
 
-.activeTab {
+.activeTrackerTab {
     border-bottom: 2px solid var(--color-contrast)!important;
     color: var(--color-contrast);
 }
