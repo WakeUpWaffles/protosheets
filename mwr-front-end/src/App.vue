@@ -16,6 +16,7 @@ import HomePage from './components/molecule/HomePage.vue';
 import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vue';
 import { useModal } from 'vue-final-modal';
 import PlayerInfo from './components/molecule/PlayerInfo.vue';
+import MainTrackersField from './components/atom/MainTrackersField.vue';
 
 
 const playerStore = usePlayerStore();
@@ -81,6 +82,7 @@ function updateBackstory(newContent, oldContent, source){
       </div>
     </header>
 
+    <MainTrackersField></MainTrackersField>
     <main v-if="userStore.currentSheet !== ''">
       <!-- Left Column Content -->
       <div id='leftCol'>

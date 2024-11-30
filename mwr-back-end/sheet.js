@@ -41,6 +41,17 @@ export function addSheet(userId, sheetId) {
     console.log("adding", sheetId);
     let blankSheet = {
         "sheetName": sheetId,
+        "coreInfo": {
+            "hp": 0,
+            "maxHP": 0,
+            "tempHP": 0,
+            "ap": 0,
+            "initiative": 0,
+            "speed": 0,
+            "passivePerception": 0,
+            "success": 0,
+            "fail": 0
+        },
         "playerInfo": [
             {
                 "name": "Name",

@@ -8,6 +8,7 @@ export const usePlayerStore = defineStore('player', {
     state: () => {
         return {
             sheetName: '',
+            coreInfo: {},
             playerInfo: [],
             proficiencyBonus: NaN,
             scores: {
@@ -21,9 +22,6 @@ export const usePlayerStore = defineStore('player', {
                 
             },
             Spells: {
-                
-            },
-            Trackers: {
                 
             },
             weapons:[],
