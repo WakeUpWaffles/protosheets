@@ -146,7 +146,7 @@ const equiped = computed(() => {
 <template>
     <div class="weaponRow">
         <div class="row">
-            <img class="rowIcon selectable handle" src="../../assets/icons/draggable.png">
+            <img class="rowIcon handle" src="../../assets/icons/draggable.png">
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
             <img class="rowIcon" src="../../assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ attackCalc }}</span>
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
@@ -157,8 +157,8 @@ const equiped = computed(() => {
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox selectable wepActive" v-if="equiped" @click="setEquiped(false)">Equipped</div>
-            <div class="wepAttrBox selectable wepInactive" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
+            <div class="wepAttrBox selectable itemEquipped" v-if="equiped" @click="setEquiped(false)">Equipped</div>
+            <div class="wepAttrBox selectable itemUnequipped" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">
                 <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
@@ -199,21 +199,6 @@ const equiped = computed(() => {
 
 .wepName {
     margin-right: 1em;
-}
-
-.wepActive, .wepInactive {
-    font-weight: bold;
-    width: 14ch;
-    text-align: center;
-    border: 2px solid RGBA(0,0,0,0); /* Clear border to maintain size */
-}
-
-.wepActive {
-    background-color: blue;
-}
-
-.wepInactive {
-    background-color: darkred;
 }
 
 .modWepCountBtn {

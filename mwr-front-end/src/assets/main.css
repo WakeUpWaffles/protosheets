@@ -3,56 +3,104 @@
 @import url("https://css.gg/css");
 @import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
 
-.number{
-    height: 2.25rem;
-    width: 2.5rem;
-}
-  
-.count{
-    margin-right: 10px; 
-}
-
-.weight{
-    margin-left: 10px;
-}
-
-.notes{
-    margin: 20px;
-    height: 2.25rem;
-    width: 25rem;
-}
-
-.name{
-    width: 15rem;
-    text-align: right;
-    padding: 10px;
-}
-
-.item {
-    display: flex;
-    align-items: center;
-    width: 100%;
-}
-
-.icon-box{
-    padding: 10px;
-}
-
-.icon-box:hover{
-    transform: scale(1.1);
-    color: chartreuse;
-    transition: transform 0.25s;
-}
-
-.icon-padding{
-    margin: 10px;
-}
-
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
 }
 
+/* Sizing vars */
+:root {
+    --colMargin: 0.5em;
+    --leftColWidth: 17em;
+    --centerColTabsHeight: 3em;
+    --centerColTopRowHeight: 5em;
+    --cornerRadius: 10px;
+}
+
+/* Misc variables */
+:root {
+    --border-highlight: 2px solid var(--color-highlight);
+    --button-font-size: 0.75em;
+}
+
 /* Global CSS */
+
+button {
+    font-size: var(--button-font-size);
+    color: var(--color-text);
+    background-color: var(--color-border);
+    border-radius: var(--cornerRadius);
+    border: 0px solid white;
+    padding: 8px;
+    outline: none;
+    cursor: pointer;
+}
+
+button:hover {
+    color: var(--color-contrast);
+}
+
+.buttonMajor {
+    font-size: 1em;
+    padding: 10px;
+    margin-bottom: var(--colMargin);
+    margin-right: var(--colMargin);
+}
+
+input {
+    border: 2px solid var(--color-background);
+    color: var(--color-text);
+    background-color: var(--color-input-background);
+    border-radius: var(--cornerRadius);
+    padding: 5px;
+}
+
+input:hover {
+    border: var(--border-highlight);
+}
+
+input:focus {
+    outline: none;
+    border: 2px solid var(--color-contrast);
+}
+
+.custom-select {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    font-size: var(--button-font-size);
+    background-color: var(--color-border);
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-text);
+    cursor: pointer;
+    outline: none;
+    margin: 2px;
+    padding: 8px 15px;
+}
+
+.custom-select select:focus {
+    background: var(--color-border);
+    border: 2px solid #29484D;
+    border-radius: 10px;
+}
+
+.custom-select::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: 50%;
+    right: 15px;
+    transform: translate(0, -50%);
+    width: 14px;
+    height: 14px;
+    background-color: #F4E9CD;
+    clip-path: polygon(8% 17%, 0% 25%, 50% 84%, 100% 25%, 92% 17%, 50% 65%);
+}
 
 .tab {
     display: flex;
@@ -89,14 +137,17 @@
     transition: 0.2s;
 }
 
-.itemEquipped {
-    background-color: blue;
+.itemEquipped, .itemUnequipped {
+    background-color: var(--color-background);
     font-weight: bold;
+    width: 14ch;
+    text-align: center;
+    border: 2px solid RGBA(0,0,0,0); /* Clear border to maintain size */
 }
 
-.itemUnequipped {
-    background-color: darkred;
-    font-weight: bold;
+.itemEquipped {
+    border: 2px solid var(--color-contrast);
+    color: var(--color-contrast);
 }
 
 .row {
@@ -113,18 +164,10 @@
 }
 
 .rowIcon {
-    height: 1.5em;
+    height: 1.2em;
     margin: 0.2em;
     filter: var(--color-svg);
     fill: var(--color-text);
-}
-
-.btn {
-    font-size: 15px;
-    color: white;
-    background-color: black;
-    padding: 2px 20px;
-    margin: 5px 15px 5px 0px;
 }
 
 .btnMajor {
@@ -143,10 +186,6 @@
     margin-left: 0.3em;
 }
 
-.text-center {
-    text-align: center;
-}
-
 .prevent-highlight {
     -webkit-user-select: none; /* Safari */
     -ms-user-select: none; /* IE 10 and IE 11 */
@@ -159,6 +198,7 @@
     height: 1.3em;
     filter: var(--color-svg) opacity(0.3);
     margin-right: 0.5em;
+    cursor: grab;
 }
 
 .handle:hover {

@@ -1,24 +1,13 @@
-<script>
-import { mapStores } from 'pinia'
+<script setup>
 import { usePlayerStore } from '@/stores/player'
 import CurrencyField from '../atom/CurrencyField.vue';
 
-export default {
-  props: {
+const playerStore = usePlayerStore();
 
-  },
-  methods: {
-
-  },
-  computed: {
-    ...mapStores(usePlayerStore)
-  },
-  components: { CurrencyField }
-}
 </script>
 
 <template>
-  <div id="currencyBox" class="row centered flexRow">
+  <div id="currencyBox">
     <template v-for="[key,value] in Object.entries(playerStore.Currencies)">
       <CurrencyField :title="key"></CurrencyField>
     </template>
@@ -26,4 +15,12 @@ export default {
 </template>
 
 <style scoped>
+
+#currencyBox {
+  width: auto;
+  display: flex;
+  flex-direction: row;
+  margin-left: auto;
+}
+
 </style>
