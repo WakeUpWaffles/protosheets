@@ -123,15 +123,19 @@ button {
   color: var(--color-text);
   background-color: var(--color-border);
   border-radius: var(--cornerRadius);
-  border: 2px solid var(--color-background);
+  border: 0px solid white;
   padding: 8px;
-  margin: 2px;
   outline: none;
   cursor: pointer;
 }
 
 button:hover {
   color: var(--color-contrast);
+}
+
+.buttonMajor {
+  font-size: 1em;
+  padding: 10px;
 }
 
 input {

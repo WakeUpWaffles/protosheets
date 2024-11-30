@@ -151,8 +151,8 @@ const equiped = computed(() => {
             <img class="rowIcon" src="../../assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
-            <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()" style="margin-left: auto;">
-            <span v-if="weapon.count !== undefined" style="display: flex;"><button class='modWepCountBtn header-3' @click="setCount(weapon.count-1)">-</button><button  class='modWepCountBtn header-3' @click="setCount(weapon.count+1)">+</button></span>
+            <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' @click="setCount(weapon.count-1)">-</button><button  class='modWepCountBtn header-3' @click="setCount(weapon.count+1)">+</button></span>
+            <img class="rowIcon selectable" src="../../assets/icons/edit.svg" @click="editWeaponModal.open()" v-bind:style= "!weapon.count ? 'margin-left: auto' : ''">
             <img class="rowIcon selectable" src="../../assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
@@ -222,6 +222,12 @@ const equiped = computed(() => {
     align-items: center;
     display: flex;
     text-align: center;
+    border: 2px solid var(--color-background);
+    margin-right: 3px;
+}
+
+.modWepCountBtn:hover {
+    border: 2px solid var(--color-contrast);
 }
 
 </style>

@@ -14,11 +14,20 @@ const showDesc = computed(() => {
     return props.desc && displayDesc.value
 })
 
+function setPopupDisplay(display, event) {
+    displayDesc.value = display;
+    let attrBounding = event.target.getBoundingClientRect();
+    let popup = event.target.nextElementSibling;
+    
+    popup.style.top = (attrBounding.bottom + 10) + "px";
+    popup.style.left = (attrBounding.left) + "px";
+}
+
 
 </script>
 
 <template>
-    <div class="wepAttrBox" @mouseover="displayDesc = true" @mouseleave="displayDesc = false">
+    <div class="wepAttrBox" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
         {{ name }}
     </div>
     <div class="popup" v-show="showDesc"> {{ desc }}</div>
@@ -27,13 +36,12 @@ const showDesc = computed(() => {
 <style scoped>
 .popup {
     position: absolute;
-    top: -5;
+    top: 50%;
     z-index: 100;
     background-color: var(--color-border);
     border: 2px solid var(--color-contrast);
-    border-radius: var(--cornerRadius);
-    padding: 8px;
-    margin-left: 1000px;
+    border-radius: 5px;
+    padding: 15px;
     max-width: 400px;
     max-height: 200px;
 }
