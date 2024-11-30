@@ -55,7 +55,6 @@
 /* Global CSS */
 
 .tab {
-    padding: var(--colMargin);
     display: flex;
     height: 100%;
     width: 100%;
@@ -73,6 +72,21 @@
     background-color: darkgray;
     padding: 2px 20px;
     margin: 5px 15px 5px 0px;
+}
+
+.wepAttrBox {
+    font-size: 0.65em;
+    color: var(--color-text);
+    background-color: var(--color-border);
+    border: 2px solid var(--color-highlight);
+    padding: 2px 15px;
+    margin: 5px 10px 5px 0px;
+    border-radius: 5px;
+}
+
+.wepAttrBox:hover {
+    border: 2px solid var(--color-contrast);
+    transition: 0.2s;
 }
 
 .itemEquipped {
@@ -100,9 +114,7 @@
 
 .rowIcon {
     height: 1.5em;
-    filter: invert();
     margin: 0.2em;
-    filter: brightness(0) saturate(100%);
     filter: var(--color-svg);
     fill: var(--color-text);
 }
@@ -142,6 +154,17 @@
 }
 
 .attrBox:hover, .selectable:hover { cursor:pointer; }
+
+.handle {
+    height: 1.3em;
+    filter: var(--color-svg) opacity(0.3);
+    margin-right: 0.5em;
+}
+
+.handle:hover {
+    filter: var(--color-svg) opacity(1);
+    transition: 0.2s;
+}
 
 /* Text content classes */
 

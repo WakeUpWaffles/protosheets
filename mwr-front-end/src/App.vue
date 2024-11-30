@@ -179,8 +179,9 @@ main {
 }
 
 #centerCol{
-  width: calc(100% - (var(--leftColWidth) + var(--colMargin))); /* 100% - leftCol - (margin on one half) */
+  width: calc(100% - (var(--leftColWidth) + (var(--colMargin) * 2))); /* 100% - leftCol - (margin on one half) */
   margin-right: var(--colMargin);
+  margin-left: calc(var(--colMargin));
   background-color: var(--color-background);
   justify-content: space-around;
 }
@@ -211,7 +212,6 @@ main {
   overflow-x: hidden;
   overflow-y: auto;
   background-color: var(--color-background);
-  border: 1px solid var(--color-border);
 }
 
 /* Sheet Tabs */

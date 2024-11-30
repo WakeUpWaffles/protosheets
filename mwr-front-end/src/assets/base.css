@@ -160,18 +160,18 @@ input:focus {
 	-webkit-appearance: none;
 	width: 100%;
   font-size: var(--button-font-size);
-	padding: 8px 15px;
-	background-color: #29484D;
-	border: 2px solid #29484D;
+	background-color: var(--color-border);
+	border: 2px solid var(--color-border);
 	border-radius: 10px;
-	color: #F4E9CD;
+	color: var(--color-text);
 	cursor: pointer;
 	outline: none;
   margin: 2px;
+	padding: 8px 15px;
 }
 
 .custom-select select:focus {
-	background: #29484D;
+	background: var(--color-border);
 	border: 2px solid #29484D;
 	border-radius: 10px;
 }
