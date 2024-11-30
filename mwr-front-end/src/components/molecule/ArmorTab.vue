@@ -106,7 +106,7 @@ function updateEquipped(baseArmor, pieceType, material){
         </div>-->
         <div class="armorPiecesSection tab flexCol">
             <div class="row">
-                <button class="btnMajor" @click="addArmorModal.open">Add Armor</button>
+                <button class="buttonMajor" @click="addArmorModal.open">Add Armor</button>
                 <span class="leftOfBtnMajor">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
             </div>
             <div class="outline">
@@ -139,9 +139,7 @@ function updateEquipped(baseArmor, pieceType, material){
 
 <style>
 .outline {
-    border: 2px solid var(--color-border);
-    margin: 3px;
-    margin-bottom: 25px;
+    border: 0px solid var(--color-border);
     border-radius: var(--cornerRadius);
 }
 .bodyBlock {
@@ -214,6 +212,9 @@ function updateEquipped(baseArmor, pieceType, material){
   display: flex;
   flex-direction: row;
   margin-left: auto;
+  background-color: var(--color-border);
+  padding: 5px 15px;
+  border-radius: var(--cornerRadius);
 }
 
 

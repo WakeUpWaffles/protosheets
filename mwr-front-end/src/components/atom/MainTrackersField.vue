@@ -55,39 +55,140 @@ function addFail(){
 </script>
 
 <template>
-    <div id="mainTrackers" class="halfWidth row centered">
-    <div v-if="playerStore.coreInfo.hp !== undefined">
-        <span class="hp">HP</span><input :value="playerStore.coreInfo.hp" @change="updateTracker('hp', $event)">
-        <span>Max HP</span><input :value="playerStore.coreInfo.maxHP" @change="updateTracker('maxHP', $event)">
-        <span>Temp HP</span><input :value="playerStore.coreInfo.tempHP" @change="updateTracker('tempHP', $event)">
-        <span>AP</span><input :value="playerStore.coreInfo.ap" @change="updateTracker('ap', $event)">
-        <span>Max AP</span><input v-model="currentAP">
-        <span>AC</span><input v-model="currentAC">
-        <span>Initiative</span><input :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)">
-        <span>Speed</span><input :value="playerStore.coreInfo.speed" @change="updateTracker('speed', $event)">
-        <span>Passive Perception</span><input :value="playerStore.coreInfo.passivePerception" @change="updateTracker('passivePerception', $event)">
-        <span>Success</span>
-        <span v-for="s in 3" @click="addSuccess()">
-            <span v-if="playerStore.coreInfo.success >= s">*</span>
-            <span v-else>-</span>
-        </span>
-        <!-- <input :value="playerStore.coreInfo.success" @change="updateTracker('success', $event)"> -->
-        <span>Fail</span>
-        <span v-for="s in 3" @click="addFail()">
-            <span v-if="playerStore.coreInfo.fail >= s">*</span>
-            <span v-else>-</span>
-        </span>
-        <!-- <input :value="playerStore.coreInfo.fail" @change="updateTracker('fail', $event)"> -->
-    </div>
+    <div v-if="playerStore.coreInfo.hp !== undefined" id="mainTrackers" class='row'>
+        <div class='row centered'>
+            <div class="tabCol critCol">
+                <span class="crit">HP</span><input class="crit" :value="playerStore.coreInfo.hp" @change="updateTracker('hp', $event)">
+            </div>
+            <div class="tabCol critCol">
+                <span class="crit">AC</span><input class="crit" v-model="currentAC">
+            </div>
+            <div class="tabCol critCol">
+                <span class="crit">AP</span><input class="crit" :value="playerStore.coreInfo.ap" @change="updateTracker('ap', $event)">
+            </div>
+            <div class="tabCol flexCol">
+                <div class="tabSubRow">
+                    <span>Max HP</span><input :value="playerStore.coreInfo.maxHP" @change="updateTracker('maxHP', $event)">
+                </div>
+                <div class="tabSubRow">
+                    <span>Temp HP</span><input :value="playerStore.coreInfo.tempHP" @change="updateTracker('tempHP', $event)">
+                </div>
+            </div>
+            <div class="tabCol flexCol">
+                <div class="tabSubRow">
+                    <td><span>Max AP</span><input v-model="currentAP" disabled></td>
+                    
+                </div>
+                <div class="tabSubRow">
+                    <td><span>Initiative</span><input :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)"></td>
+                </div>
+            </div>
+            <div class="tabCol flexCol ">
+                <div class="tabSubRow">
+                    <span>Speed</span><input :value="playerStore.coreInfo.speed" @change="updateTracker('speed', $event)">
+                </div>
+                <div class="tabSubRow">
+                    <span>Passive Perception</span><input :value="playerStore.coreInfo.passivePerception" @change="updateTracker('passivePerception', $event)">
+                </div>
+            </div>
+            <div class="tabCol flexCol deathSaves">
+                <div class="tabSubRow">
+                    <div class="tabCol saveThrowCol prevent-highlight">
+                        <span class="saveThrowText">Success</span>
+                    </div>
+                    <div class="tabCol saveThrowCol prevent-highlight">
+                        <span v-for="s in 3" @click="addSuccess()" class="selectable">
+                            <span class='deathSave'  v-if="playerStore.coreInfo.success >= s">
+                                <img class="deathIconActive" src="../../assets/icons/saved.png">
+                            </span>
+                            <span v-else>
+                                <img class="deathIcon" src="../../assets/icons/saved.png">
+                            </span>
+                        </span>
+                    </div>
+                </div>
+                <div class="tabSubRow">
+                    <div class="tabCol saveThrowCol prevent-highlight">
+                        <span class="saveThrowText">Fail</span>
+                    </div>
+                    <div class="tabCol saveThrowCol prevent-highlight">
+                        <span v-for="s in 3" @click="addFail()" class="selectable">
+                            <span class='deathSave' v-if="playerStore.coreInfo.fail >= s">
+                                <img class="deathIconActive" src="../../assets/icons/skull.png">
+                            </span>
+                            <span v-else>
+                                <img class="deathIcon" src="../../assets/icons/skull.png">
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <style scoped>
 
+#mainTrackers {
+    font-size: 0.9em;
+}
+
 input {
-    width: 3em;
-    height: 2em;
+    width: 2.5em;
+    height: 1.8em;
     margin: 0px 10px 0px 5px;
     background-color: var(--color-background);
 }
+
+.tabCol {
+    display: flex;
+    width: calc(100% / 7);
+}
+
+.crit {
+    font-size: 1.3em;
+    text-align: center;
+}
+
+.crit:not(input), .deathSave {
+    color: var(--color-contrast);
+}
+
+.critCol {
+    width: 10%;
+    margin-left: var(--colMargin);
+}
+
+.tabSubRow {
+    display: flex;
+    text-align: center;
+    align-items: center;
+    height: 1.75em;
+}
+
+.saveThrowText {
+    margin-right: 10px;
+    margin-left: auto;
+}
+
+.saveThrowCol {
+    width: 50%;
+}
+
+.deathSaves {
+    border-radius: var(--colMargin);
+    border: 2px solid var(--color-contrast);
+}
+
+.deathIcon {
+    height: 0.9em;
+    filter: opacity(0.2);
+}
+
+.deathIconActive {
+    height: 0.9em;
+    filter: opacity(1);;
+    transition: 0.2s;
+}
+
 </style>

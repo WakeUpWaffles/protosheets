@@ -24,7 +24,7 @@ function removeArmor(){
     <div class="armorRow">
         <div class="row">
             <span class="wepName">{{armorStats.baseArmor}} ({{ armorStats.material }}) {{ armorStats.pieceType }}</span>
-            <img class="rowIcon" src="../../assets/icons/armor.svg"><span class="statText">AP: </span><span class="statText bold">{{ armorStats.ap }}</span>
+            <img class="rowIcon" src="../../assets/icons/armor.svg"><span class="statText">AP:&nbsp;</span><span class="statText bold">{{ armorStats.ap }}</span>
             <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/edit.svg"> -->
             <img class="rowIcon selectable" style="margin-left: auto;" src="../../assets/icons/trash.svg" @click="removeArmor()">
         </div>
