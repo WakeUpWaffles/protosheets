@@ -17,6 +17,7 @@ import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vu
 import { useModal } from 'vue-final-modal';
 import PlayerInfo from './components/molecule/PlayerInfo.vue';
 import MainTrackersField from './components/atom/MainTrackersField.vue';
+import TrackersBar from './components/molecule/TrackersBar.vue';
 
 
 const playerStore = usePlayerStore();
@@ -82,7 +83,6 @@ function updateBackstory(newContent, oldContent, source){
       </div>
     </header>
 
-    <MainTrackersField></MainTrackersField>
     <main v-if="userStore.currentSheet !== ''">
       <!-- Left Column Content -->
       <div id='leftCol'>
@@ -93,7 +93,7 @@ function updateBackstory(newContent, oldContent, source){
       <div id="centerCol">
         <!-- Center Column Top Row - Global Sheet Information -->
         <div id="centerColTopRow">
-          <PlayerInfo></PlayerInfo>
+          <TrackersBar></TrackersBar>
         </div>
         <!-- Center Column Tab List - Sheet Tabs -->
         <div id="centerColTabs">
@@ -274,7 +274,7 @@ main {
 .username {
   align-self: center;
   margin-right: 0.5em;
-}
+} 
 
 /* Text Editor Layout */
 TextEditor {

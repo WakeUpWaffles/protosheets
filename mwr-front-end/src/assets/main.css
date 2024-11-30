@@ -108,11 +108,13 @@ input:focus {
     width: 100%;
 }
 
-.flexRow { flex-direction: row; }
-.flexCol { flex-direction: column; }
+.flexRow { flex-direction: row!important; }
+.flexCol { flex-direction: column!important; }
 
 .noTop { margin-top: 0!important; }
 .noBottom { margin-bottom: 0!important; }
+
+.halfWidth { width: 50%; }
 
 .itemAttrBox {
     font-size: 15px;
