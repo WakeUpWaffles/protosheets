@@ -251,6 +251,21 @@ input:focus {
 }
 
 
+.crit {
+    font-size: 1.3em;
+    text-align: center;
+}
+
+.crit:not(input), .deathSave {
+    color: var(--color-contrast);
+}
+
+.critCol {
+    width: 10%;
+    margin-left: var(--colMargin);
+}
+
+
 
 /* Text content classes */
 

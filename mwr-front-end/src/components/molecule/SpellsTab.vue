@@ -36,15 +36,15 @@ function changePrepCount(val, level) {
     <div id="spellsTab" class="tab flexCol">
         <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
             <div class="spellStat">
-                <div class="spellVal">{{ spells.abilityMod }}</div>
+                <div class="spellVal"><input class="crit" type="text" v-model="spells.abilityMod"></div>
                 <div class='spellDesc'>Casting Ability</div>
             </div>
             <div class="spellStat">
-                <div class="spellVal">{{ spells.saveDC }}</div>
+                <div class="spellVal"><input class="crit" type="text" v-model="spells.saveDC"></div>
                 <div class='spellDesc'>Save DC</div>
             </div>
             <div class="spellStat">
-                <div class="spellVal">{{ spells.attackMod }}</div>
+                <div class="spellVal"><input class="crit" type="text" v-model="spells.attackMod"></div>
                 <div class='spellDesc'>Attack Bonus</div>
             </div>
             <div class="spellStat">
@@ -96,6 +96,10 @@ function changePrepCount(val, level) {
         color: white;
     }
 
+    & .spellVal > input {
+        width: 80px;
+    }
+
     & .spellDesc {
         font-size: 15px;
     }
@@ -127,5 +131,6 @@ function changePrepCount(val, level) {
     margin-left: auto;
     margin-right: 5px;
 }
+
 
 </style>
