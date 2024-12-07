@@ -30,7 +30,7 @@ export default {
             <span class="spellSlotLevel">{{ this.level }} Level</span>
         </div>
         <div class="row centered">
-            <span class="spellSlotCount">{{ spellStore["used"] }} / {{ spellStore["slots"] }}</span>
+            <span class="spellSlotCount">{{ spellStore["used"] }} / <input type="text" v-model="spellStore.slots"></span>
         </div>
         <div class="row centered">
             <button class="splSlotTrckBtn left" @click="changeSlotCount(-1)">-</button>
@@ -56,6 +56,12 @@ export default {
 .spellSlotCount {
     font-size: 20px;
     color: white;
+}
+
+.spellSlotCount > input {
+    font-size: 0.9em;
+    width: 2.3em;
+    height: 2em;
 }
 
 .splSlotTrckBtn {
