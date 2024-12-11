@@ -1,23 +1,19 @@
 <script setup>
 import { computed, watch, onMounted } from 'vue';
-import ScoreBox from './components/molecule/ScoreBox.vue';
+import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { socket } from "@/socket";
-import SheetList from './components/molecule/SheetList.vue';
-import SheetTabList from './components/molecule/SheetTabList.vue';
-import TextEditor from './components/atom/TextEditor.vue';
-import GearTab from './components/molecule/GearTab.vue';
-import WeaponTab from './components/molecule/WeaponTab.vue';
-import ArmorTab from './components/molecule/ArmorTab.vue';
-import SpellsTab from './components/molecule/SpellsTab.vue';
+import { socket } from "@/utilities/socket";
+import SheetList from '@/components/sheets/hud/topBar/parts/SheetList.vue'
+import SheetTabList from '@/components/sheets/hud/topBar/parts/SheetTabList.vue';
+import TextEditor from './components/sheets/tabs/detailTab/TextEditor.vue';
+import GearTab from '@/components/sheets/tabs/gearTab/GearTab.vue';
+import WeaponTab from '@/components/sheets/tabs/weaponTab/WeaponTab.vue';
+import ArmorTab from '@/components/sheets/tabs/armorTab/ArmorTab.vue';
+import SpellsTab from '@/components/sheets/tabs/spellTab/SpellsTab.vue';
 import { ModalsContainer } from 'vue-final-modal';
-import HomePage from './components/molecule/HomePage.vue';
-import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vue';
-import { useModal } from 'vue-final-modal';
-import PlayerInfo from './components/molecule/PlayerInfo.vue';
-import MainTrackersField from './components/atom/MainTrackersField.vue';
-import TrackersBar from './components/molecule/TrackersBar.vue';
+import HomePage from './components/homePage/HomePage.vue';
+import TrackersBar from './components/sheets/hud/tracker/TrackersBar.vue';
 
 
 const playerStore = usePlayerStore();
