@@ -1,5 +1,5 @@
 <script setup>
-import { ModalsContainer, useModal } from 'vue-final-modal'
+import { useModal } from 'vue-final-modal'
 import CampaignEditModal from '../modals/CampaignEditModal.vue';
 import { useUserStore } from '@/stores/user';
 
@@ -10,25 +10,32 @@ const props = defineProps([
 ])
 
 const editCampaignModal = useModal({
-    component: CampaignEditModal,
-    attrs: {
-        campaign: props.campaign,
-        onConfirm() {
-            editWeaponModal.close()
-        },
-}
+  component: CampaignEditModal,
+  attrs: {
+      campaign: props.campaign,
+      onConfirm() {
+          editWeaponModal.close()
+      },
+  }
 })
 
-
+/**
+ * Sets the userStore's currentCampaign and retrieves campaign details.
+ * @param campaign Campaign object to load. Retrieves name and sheets values.
+ */
 function loadCampaign(campaign){
   userStore.currentCampaign = campaign.name;
   userStore.campaignSheets = campaign.sheets.filter(s => userStore.sheets.includes(s));
 }
 
+/**
+ * Checks to see if the user's sheet list includes param sheet
+ * @param sheet Sheet object checked to see if in user's sheet list.
+ * @return True/False if sheet is present in userStore's list.
+ */
 function campaignSheetForUser(sheet){
   return userStore.sheets.includes(sheet)
 }
-
 
 </script>
 

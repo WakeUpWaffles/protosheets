@@ -1,33 +1,38 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
-import { reactive, computed } from 'vue'
 import { useModal } from 'vue-final-modal';
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/utilities/socket";
-import Swal from 'sweetalert2';
+import Swal from 'sweetalert2'; // Phased out. Remove once modal replaced.
 import SheetItem from './parts/SheetItem.vue';
 import CampaignItem from './parts/CampaignItem.vue';
 import CreateCampaignModal from './modals/CreateCampaignModal.vue';
 
-const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
 const createCampaignModal = useModal({
-    component: CreateCampaignModal,
-    attrs: {
-        onConfirm() {
-            createCampaignModal.close()
-        },
-}
+  component: CreateCampaignModal,
+  attrs: {
+      onConfirm() {
+          createCampaignModal.close()
+      },
+  }
 })
 
+/**
+ * Logs out the user and resets localStorage data.
+ * Emits checkSessionId to index.js with blanked values.
+ */
 function logout(){
   localStorage.setItem("username", "");
   localStorage.setItem("sessionId", "");
   socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
 }
 
-
+/**
+ * Creates a new sheet via modal popup, emits createSheet to index.js
+ * TO-DO: Swal - Sweet Alert 2, Phased out and replaced with VueFinalModal.
+ */
 function createSheet(){
   Swal.fire({
     title: "Sheet Name (cannot be changed later currently)",
@@ -39,7 +44,6 @@ function createSheet(){
     }
   })
 }
-
 
 </script>
 
@@ -71,38 +75,3 @@ function createSheet(){
     </div>
   </div>
 </template>
-
-<style scoped>
-#inventoryBox {
-    display:flex;
-    flex-direction: column;
-    justify-content: end;
-    align-items: center;
-    border: 1px solid white;
-}
-
-.inventoryWrapper{
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  height: 100%;
-  width: 100%;
-}
-
-.containerWrapper {
-  display: flex;
-  flex-direction: column;
-  border: 2px solid white;
-  margin-bottom: 1em;
-}
-
-.containerCapacity {
-  font-size: 20px;
-}
-
-.space {
-  width: 3em;
-}
-
-</style>

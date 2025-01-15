@@ -1,5 +1,5 @@
 <script setup>
-import { ModalsContainer, useModal } from 'vue-final-modal'
+import { useModal } from 'vue-final-modal'
 import SheetEditModal from '../modals/SheetEditModal.vue';
     
 const props = defineProps([
@@ -15,7 +15,6 @@ const editSheetModal = useModal({
         },
 }
 })
-
 
 </script>
 
