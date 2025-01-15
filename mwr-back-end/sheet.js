@@ -16,7 +16,7 @@ export function getSheet(userId, sheetId) {
 }
 
 export function getUserSheets(userId){
-    let strPath = '$[?(@.accessableBy[?(@ == "' + userId + '")])]'
+    let strPath = '$[?(@.accessableBy[?(@.user == "' + userId + '")])]'
     return client.json.get('sheets', {
         path: strPath
     });
@@ -216,21 +216,21 @@ export function addSheet(userId, sheetId) {
         "Trackers": {},
         "lastUpdatedBy": "",
         "accessableBy": [
-            userId
+            {'user': userId, 'role': 'Owner'}
         ]
     }
     client.json.ARRAPPEND('sheets', '$', blankSheet);
     return true;
 }
 
-export function addUserAccess(userId, sheetId) {
-    client.json.ARRAPPEND('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy', userId).then(result => {
+export function addUserAccess(userId, sheetId, role) {
+    client.json.ARRAPPEND('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy', {'user': userId, 'role': role}).then(result => {
         
     });
 }
 
 export function removeUserAccess(userId, sheetId) {
-    client.json.DEL('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@ == "' + userId + '")]').then(result => {
+    client.json.DEL('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]').then(result => {
         
     });
 }

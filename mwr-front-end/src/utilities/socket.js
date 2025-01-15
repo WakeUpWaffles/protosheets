@@ -27,7 +27,7 @@ socket.on("connect", () => {
         // Check if there has been a change in the last 250 ms
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet
-          socket.emit("updateSheet", state);
+          socket.emit("updateSheet", state, userStore.username);
           // Reset time for update
           lastUpdateTime = new Date();
           // Clear active timeout if present
@@ -38,7 +38,7 @@ socket.on("connect", () => {
         } else if(lastUpdateTimeout == null) {
           lastUpdateTimeout = setTimeout(function() {
             // Update sheet & reset time after 3 sec
-            socket.emit("updateSheet", state);
+            socket.emit("updateSheet", state, userStore.username);
             lastUpdateTime = new Date();
           }, 500)
         }

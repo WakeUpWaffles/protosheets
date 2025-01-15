@@ -5,6 +5,7 @@ import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUs
 import { getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors } from './constant.js'
 import { getUserCampaigns, updateCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
+import { validateRole } from './functions.js'
 
 
 const httpServer = createServer()
@@ -85,9 +86,14 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on("updateSheet", (state) => {
-    updateSheet(state);
-    socket.to(state.sheetName).volatile.emit("returnSheet", state);
+  socket.on("updateSheet", (state, userId) => {
+    validateRole(userId, state.sheetName, ['Owner', 'DM', 'Edit']).then(res => {
+      if(res){
+        updateSheet(state);
+        socket.to(state.sheetName).volatile.emit("returnSheet", state);
+      }
+    })
+    
   })
 
   socket.on("createSheet", (userId, sheetId) => {
