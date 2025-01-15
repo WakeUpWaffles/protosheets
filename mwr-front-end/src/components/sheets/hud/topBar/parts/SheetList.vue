@@ -61,7 +61,7 @@ export default {
         <select @change="populatePlayerSheet">
         <option default value="">Select sheet...</option>
         <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
-          <option><b v-if="selectedSheet === value">*</b>{{ value }}</option>
+          <option :value="value.name"><b v-if="selectedSheet === value">*</b>{{ value.name }} [{{ value.role }}]</option>
         </template>
         </select>
         <div class="select-arrow"></div>

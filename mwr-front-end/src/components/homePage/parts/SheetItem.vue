@@ -9,7 +9,7 @@ const props = defineProps([
 const editSheetModal = useModal({
     component: SheetEditModal,
     attrs: {
-        sheetName: props.sheet,
+        sheetName: props.sheet.name,
         onConfirm() {
             editWeaponModal.close()
         },
@@ -19,5 +19,5 @@ const editSheetModal = useModal({
 </script>
 
 <template>
-    - {{ props.sheet }} <button @click="editSheetModal.open()">Edit Sheet</button>
+    - {{ props.sheet.name }} <button @click="editSheetModal.open()">Edit Sheet</button>
 </template>

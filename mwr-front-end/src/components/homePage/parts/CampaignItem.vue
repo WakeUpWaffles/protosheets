@@ -25,7 +25,7 @@ const editCampaignModal = useModal({
  */
 function loadCampaign(campaign){
   userStore.currentCampaign = campaign.name;
-  userStore.campaignSheets = campaign.sheets.filter(s => userStore.sheets.includes(s));
+  userStore.campaignSheets = userStore.sheets.filter(s => campaign.sheets.includes(s.name)) //campaign.sheets.filter(s => userStore.sheets.filter(sIn => sIn.name === s.name) >= 0);
 }
 
 /**
@@ -34,7 +34,7 @@ function loadCampaign(campaign){
  * @return True/False if sheet is present in userStore's list.
  */
 function campaignSheetForUser(sheet){
-  return userStore.sheets.includes(sheet)
+  return userStore.sheets.filter(s => s.name === sheet.name) >= 0
 }
 
 </script>

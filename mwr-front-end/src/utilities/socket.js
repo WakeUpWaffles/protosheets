@@ -55,12 +55,12 @@ socket.on("disconnect", () => {
 socket.on('loginValid', (userValue, sheetValue) => {
   localStorage.setItem("username", userValue.username);
   localStorage.setItem("sessionId", userValue.private.sessionId);
-  const sheetNames = sheetValue.map(sheet => sheet.sheetName)
+  const accessSheets = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
   userStore.$patch({
     username: userValue.username,
     sessionId: userValue.private.sessionId,
     attemptedLogins: 0,
-    sheets: sheetNames
+    sheets: accessSheets
   })
 });
 
