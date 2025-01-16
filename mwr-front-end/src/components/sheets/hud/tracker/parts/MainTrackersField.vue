@@ -1,10 +1,12 @@
 <script setup>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 import { computed } from 'vue';
 import { useConstantStore } from '@/stores/constant';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 const constantStore = useConstantStore();
 
 const currentAP = computed(() => {
@@ -58,40 +60,40 @@ function addFail(){
     <div v-if="playerStore.coreInfo.hp !== undefined" id="mainTrackers" class='row'>
         <div class='row centered'>
             <div class="tabCol critCol">
-                <span class="crit">HP</span><input class="crit" :value="playerStore.coreInfo.hp" @change="updateTracker('hp', $event)">
+                <span class="crit">HP</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.hp" @change="updateTracker('hp', $event)">
             </div>
             <div class="tabCol critCol">
-                <span class="crit">AC</span><input class="crit" v-model="currentAC">
+                <span class="crit">AC</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" v-model="currentAC">
             </div>
             <div class="tabCol critCol">
-                <span class="crit">AP</span><input class="crit" :value="playerStore.coreInfo.ap" @change="updateTracker('ap', $event)">
+                <span class="crit">AP</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.ap" @change="updateTracker('ap', $event)">
             </div>
             <div class="tabCol flexCol">
                 <div class="tabSubRow">
-                    <span>Max HP</span><input :value="playerStore.coreInfo.maxHP" @change="updateTracker('maxHP', $event)">
+                    <span>Max HP</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.maxHP" @change="updateTracker('maxHP', $event)">
                 </div>
                 <div class="tabSubRow">
-                    <span>Temp HP</span><input :value="playerStore.coreInfo.tempHP" @change="updateTracker('tempHP', $event)">
+                    <span>Temp HP</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.tempHP" @change="updateTracker('tempHP', $event)">
                 </div>
             </div>
             <div class="tabCol flexCol">
                 <div class="tabSubRow">
-                    <td><span>Max AP</span><input v-model="currentAP" disabled></td>
+                    <td><span>Max AP</span><input v-model="currentAP" :disabled="userStore.currentSheet.role === 'Read'" disabled></td>
                     
                 </div>
                 <div class="tabSubRow">
-                    <td><span>Initiative</span><input :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)"></td>
+                    <td><span>Initiative</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)"></td>
                 </div>
             </div>
             <div class="tabCol flexCol ">
                 <div class="tabSubRow">
-                    <span>Speed</span><input :value="playerStore.coreInfo.speed" @change="updateTracker('speed', $event)">
+                    <span>Speed</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.speed" @change="updateTracker('speed', $event)">
                 </div>
                 <div class="tabSubRow">
-                    <span>Passive Perception</span><input :value="playerStore.coreInfo.passivePerception" @change="updateTracker('passivePerception', $event)">
+                    <span>Passive Perception</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.passivePerception" @change="updateTracker('passivePerception', $event)">
                 </div>
             </div>
-            <div class="tabCol flexCol deathSaves">
+            <div v-if="['Owner', 'DM'].includes(userStore.currentSheet.role)" class="tabCol flexCol deathSaves">
                 <div class="tabSubRow">
                     <div class="tabCol saveThrowCol prevent-highlight">
                         <span class="saveThrowText">Success</span>
@@ -122,6 +124,9 @@ function addFail(){
                         </span>
                     </div>
                 </div>
+            </div>
+            <div v-else class="tabCol flexCol deathSaves">
+                NO LOOKY
             </div>
         </div>
     </div>

@@ -2,6 +2,7 @@
 import AttributeField from './AttributeField.vue';
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 
 export default {
     props: {
@@ -48,16 +49,18 @@ export default {
         return val
       },
       proficiencyChange(){
-        let currentVal = this.playerStore.scores[this.title].proficiencies.Save;
-        if(currentVal === false || currentVal === '-'){
-          this.playerStore.scores[this.title].proficiencies.Save = 'P';
-        }else if(currentVal === true || currentVal === 'P'){
-          this.playerStore.scores[this.title].proficiencies.Save = '-';
+        if(this.userStore.currentSheet.role !== 'Read'){
+          let currentVal = this.playerStore.scores[this.title].proficiencies.Save;
+          if(currentVal === false || currentVal === '-'){
+            this.playerStore.scores[this.title].proficiencies.Save = 'P';
+          }else if(currentVal === true || currentVal === 'P'){
+            this.playerStore.scores[this.title].proficiencies.Save = '-';
+          }
         }
       }
     },
     computed: {
-      ...mapStores(usePlayerStore),
+      ...mapStores(usePlayerStore, useUserStore),
       proficienciesLength(){
         return Object.keys(this.playerStore.scores[this.title].proficiencies).length
       }
@@ -68,10 +71,10 @@ export default {
 <template>
   <div class="row centered">
     <div class="mainAttr row centered">
-      <input type="text" class="score subheader-2 bold" :value="playerStore.scores[title].score" @change="updateScore">
+      <input type="text" class="score subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.scores[title].score" @change="updateScore">
       <span class="bold title">{{ title }}</span>
-      <input type="text" class="mod header-3" :value="modCalc(playerStore.scores[title].score)">
-      <input type="text" class="save subheader-2 bold" :value="saveCalc(playerStore.scores[title].score)">
+      <input type="text" class="mod header-3" :disabled="userStore.currentSheet.role === 'Read'" :value="modCalc(playerStore.scores[title].score)">
+      <input type="text" class="save subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="saveCalc(playerStore.scores[title].score)">
       <div class="profChange selectable prevent-highlight" @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
       <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf"> -->
     </div>

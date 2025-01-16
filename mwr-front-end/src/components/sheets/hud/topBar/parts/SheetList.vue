@@ -19,8 +19,7 @@ export default {
     populatePlayerSheet(e) {
       socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, e.target.value);
       this.selectedSheet = e.target.value;
-      //when switching sheets, defaults to weapons tab
-      this.userStore.currentSheet = this.selectedSheet;
+      this.userStore.currentSheet = this.userStore.campaignSheets.find(cs => cs.name === this.selectedSheet);
     },
     promptName(){
       Swal.fire({

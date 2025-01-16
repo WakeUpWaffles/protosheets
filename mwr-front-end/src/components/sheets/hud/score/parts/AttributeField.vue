@@ -1,6 +1,7 @@
 <script>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 
 export default {
   props: {
@@ -32,25 +33,27 @@ export default {
       return val
     },
     proficiencyChange(){
-      let currentVal = this.playerStore.scores[this.title].proficiencies[this.type];
-      if(currentVal === false || currentVal === '-'){
-        this.playerStore.scores[this.title].proficiencies[this.type] = 'P';
-      }else if(currentVal === true || currentVal === 'P'){
-        this.playerStore.scores[this.title].proficiencies[this.type] = 'E';
-      }else if(currentVal === 'E'){
-        this.playerStore.scores[this.title].proficiencies[this.type] = '-';
+      if(this.userStore.currentSheet.role !== 'Read'){
+        let currentVal = this.playerStore.scores[this.title].proficiencies[this.type];
+        if(currentVal === false || currentVal === '-'){
+          this.playerStore.scores[this.title].proficiencies[this.type] = 'P';
+        }else if(currentVal === true || currentVal === 'P'){
+          this.playerStore.scores[this.title].proficiencies[this.type] = 'E';
+        }else if(currentVal === 'E'){
+          this.playerStore.scores[this.title].proficiencies[this.type] = '-';
+        }
       }
     }
   },
   computed: {
-    ...mapStores(usePlayerStore)
+    ...mapStores(usePlayerStore, useUserStore)
   }
 }
 </script>
 
 <template>
   <div class="attrField">
-    <input type="text" class="score subheader-3" :value="attrCalc()">
+    <input type="text" class="score subheader-3" disabled :value="attrCalc()">
     <div class="attrProfChange selectable prevent-highlight" @click="proficiencyChange()">{{ proficiencyDisplay() }}</div>
     <b class="type subheader-4">{{ type }}</b>
   </div>

@@ -55,7 +55,7 @@ function moveField(id, pos){
         <div class="trackLeftCol">
             <div v-if="!isEditMode">
                 <div class="infoList" v-for="(info, idx) in playerStore.playerInfo" :key="info.name">
-                    <span class="title">{{ info.name }}</span> <input class="trackerInput" :value="info.value" @change="(event) => updateVal(idx, event)">
+                    <span class="title">{{ info.name }}</span> <input class="trackerInput" :disabled="userStore.currentSheet.role === 'Read'" :value="info.value" @change="(event) => updateVal(idx, event)">
                 </div>
             </div>
             <div v-else>
@@ -67,8 +67,8 @@ function moveField(id, pos){
             </div>
         </div>
         <div class="addButtons prevent-highlight">
-            <button @click="editCharacterModal.open()">Add</button>
-            <button @click="editInfo">{{ isEditMode ? "Confirm" : "Edit" }}</button>
+            <button :disabled="userStore.currentSheet.role === 'Read'" @click="editCharacterModal.open()">Add</button>
+            <button :disabled="userStore.currentSheet.role === 'Read'" @click="editInfo">{{ isEditMode ? "Confirm" : "Edit" }}</button>
         </div>
     </div>
 </template>

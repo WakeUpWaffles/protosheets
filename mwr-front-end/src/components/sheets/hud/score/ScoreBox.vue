@@ -2,6 +2,7 @@
 import ScoreField from './parts/ScoreField.vue';
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 
 
 export default {
@@ -14,7 +15,7 @@ export default {
       }
   },
   computed: {
-    ...mapStores(usePlayerStore)
+    ...mapStores(usePlayerStore, useUserStore)
   },
   components: { ScoreField }
 }
@@ -23,7 +24,7 @@ export default {
 <template>
   <div id="scoreBox">
     <div class="row centered">
-      <span class='subheader-1'>Proficiency:</span><input type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
+      <span class='subheader-1'>Proficiency:</span><input :disabled="userStore.currentSheet.role === 'Read'" type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
     </div>
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
       <ScoreField :title="key"></ScoreField>
