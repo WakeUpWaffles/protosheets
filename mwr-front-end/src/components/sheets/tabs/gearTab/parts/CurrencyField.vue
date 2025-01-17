@@ -7,6 +7,10 @@ const props = defineProps([
     'title'
 ])
 
+/**
+ * Update currency value for changed input in playerStore.
+ * @param {object} event onChange event.arget value used in update. 
+ */
 function updateCurrency(event){
   playerStore.Currencies[props.title] = Number(event.target.value);
 }
@@ -15,20 +19,20 @@ function updateCurrency(event){
 
 <template>
   <div class="currencyItem">
-    <div class="nameCurrency">
+    <div class="currencyName">
         {{ title }}
     </div>
-    <input class="inputCurrency" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
+    <input class="currencyInput" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
   </div>
 </template>
 
 <style scoped>
-.inputCurrency{
+.currencyInput{
   width: 4em;
   height: 2.25em;
 }
 
-.nameCurrency {
+.currencyName {
   margin-right: 0.2em;
 }
 

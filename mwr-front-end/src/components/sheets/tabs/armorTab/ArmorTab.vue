@@ -1,12 +1,10 @@
 <script setup>
-import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
-import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant'
 import ArmorRow from './parts/ArmorRow.vue';
-import {computed, ref} from 'vue'
+import { computed } from 'vue'
 import ArmorAddModal from './modals/ArmorAddModal.vue';
-import { ModalsContainer, useModal } from 'vue-final-modal'
+import { useModal } from 'vue-final-modal'
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
@@ -72,9 +70,15 @@ const currentAC = computed(() => {
     return ac ? ac : 0;
 })
 
+/**
+ * Update the equipped status of an armor piece
+ * @param {ArmorItem} baseArmor Base of armor set (Brigandine, half-plate, etc.)
+ * @param {PieceType} pieceType Piece of armor on body (helmet, chest, etc.)
+ * @param {string} material Material of the armor
+ */
 function updateEquipped(baseArmor, pieceType, material){
     for(let armorItem of playerStore.armor){
-        console.log(armorItem.pieceType, pieceType);
+        // console.log(armorItem.pieceType, pieceType); // DEBUG: Uncomment to see armor piece being added
         if(armorItem.pieceType === pieceType){
             if(armorItem.baseArmor === baseArmor && armorItem.material === material){
                 if(armorItem.equipped){
@@ -93,21 +97,11 @@ function updateEquipped(baseArmor, pieceType, material){
 
 <template>
     <div id="armorTab" class="tab flexRow">
-        <!--
-        This is commented out until it can be addressed properly
-        <div class="bodyBlock">
-            <img src="@/assets/bodyoutline.png">
-            <div class="part head"></div>
-            <div class="part torso"></div>
-            <div class="part leftarm"></div>
-            <div class="part rightarm"></div>
-            <div class="part leftleg"></div>
-            <div class="part rightleg"></div>
-        </div>-->
+        <!-- TO-DO: Hide a section if there is no armor selected in it to remove the floating headers. -->
         <div class="armorPiecesSection tab flexCol">
             <div class="row">
                 <button class="buttonMajor" @click="addArmorModal.open">Add Armor</button>
-                <span class="leftOfBtnMajor">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
+                <span class="armorStatsOverview">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
             </div>
             <div class="outline">
                 Helmets
@@ -142,12 +136,6 @@ function updateEquipped(baseArmor, pieceType, material){
     border: 0px solid var(--color-border);
     border-radius: var(--cornerRadius);
 }
-.bodyBlock {
-    height: 100%;
-    background-color: darkgray;
-    align-items: stretch;
-    display: flex;
-}
 
 .armorPiecesSection {
     height: 100%;
@@ -157,57 +145,7 @@ function updateEquipped(baseArmor, pieceType, material){
     overflow-y: auto;
 }
 
-.btnRow {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    & button {
-        margin: 1em auto;
-    }
-}
-
-/* Body Part boxes */
-.part {
-    height: 1em;
-    width: 1em;
-    background-color: red;
-    position: relative;
-    margin-right: -1em;
-}
-
-.head {
-    top: 1.5em;
-    right: 50%;
-    transform: translate(-50%, 0%);
-}
-
-.torso {
-    top: 6em;
-    right: 50%;
-    transform: translate(-50%, 0%);
-}
-
-.leftarm {
-    top: 9em;
-    right: 95%;
-}
-
-.rightarm {
-    top: 9em;
-    right: 16%;
-}
-
-.leftleg {
-    right: 78%;
-    top: 18em;
-}
-
-.rightleg {
-    right: 33%;
-    top: 18em;
-}
-
-.leftOfBtnMajor {
+.armorStatsOverview {
   width: auto;
   display: flex;
   flex-direction: row;
@@ -216,6 +154,5 @@ function updateEquipped(baseArmor, pieceType, material){
   padding: 5px 15px;
   border-radius: var(--cornerRadius);
 }
-
 
 </style>

@@ -11,6 +11,10 @@ const emit = defineEmits([
     'confirm'
 ])
 
+/**
+ * Emits a confirm to delete the container and closes the modal.
+ * Prompts the user for a confirmation question to prevent accidental deletion.
+ */
 function deleteContainer() {
     if(parseInt(countInput, 10) === props.count) {
         emit('confirm');

@@ -1,12 +1,11 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { reactive, computed } from 'vue'
+import { reactive } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
 const props = defineProps([
     'containerId'
 ])
-
 
 const playerStore = usePlayerStore();
 const containerId = props["containerId"]
@@ -19,6 +18,10 @@ const emit = defineEmits([
     'confirm'
 ])
 
+/**
+ * Edits the container's details with information from inputs in the modal.
+ * Calls playerStore.editContainer to actually assign new values.
+ */
 function editContainer() {
   playerStore.editContainer(containerId, name, capacity);
   emit('confirm');

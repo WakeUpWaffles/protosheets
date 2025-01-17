@@ -1,9 +1,8 @@
 <script setup>
   import { VueFinalModal } from 'vue-final-modal'  
   import { usePlayerStore } from '@/stores/player';
-  import { useUserStore } from '@/stores/user';
   import { useConstantStore } from '@/stores/constant';
-  import { ref, watch } from 'vue'
+  import { ref } from 'vue'
 
   const playerStore = usePlayerStore();
   const constantStore = useConstantStore();
@@ -15,22 +14,29 @@
     'change'
   ])
 
-  // watch(upgrades, (newUpgrades, oldUpgrades) => {
-  //   if(newUpgrades.length > oldUpgrades.length){
-  //     let currLength = oldUpgrades.length;
-  //     while(currLength <= newUpgrades.length){
-  //       upgradeTiers.push(0);
-  //       currLength++;
-  //     }
-  //   }else if (newUpgrades.length < oldUpgrades.length){
-  //     let currLength = oldUpgrades.length;
-  //     while(currLength >= newUpgrades.length){
-  //       upgradeTiers.pop();
-  //       currLength--;
-  //     }
-  //   }
-  // })
+  /*
+  TO-DO: Evaluate if needed?
 
+  watch(upgrades, (newUpgrades, oldUpgrades) => {
+    if(newUpgrades.length > oldUpgrades.length){
+      let currLength = oldUpgrades.length;
+      while(currLength <= newUpgrades.length){
+        upgradeTiers.push(0);
+        currLength++;
+      }
+    }else if (newUpgrades.length < oldUpgrades.length){
+      let currLength = oldUpgrades.length;
+      while(currLength >= newUpgrades.length){
+        upgradeTiers.pop();
+        currLength--;
+      }
+    }
+  })
+  */
+
+  /**
+   * Add a new piece of armor to the user's character.
+   */
   function addArmor(){
     let armorVals = armor.value.split('-')
     let newArmor = {
@@ -44,6 +50,11 @@
     emit('confirm');
   }
 
+  /**
+   * Retrieves the armor piece's information that is passed in for displaying. 
+   * Formats as Base-Piece Type-Material. Ex: Leather-Chest-Monster Leather
+   * @param {ArmorPiece} data Armor piece to pull information from for display. 
+   */
   function armorValue(data){
     return data.baseArmor+'-'+data.pieceType+'-'+data.material;
   }

@@ -1,8 +1,7 @@
 <script setup>
-import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
 import Quill from 'quill'
-import { computed, onMounted, toRaw, watch } from 'vue';
+import { onMounted, toRaw, watch } from 'vue';
 var Delta = Quill.import('delta');
 
 
@@ -56,11 +55,6 @@ onMounted(() => {
         }
     });
 })
-
-
-
-
-
 
 </script>
 

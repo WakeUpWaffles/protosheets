@@ -1,6 +1,5 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { reactive, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
 const playerStore = usePlayerStore();
@@ -12,6 +11,10 @@ const emit = defineEmits([
     'confirm'
 ])
 
+/**
+ * Add a new container to the playerStore based on existing values in inputs.
+ * Emits confirmation to close modal.
+ */
 function addContainer() {
   playerStore.addContainer(name, capacity);
   name = '';

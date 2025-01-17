@@ -1,9 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
-import { useUserStore } from '@/stores/user';
 
 const playerStore = usePlayerStore();
-const userStore = useUserStore();
 
 const props = defineProps([
     'name',
@@ -16,23 +14,42 @@ const emit = defineEmits([
   'zeroed'
 ])
 
+/**
+ * Update name of item in the playerStore.
+ * @param {object} event onChange event. Target value used for update. 
+ */
 function updateName(event){
   playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
 }
 
+/**
+ * Update count of item in the playerStore.
+ * @param {object} event onChange event. Target value used for update. 
+ */
 function updateCount(event){
   const c = Number(event.target.value);
   playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
 }
 
+/**
+ * Update name of weight in the playerStore.
+ * @param {object} event onChange event. Target value used for update. 
+ */
 function updateWeight(event){
   playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
 }
 
+/**
+ * Update notes of item in the playerStore.
+ * @param {object} event onChange event. Target value used for update. 
+ */
 function updateNotes(event){
   playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
 }
 
+/**
+ * Emit 'zeroed', caught in InventoryBox.vue for deleting the row from the playerStore.
+ */
 function deleteItem() {
   emit('zeroed');
 }
@@ -41,11 +58,11 @@ function deleteItem() {
 <template>
   <div class="item">
     <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
-    <input class="name" type="text" :value="data.name" @change="updateName">
-    #<input class="number count" type="text" :value="data.count" @change="updateCount">
-    <input class="number weight" type="text" :value="data.weight" @change="updateWeight">lbs
-    <input class="notes" type="text" :value="data.notes" @change="updateNotes">
-    <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteItem">
+     <input class="itemName" type="text" :value="data.name" @change="updateName">
+    #<input class="itemNumber itemCount" type="text" :value="data.count" @change="updateCount">
+     <input class="itemNumber itemWeight" type="text" :value="data.weight" @change="updateWeight">lbs
+     <input class="itemNotes" type="text" :value="data.notes" @change="updateNotes">
+     <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteItem">
   </div>
 </template>
 
@@ -64,32 +81,32 @@ function deleteItem() {
   font-size: 0.75em;
 }
 
-.name, .notes {
+.itemName, .itemNotes {
   margin: 0px 10px;
   padding: 10px;
 }
 
-.name{
+.itemName{
   width: 20%;
   text-align: right;
   margin-left: 0px;
 }
 
-.notes {
+.itemNotes {
   flex: 1;
 }
 
-.number{
+.itemNumber{
   width: 2.5rem;
   text-align: center;
   margin: 0px 5px;
 }
 
-.count{
+.itemCount{
   margin-right: 10px; 
 }
 
-.weight{
+.itemWeight{
   margin-left: 10px;
 }
 

@@ -1,6 +1,6 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { reactive, computed } from 'vue'
+import { reactive } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
 const playerStore = usePlayerStore();
@@ -16,10 +16,16 @@ const emit = defineEmits([
     'confirm'
 ])
 
+/**
+ * Adds a new item to the playerStore using details from inputs in modal.
+ * Emits confirm to close modal.
+ */
 function addItem() {
+  // Check to make sure the selected container actually exists first. Cancel if not.
   if(!playerStore.Inventory.find(cont => cont.id === container)){
-    return; // Moved container creation to button
+    return;
   }
+  // Add new item and reset values.
   playerStore.addItem(container, name, count, weight);
   container = '';
   name = '';
