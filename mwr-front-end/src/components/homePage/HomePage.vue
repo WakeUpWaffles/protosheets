@@ -1,5 +1,4 @@
 <script setup>
-import { usePlayerStore } from '@/stores/player'
 import { useModal } from 'vue-final-modal';
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/utilities/socket";

@@ -1,82 +1,105 @@
-<script>
+<script setup>
 import AttributeField from './AttributeField.vue';
-import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 
-export default {
-    props: {
-        title: String,
-    },
-    components: { AttributeField },
-    methods: {
-      modCalc(scoreVal){
-        let modVal = Math.floor((scoreVal/2) - 5);
-        if(modVal >= 0) {
-          return '+' + modVal;
-        }
-        return modVal;
-      },
-      saveCalc(scoreVal){
-        let modVal = Math.floor((scoreVal/2) - 5);
-        let profVal = 0;
-        let currentVal = this.playerStore.scores[this.title].proficiencies.Save
-        if(currentVal === true || currentVal === 'P'){
-          profVal = this.playerStore.proficiencyBonus;
-        }else if(currentVal === 'E'){
-          profVal = this.playerStore.proficiencyBonus * 2;
-        }
-        return modVal + profVal;
-      },
-      updateScore(event){
-        this.playerStore.scores[this.title].score = Number(event.target.value);
+const userStore = useUserStore();
+const playerStore = usePlayerStore();
 
-        // If the 
-        if(this.title == "Strength") {
-          this.playerStore.updateMainCarryWeight();
-        }
-      },
-      updateProf(event){
-        this.playerStore.scores[this.title].proficiencies.Save = event.target.checked;
-      },
-      proficiencyDisplay(){
-        let val = this.playerStore.scores[this.title].proficiencies.Save;
-        if(val === false){
-          val = '-'
-        }else if(val === true){
-          val = 'P'
-        }
-        return val
-      },
-      proficiencyChange(){
-        if(this.userStore.currentSheet.role !== 'Read'){
-          let currentVal = this.playerStore.scores[this.title].proficiencies.Save;
-          if(currentVal === false || currentVal === '-'){
-            this.playerStore.scores[this.title].proficiencies.Save = 'P';
-          }else if(currentVal === true || currentVal === 'P'){
-            this.playerStore.scores[this.title].proficiencies.Save = '-';
-          }
-        }
-      }
-    },
-    computed: {
-      ...mapStores(usePlayerStore, useUserStore),
-      proficienciesLength(){
-        return Object.keys(this.playerStore.scores[this.title].proficiencies).length
-      }
+// Create const of the # of skill proficiencies to divide into 2 columns when displaying
+const proficienciesLength = Object.keys(playerStore.scores[props.title].proficiencies).length;
+
+const props = defineProps([
+  'title'
+])
+
+/**
+ * Calculate the modifier score for the core stat for *display*
+ * @param scoreVal Core stat score to calculate modifier for.
+ * @return Modifier for provided core stat.
+ */
+function modCalc(scoreVal) {
+  let modVal = Math.floor((scoreVal/2) - 5);
+  // Add decorative '+' for positive scores
+  if(modVal >= 0) {
+    return '+' + modVal;
+  }
+  return modVal;
+}
+
+/**
+ * Calculates the saving throw based on core stat score, proficiency bonus, and proficiency level (-, P, E)
+ * @param scoreVal Core stat to calcualte for
+ * @return Total saving throw bonus
+ */
+function saveCalc(scoreVal) {
+  // Calc 
+  let modVal = Math.floor((scoreVal/2) - 5);
+  let profVal = 0;
+  let currentVal = playerStore.scores[props.title].proficiencies.Save
+  if(currentVal === true || currentVal === 'P') {
+    profVal = playerStore.proficiencyBonus;
+  } else if (currentVal === 'E') {
+    profVal = playerStore.proficiencyBonus * 2;
+  }
+  return modVal + profVal;
+}
+
+/**
+ * Update playerStore with value from core stat input.
+ * @param event New value to save as core stat value
+ */
+function updateScore(event) {
+  playerStore.scores[props.title].score = Number(event.target.value);
+
+  // If strength is being updated, call for update of user's max carry weight.
+  if(props.title == "Strength") {
+    playerStore.updateMainCarryWeight();
+  }
+}
+
+/**
+ * Update proficiency display for saving throws on core stats
+ * Only has - (false), and P (true), no expertise.
+ * @return Value of proficiency to display -/P
+ */
+function proficiencyDisplay(){
+  let val = playerStore.scores[props.title].proficiencies.Save;
+  if(val === false){
+    val = '-'
+  }else if(val === true){
+    val = 'P'
+  }
+  return val
+}
+
+/**
+ * Sets the current level of proficiency for the core stat saving throw. Cycles through levels: -, P.
+ * Function call skipped if user's role is 'Read'
+ */
+function proficiencyChange(){
+  // Safety check to prevent user's with Read-Only access.
+  if(userStore.currentSheet.role !== 'Read'){
+    let currentVal = playerStore.scores[props.title].proficiencies.Save;
+    // 'False' fallback for lingering db values marking prof as true/false
+    if(currentVal === false || currentVal === '-'){
+      playerStore.scores[props.title].proficiencies.Save = 'P';
+    // 'True' fallback for lingering db values marking prof as true/false
+    }else if(currentVal === true || currentVal === 'P'){
+      playerStore.scores[props.title].proficiencies.Save = '-';
     }
+  }
 }
 </script>
 
 <template>
   <div class="row centered">
     <div class="mainAttr row centered">
-      <input type="text" class="score subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.scores[title].score" @change="updateScore">
-      <span class="bold title">{{ title }}</span>
-      <input type="text" class="mod header-3" :disabled="userStore.currentSheet.role === 'Read'" :value="modCalc(playerStore.scores[title].score)">
-      <input type="text" class="save subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="saveCalc(playerStore.scores[title].score)">
+      <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.scores[title].score" @change="updateScore">
+      <span class="bold coreStatName">{{ title }}</span>
+      <input type="text" class="coreStatMod header-3" :disabled="userStore.currentSheet.role === 'Read'" :value="modCalc(playerStore.scores[title].score)">
+      <input type="text" class="coreStatSave subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="saveCalc(playerStore.scores[title].score)">
       <div class="profChange selectable prevent-highlight" @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
-      <!-- <input type="checkbox" class="prof" :checked="playerStore.scores[title].proficiencies.Save" @change="updateProf"> -->
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
@@ -106,21 +129,21 @@ input{
   margin-top: var(--colMargin);
 }
 
-.score{
+.coreStatScore{
   width: 3em;
   margin-right: 10px;
 }
 
-.title {
+.coreStatName {
   width: 40%;
 }
 
-.mod{
+.coreStatMod{
   width: 20%;
   height: 1.75em;
 }
 
-.save {
+.coreStatSave {
   width: 10%;
   margin: 0px 10px;
 }

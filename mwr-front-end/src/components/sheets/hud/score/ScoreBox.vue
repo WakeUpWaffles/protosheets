@@ -1,28 +1,23 @@
-<script>
+<script setup>
 import ScoreField from './parts/ScoreField.vue';
-import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 
+const userStore = useUserStore();
+const playerStore = usePlayerStore();
 
-export default {
-  props: {
-
-  },
-  methods: {
-    updateBonus(event){
-        this.playerStore.proficiencyBonus = Number(event.target.value);
-      }
-  },
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  },
-  components: { ScoreField }
+/**
+ * Update proficiency bonus of character from input.
+ * @param {Event} event Source of event to pull new prof bonus from.
+ */
+function updateBonus(event){
+  playerStore.proficiencyBonus = Number(event.target.value);
 }
+
 </script>
 
 <template>
-  <div id="scoreBox">
+  <div class="scoreBox">
     <div class="row centered">
       <span class='subheader-1'>Proficiency:</span><input :disabled="userStore.currentSheet.role === 'Read'" type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
     </div>
@@ -33,8 +28,7 @@ export default {
 </template>
 
 <style scoped>
-#scoreBox {
-  /* border: 0.05em solid red; */
+.scoreBox {
   display: flex;
   flex-direction: column;
   align-items: center;
