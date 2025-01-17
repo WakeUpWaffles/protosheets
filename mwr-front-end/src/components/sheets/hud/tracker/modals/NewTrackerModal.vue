@@ -1,9 +1,8 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { reactive, computed } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
-let playerStore = usePlayerStore();
+const playerStore = usePlayerStore();
 
 let name = '';
 
@@ -11,10 +10,15 @@ const emit = defineEmits([
     'confirm'
 ])
 
-function editCharacter(){
+/**
+ * Create a new tracker and save it to the playerStore
+ */
+function newTracker(){
+    // Create the array if its blank
     if(!(playerStore.playerInfo instanceof Array)){
         playerStore.playerInfo = [];
     }
+    // Prevents blank inputs from getting pushed through
     if(name){
         playerStore.playerInfo.push({'name': name, 'value': ''});
     }
@@ -32,7 +36,7 @@ function editCharacter(){
     content-transition="vfm-fade">
 
     Name <input type="text" v-model="name">
-    <button @click="editCharacter()">
+    <button @click="newTracker()">
     Confirm
     </button>
 </VueFinalModal>

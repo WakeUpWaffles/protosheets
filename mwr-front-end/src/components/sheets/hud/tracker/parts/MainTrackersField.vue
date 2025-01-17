@@ -1,5 +1,4 @@
 <script setup>
-import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import { computed } from 'vue';
@@ -12,13 +11,17 @@ const constantStore = useConstantStore();
 const currentAP = computed(() => {
     let val = 0;
     let pieces = []
+    // Loop through all armor pieces
     for(let armorItem of playerStore.armor){
+        // Check if equipped
         if(armorItem.equipped){
+            // Add all ap values
             let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
             val += armorStats.ap;
             pieces.push(armorItem.baseArmor + armorItem.material)
         }
     }
+
     if(pieces.every(p => p === pieces[0])){
         val += Math.ceil(val * .1);
     }
@@ -27,20 +30,32 @@ const currentAP = computed(() => {
 })
 
 const currentAC = computed(() => {
+    // AC is based on chest piece alone
     let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    // Unarmored AC calculation
     if(!chest){
+        // End calc and return unarmored AC
         return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5)
     }
+    // Get armor stats about equipped chest armor
     let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
     
     let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
     return ac ? ac : 0;
 })
 
+/**
+ * Update tracker at given name based on event's target value
+ * @param {string} name Name of the tracker to be updating 
+ * @param {object} event onChange event's target value to update tracker with 
+ */
 function updateTracker(name, event){
     playerStore.coreInfo[name] = event.target.value;
 }
 
+/**
+ * Add a success to the death save trackers. Resets on 4th to 0.
+ */
 function addSuccess(){
     playerStore.coreInfo.success++
     if(playerStore.coreInfo.success === 4){
@@ -48,6 +63,9 @@ function addSuccess(){
     }
 }
 
+/**
+ * Add a fail to the death save trackers. Resets on 4th to 0.
+ */
 function addFail(){
     playerStore.coreInfo.fail++
     if(playerStore.coreInfo.fail === 4){
@@ -93,6 +111,7 @@ function addFail(){
                     <span>Passive Perception</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.passivePerception" @change="updateTracker('passivePerception', $event)">
                 </div>
             </div>
+            <!-- Death save values are hidden for everyone except Owner and DM role -->
             <div v-if="['Owner', 'DM'].includes(userStore.currentSheet.role)" class="tabCol flexCol deathSaves">
                 <div class="tabSubRow">
                     <div class="tabCol saveThrowCol prevent-highlight">
@@ -126,7 +145,7 @@ function addFail(){
                 </div>
             </div>
             <div v-else class="tabCol flexCol deathSaves">
-                NO LOOKY
+                NO LOOKY <!-- TO-DO: Come up with some filler content instead of this lol -->
             </div>
         </div>
     </div>

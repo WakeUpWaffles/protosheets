@@ -1,31 +1,37 @@
 <script setup>
-import { usePlayerStore } from '@/stores/player'
-import { useConstantStore } from '@/stores/constant';
 import MainTrackersField from './parts/MainTrackersField.vue';
 import PlayerInfo from './parts/PlayerInfo.vue';
 import setElemActive from '@/utilities/library';
-import {computed, ref} from 'vue'
-
-const playerStore = usePlayerStore();
-const constantStore = useConstantStore();
+import {ref} from 'vue'
 
 let activeTab = ref(undefined);
 
+/**
+ * Changes between the tracker bar tabs based on tab clicked and name of tab.
+ * Modifies the local var activeTab and uses for all actions.
+ * @param {string} tab Name of tab to swap to. Defined in tab's HTML definition. 
+ * @param {object} event Click event on tab to allow setElemActive() to update CSS 
+ */
 function swapTab(tab, event) {
     setElemActive('activeTrackerTab', event);
 
+    // Set the active tab to be hidden 
     if(activeTab.value != undefined) { 
-        activeTab.value.style.display = 'none'; 
+        activeTab.value.style.display = 'none';
+    // If undefined, default tab (main) is enabled and must be specifically hidden. 
     } else {
         document.getElementById('trackersTabMain').style.display = 'none';
     }
 
+    // Swap tabs according to passed in param
+    // The tab names are defined in the HTML init of the tabs themselves below.
     if(tab == 'main') {
         activeTab.value = document.getElementById('trackersTabMain');
     } else if (tab == 'extra') {
         activeTab.value = document.getElementById('trackersTabExtra');
     }
 
+    // Show active tab
     activeTab.value.style.display = 'flex';
 }
 
