@@ -38,7 +38,7 @@
   /**
    * Emits removeUserCampaignAccess from the modal to revoke access to the sheet for param name.
    * Emit caught in backend's index.js
-   * @param name Username to emit as removed from the campaign access.
+   * @param {string} name Username to emit as removed from the campaign access.
    */
   function removeUser(name){
     props.campaign.accessableBy = props.campaign.accessableBy.filter(user => user !== name);
@@ -48,7 +48,7 @@
   /**
    * Emits removeSheetCampaignAccess from the modal to revoke a sheet from being included in the campaign.
    * Emit caught in backend's index.js
-   * @param name Name of sheet to remove from the campaign being edited. Case-sensitive
+   * @param {string} name Name of sheet to remove from the campaign being edited. Case-sensitive
    */
   function removeSheet(name){
     props.campaign.sheets = props.campaign.sheets.filter(user => user !== name);
@@ -57,8 +57,8 @@
 
   /**
    * Checks to see if the user's sheet list includes param sheet
-   * @param sheet Sheet object checked to see if in user's sheet list.
-   * @return True/False if sheet is present in userStore's list.
+   * @param {string} sheet Sheet object checked to see if in user's sheet list.
+   * @return {boolean} True/False if sheet is present in userStore's list.
    */
   function campaignSheetForUser(sheet){
     return userStore.sheets.includes(sheet)

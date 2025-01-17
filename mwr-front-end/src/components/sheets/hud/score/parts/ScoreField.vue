@@ -15,8 +15,8 @@ const props = defineProps([
 
 /**
  * Calculate the modifier score for the core stat for *display*
- * @param scoreVal Core stat score to calculate modifier for.
- * @return Modifier for provided core stat.
+ * @param {number} scoreVal Core stat score to calculate modifier for.
+ * @return {string} Modifier for provided core stat.
  */
 function modCalc(scoreVal) {
   let modVal = Math.floor((scoreVal/2) - 5);
@@ -29,8 +29,8 @@ function modCalc(scoreVal) {
 
 /**
  * Calculates the saving throw based on core stat score, proficiency bonus, and proficiency level (-, P, E)
- * @param scoreVal Core stat to calcualte for
- * @return Total saving throw bonus
+ * @param {number} scoreVal Core stat to calcualte for
+ * @return {number} Total saving throw bonus
  */
 function saveCalc(scoreVal) {
   // Calc 
@@ -47,7 +47,7 @@ function saveCalc(scoreVal) {
 
 /**
  * Update playerStore with value from core stat input.
- * @param event New value to save as core stat value
+ * @param {object} event New value to save as core stat value
  */
 function updateScore(event) {
   playerStore.scores[props.title].score = Number(event.target.value);
@@ -61,7 +61,7 @@ function updateScore(event) {
 /**
  * Update proficiency display for saving throws on core stats
  * Only has - (false), and P (true), no expertise.
- * @return Value of proficiency to display -/P
+ * @return {string} Value of proficiency to display -/P
  */
 function proficiencyDisplay(){
   let val = playerStore.scores[props.title].proficiencies.Save;

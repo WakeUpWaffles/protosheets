@@ -12,7 +12,7 @@ const props = defineProps([
 
 /**
  * Calculates the attribute bonus based on core stat score, proficiency bonus, and proficiency level (-, P, E)
- * @return Total attribute bonus 
+ * @return {number} Total attribute bonus 
  */
 function attrCalc(){
   // Calculate the core stat modifier
@@ -33,7 +33,7 @@ function attrCalc(){
 
 /**
  * Displays the level of proficiency/expertise the attribute has.
- * @return Level of proficiency/expertise to display
+ * @return {String} Level of proficiency/expertise to display
  */
 function proficiencyDisplay(){
   // Get level of prof

@@ -27,7 +27,7 @@
   /**
    * Emits removeUserAccess from the modal to revoke access to the sheet for param name.
    * Emit caught in backend's index.js
-   * @param name Username to emit as removed from the sheet access.
+   * @param {string} name Username to emit as removed from the sheet access.
    */
   function removeUser(user) {
     playerStore.accessableBy = playerStore.accessableBy.filter(u => u !== user);

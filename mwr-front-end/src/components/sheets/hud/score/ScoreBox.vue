@@ -8,7 +8,7 @@ const playerStore = usePlayerStore();
 
 /**
  * Update proficiency bonus of character from input.
- * @param {Event} event Source of event to pull new prof bonus from.
+ * @param {object} event Source of event to pull new prof bonus from.
  */
 function updateBonus(event){
   playerStore.proficiencyBonus = Number(event.target.value);

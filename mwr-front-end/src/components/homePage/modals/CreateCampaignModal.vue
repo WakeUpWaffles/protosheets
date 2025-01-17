@@ -14,7 +14,7 @@ let campaignName = '';
 /**
  * Emits createCampaign from the modal to create a new campaign entry in the current user's userStore.
  * createCampaign caught in backend's index.js
- * confirm emit caught in HomePage
+ * Confirm emit caught in HomePage
  */
 function createCampaign(){
     socket.emit('createCampaign', userStore.username, campaignName);

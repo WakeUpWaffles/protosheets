@@ -1,54 +1,21 @@
-<script>
-import { mapStores } from 'pinia'
-import { usePlayerStore } from '@/stores/player';
+<script setup>
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/utilities/socket";
-import Swal from 'sweetalert2';
 
+const userStore = useUserStore();
 
-export default {
-  data() {
-    return {
-      selectedSheet: ""
-    }
-  },
-  props: {
+let selectedSheet = "";
 
-  },
-  methods: {
-    populatePlayerSheet(e) {
-      socket.emit("connectToSheet", this.userStore.username, localStorage.getItem("sessionId"), this.selectedSheet, e.target.value);
-      this.selectedSheet = e.target.value;
-      this.userStore.currentSheet = this.userStore.campaignSheets.find(cs => cs.name === this.selectedSheet);
-    },
-    promptName(){
-      Swal.fire({
-        title: "Sheet Name (cannot be changed later currently)",
-        input: "text",
-        confirmButtonText: "Add"
-      }).then((result) => {
-        if(result.isConfirmed){
-          socket.emit("createSheet", this.userStore.username, result.value);
-        }
-      })
-    },
-    editSheet(){
-      Swal.fire({
-        title: 'Add user to sheet',
-        input: 'text',
-        confirmButtonText: 'Add'
-      }).then((result) => {
-        if(result.isConfirmed){
-          console.log(result.value, this.playerStore.sheetName);
-          socket.emit("addUserAccess", result.value, this.playerStore.sheetName);
-        }
-      })
-    }
-  },
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore)
-  },
-  components: {  }
+/**
+ * Get the selected sheet and its details from the DB and set it as the current sheet.
+ * Makes an emit call connectToSheet, received in index.js
+ * TO-DO: Change this to be ID based instead of name incase of duplicate-named characters.
+ * @param {object} e <option> value in drop down of sheet name.
+ */
+function populatePlayerSheet(e) {
+  socket.emit("connectToSheet", userStore.username, localStorage.getItem("sessionId"), selectedSheet, e.target.value);
+  selectedSheet = e.target.value;
+  userStore.currentSheet = userStore.campaignSheets.find(cs => cs.name === selectedSheet);
 }
 </script>
 
@@ -58,7 +25,7 @@ export default {
     <div class="sheetListWrapper">
       <div class="custom-select">
         <select @change="populatePlayerSheet">
-        <option default value="">Select sheet...</option>
+        <option default disabled selected value="">Select sheet...</option>
         <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
           <option :value="value.name"><b v-if="selectedSheet === value">*</b>{{ value.name }} [{{ value.role }}]</option>
         </template>

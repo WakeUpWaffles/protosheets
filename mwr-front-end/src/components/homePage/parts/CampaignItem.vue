@@ -21,7 +21,7 @@ const editCampaignModal = useModal({
 
 /**
  * Sets the userStore's currentCampaign and retrieves campaign details.
- * @param campaign Campaign object to load. Retrieves name and sheets values.
+ * @param {Campaign} campaign Campaign object to load. Retrieves name and sheets values.
  */
 function loadCampaign(campaign){
   userStore.currentCampaign = campaign.name;
@@ -30,8 +30,8 @@ function loadCampaign(campaign){
 
 /**
  * Checks to see if the user's sheet list includes param sheet
- * @param sheet Sheet object checked to see if in user's sheet list.
- * @return True/False if sheet is present in userStore's list.
+ * @param {Sheet} sheet Sheet object checked to see if in user's sheet list.
+ * @return {boolean} True/False if sheet is present in userStore's list.
  */
 function campaignSheetForUser(sheet){
   return userStore.sheets.filter(s => s.name === sheet.name) >= 0
