@@ -9,6 +9,7 @@ import { ModalsContainer, useModal } from 'vue-final-modal';
 import AddSpellModal from './modals/AddSpellModal.vue';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
@@ -36,19 +37,19 @@ function changePrepCount(val, level) {
     <div id="spellsTab" class="tab flexCol">
         <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
             <div class="spellStat">
-                <div class="spellVal"><input class="crit" type="text" v-model="spells.abilityMod"></div>
+                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.abilityMod"></div>
                 <div class='spellDesc'>Casting Ability</div>
             </div>
             <div class="spellStat">
-                <div class="spellVal"><input class="crit" type="text" v-model="spells.saveDC"></div>
+                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.saveDC"></div>
                 <div class='spellDesc'>Save DC</div>
             </div>
             <div class="spellStat">
-                <div class="spellVal"><input class="crit" type="text" v-model="spells.attackMod"></div>
+                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.attackMod"></div>
                 <div class='spellDesc'>Attack Bonus</div>
             </div>
             <div class="spellStat">
-                <button class="spellDesc" @click="addSpellModal.open()">Add Spell</button>
+                <button class="spellDesc" :disabled="userStore.currentSheet.role === 'Read'" @click="addSpellModal.open()">Add Spell</button>
             </div>
             <div class="spellSlotTrackers flexRow">
                 <template v-for="index in spellLevels" :key="index">

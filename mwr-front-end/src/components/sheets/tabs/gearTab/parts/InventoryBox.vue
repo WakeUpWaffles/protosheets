@@ -1,5 +1,6 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 import ItemRow from './ItemRow.vue';
 import { useModal } from 'vue-final-modal';
 import AddItemModal from '../modals/AddItemModal.vue';
@@ -10,6 +11,7 @@ import { VueDraggable } from 'vue-draggable-plus';
 import CurrencyBox from './CurrencyBox.vue';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 const addItemModal = useModal({
   component: AddItemModal,
@@ -35,16 +37,18 @@ const addContainerModal = useModal({
  * @param {string} containerId ID of container to access edit modal for.
  */
 function editContainer(containerId){ 
-  const editContainerModal = useModal({
-    component: EditContainerModal,
-    attrs: {
-      containerId: containerId,
-      onConfirm() {
-        editContainerModal.close()
+  if(userStore.currentSheet.role !== 'Read'){
+    const editContainerModal = useModal({
+      component: EditContainerModal,
+      attrs: {
+        containerId: containerId,
+        onConfirm() {
+          editContainerModal.close()
+        },
       },
-    },
-  })
-  editContainerModal.open();
+    })
+    editContainerModal.open();
+  }
 }
 
 /**
@@ -53,8 +57,10 @@ function editContainer(containerId){
  * @param {string} id ID of item to remove from the container. 
  */
 function removeItem(containerId, id) {
-  // Filters the container's contents to exclude the item by ID and then overwrite the container's contents.
-  playerStore.Inventory.find(cont => cont.id === containerId).items = playerStore.Inventory.find(cont => cont.id===containerId).items.filter(item => item.id !== id);
+  if(userStore.currentSheet.role !== 'Read'){
+    // Filters the container's contents to exclude the item by ID and then overwrite the container's contents.
+    playerStore.Inventory.find(cont => cont.id === containerId).items = playerStore.Inventory.find(cont => cont.id===containerId).items.filter(item => item.id !== id);
+  }
 }
 
 /**
@@ -64,36 +70,38 @@ function removeItem(containerId, id) {
  * @param containerId ID of the container to remove.
  */
 function deleteContainer(containerId) {
-  let count = playerStore.Inventory.find(cont => cont.id === containerId).items.length;
+  if(userStore.currentSheet.role !== 'Read'){
+    let count = playerStore.Inventory.find(cont => cont.id === containerId).items.length;
 
-  const deleteContainerModal = useModal({
-    component: DeleteContainerModal,
-    attrs: {
-      count: count,
-      onConfirm() {
-        let index = playerStore.Inventory.findIndex(cont => cont.id === containerId);
-        playerStore.Inventory.splice(index, 1);
-        deleteContainerModal.close()
+    const deleteContainerModal = useModal({
+      component: DeleteContainerModal,
+      attrs: {
+        count: count,
+        onConfirm() {
+          let index = playerStore.Inventory.findIndex(cont => cont.id === containerId);
+          playerStore.Inventory.splice(index, 1);
+          deleteContainerModal.close()
+        },
       },
-    },
-  })
+    })
 
-  deleteContainerModal.open();
+    deleteContainerModal.open();
+  }
 }
 </script>
 
 <template>
   <div id="inventoryBox">
     <div class="row">
-      <button class="button buttonMajor" @click="addItemModal.open()">Add New Item</button>
-      <button class="button buttonMajor" @click="addContainerModal.open()">Add New Storage</button>
+      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Add New Item</button>
+      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
       <CurrencyBox></CurrencyBox>
     </div>
 
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150" :key="playerStore.Inventory">
+      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150" :key="playerStore.Inventory" :disabled="userStore.currentSheet.role === 'Read'">
         <template v-for="data in playerStore.Inventory" :key="data.id">
           <!-- Add Container -->
           <div class='containerWrapper'>
@@ -108,7 +116,7 @@ function deleteContainer(containerId) {
               <img v-if="!data.isMain" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteContainer(data.id)">
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items">
+            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" ></ItemRow>

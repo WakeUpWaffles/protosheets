@@ -1,7 +1,9 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 const props = defineProps([
     'title'
@@ -22,7 +24,7 @@ function updateCurrency(event){
     <div class="currencyName">
         {{ title }}
     </div>
-    <input class="currencyInput" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
+    <input class="currencyInput" :disabled="userStore.currentSheet.role === 'Read'" type="text" :value="playerStore.Currencies[title]" @change="updateCurrency">
   </div>
 </template>
 

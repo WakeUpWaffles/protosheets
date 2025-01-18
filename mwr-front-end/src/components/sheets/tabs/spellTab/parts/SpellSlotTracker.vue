@@ -1,6 +1,7 @@
 <script>
 import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user'
 
 
 export default {
@@ -16,7 +17,7 @@ export default {
     }
   },
   computed: {
-    ...mapStores(usePlayerStore),
+    ...mapStores(usePlayerStore, useUserStore),
     spellStore() {
         return this.playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === this.level)[0];
     }
@@ -30,11 +31,11 @@ export default {
             <span class="spellSlotLevel">{{ this.level }} Level</span>
         </div>
         <div class="row centered">
-            <span class="spellSlotCount">{{ spellStore["used"] }} / <input type="text" v-model="spellStore.slots"></span>
+            <span class="spellSlotCount">{{ spellStore["used"] }} / <input :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spellStore.slots"></span>
         </div>
         <div class="row centered">
-            <button class="splSlotTrckBtn left" @click="changeSlotCount(-1)">-</button>
-            <button class="splSlotTrckBtn right" @click="changeSlotCount(1)">+</button>
+            <button class="splSlotTrckBtn left" :disabled="userStore.currentSheet.role === 'Read'" @click="changeSlotCount(-1)">-</button>
+            <button class="splSlotTrckBtn right" :disabled="userStore.currentSheet.role === 'Read'" @click="changeSlotCount(1)">+</button>
         </div>
     </div>
 </template>

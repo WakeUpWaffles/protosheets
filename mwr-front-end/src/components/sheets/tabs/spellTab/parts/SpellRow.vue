@@ -1,9 +1,11 @@
 <script setup>
 import { useConstantStore } from '@/stores/constant';
+import { useUserStore } from '@/stores/user';
 import { ModalsContainer, useModal } from 'vue-final-modal'
 import { defineAsyncComponent } from 'vue'
 
 const constantStore = useConstantStore();
+const userStore = useUserStore();
 
 const props = defineProps({
     spellList : Array,
@@ -15,8 +17,10 @@ const emit = defineEmits([
 ])
 
 function updateSpellPrep(event, spellName) {
-    props.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
-    emit('changePrepCount', event.target.checked, props.level);
+    if(userStore.currentSheet.role !== 'Read'){
+        props.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
+        emit('changePrepCount', event.target.checked, props.level);
+    }
 }
 
 function getSpellList() {
@@ -37,11 +41,13 @@ function getSpellList() {
 }
 
 function removeSpell(name) {
-    if(props.spellList.find(spell => spell.name === name).prepared) {
-        emit('changePrepCount', false, props.level);
-    }
-    let index = props.spellList.findIndex(spell => spell.name === name);
-    props.spellList.splice(index, 1);
+    if(userStore.currentSheet.role !== 'Read'){
+        if(props.spellList.find(spell => spell.name === name).prepared) {
+            emit('changePrepCount', false, props.level);
+        }
+        let index = props.spellList.findIndex(spell => spell.name === name);
+        props.spellList.splice(index, 1);
+    }   
 }
 
 function openSpellDetailsModal(spellName) {
@@ -71,7 +77,7 @@ function openSpellDetailsModal(spellName) {
     </tr>
     <tr class="spellRow" v-for="spell in getSpellList()">
         <td class="iconCol"><img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell.name)"></td>
-        <td><input type="checkbox" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
+        <td><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.name }}</span></td>
         <td>{{ spell.castTime }}</td>
         <td>{{ spell.duration }}</td>

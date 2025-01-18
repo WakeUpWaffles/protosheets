@@ -1,6 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useConstantStore } from '@/stores/constant'
+import { useUserStore } from '@/stores/user'
 import ArmorRow from './parts/ArmorRow.vue';
 import { computed } from 'vue'
 import ArmorAddModal from './modals/ArmorAddModal.vue';
@@ -8,6 +9,7 @@ import { useModal } from 'vue-final-modal'
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 const addArmorModal = useModal({
     component: ArmorAddModal,
@@ -77,17 +79,19 @@ const currentAC = computed(() => {
  * @param {string} material Material of the armor
  */
 function updateEquipped(baseArmor, pieceType, material){
-    for(let armorItem of playerStore.armor){
-        // console.log(armorItem.pieceType, pieceType); // DEBUG: Uncomment to see armor piece being added
-        if(armorItem.pieceType === pieceType){
-            if(armorItem.baseArmor === baseArmor && armorItem.material === material){
-                if(armorItem.equipped){
-                    armorItem.equipped = false;
+    if(userStore.currentSheet.role !== 'Read'){
+        for(let armorItem of playerStore.armor){
+            // console.log(armorItem.pieceType, pieceType); // DEBUG: Uncomment to see armor piece being added
+            if(armorItem.pieceType === pieceType){
+                if(armorItem.baseArmor === baseArmor && armorItem.material === material){
+                    if(armorItem.equipped){
+                        armorItem.equipped = false;
+                    }else{
+                    armorItem.equipped = true;
+                    }
                 }else{
-                armorItem.equipped = true;
+                    armorItem.equipped = false;
                 }
-            }else{
-                armorItem.equipped = false;
             }
         }
     }
@@ -100,7 +104,7 @@ function updateEquipped(baseArmor, pieceType, material){
         <!-- TO-DO: Hide a section if there is no armor selected in it to remove the floating headers. -->
         <div class="armorPiecesSection tab flexCol">
             <div class="row">
-                <button class="buttonMajor" @click="addArmorModal.open">Add Armor</button>
+                <button class="buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addArmorModal.open">Add Armor</button>
                 <span class="armorStatsOverview">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
             </div>
             <div class="outline">
