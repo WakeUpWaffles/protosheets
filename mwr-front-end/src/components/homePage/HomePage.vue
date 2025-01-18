@@ -6,6 +6,7 @@ import Swal from 'sweetalert2'; // Phased out. Remove once modal replaced.
 import SheetItem from './parts/SheetItem.vue';
 import CampaignItem from './parts/CampaignItem.vue';
 import CreateCampaignModal from './modals/CreateCampaignModal.vue';
+import CreateSheetModal from './modals/CreateSheetModal.vue';
 
 const userStore = useUserStore();
 
@@ -15,6 +16,15 @@ const createCampaignModal = useModal({
       onConfirm() {
           createCampaignModal.close()
       },
+  }
+})
+
+const createSheetModal = useModal({
+  component: CreateSheetModal,
+  attrs: {
+    onConfirm() {
+      createSheetModal.close();
+    }
   }
 })
 
@@ -33,15 +43,16 @@ function logout(){
  * TO-DO: Swal - Sweet Alert 2, Phased out and replaced with VueFinalModal.
  */
 function createSheet(){
-  Swal.fire({
-    title: "Sheet Name (cannot be changed later currently)",
-    input: "text",
-    confirmButtonText: "Add"
-  }).then((result) => {
-    if(result.isConfirmed){
-      socket.emit("createSheet", userStore.username, result.value);
-    }
-  })
+  // Swal.fire({
+  //   title: "Sheet Name (cannot be changed later currently)",
+  //   input: "text",
+  //   confirmButtonText: "Add"
+  // }).then((result) => {
+  //   if(result.isConfirmed){
+  //     socket.emit("createSheet", userStore.username, result.value);
+  //   }
+  // })
+  createSheetModal.open();
 }
 
 </script>

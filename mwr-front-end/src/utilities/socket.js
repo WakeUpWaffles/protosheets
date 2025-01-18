@@ -85,7 +85,7 @@ socket.on('loginSessionInvalid', (username) => {
 });
 
 socket.on('updateSheetList', (sheetValue) => {
-  const sheetNames = sheetValue.map(sheet => sheet.sheetName)
+  const sheetNames = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
   userStore.$patch({
     sheets: sheetNames
   })
