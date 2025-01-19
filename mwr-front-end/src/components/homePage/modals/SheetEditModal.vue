@@ -86,7 +86,7 @@ import { onMounted } from 'vue';
       
       <!-- <button @click="removeUser(user)">Remove</button> -->
     </div>
-    <div>
+    <div v-if="['Owner', 'DM'].includes(props.sheet.role)">
       <input type="textbox" v-model="newUser"><button @click="addUser()">Add User</button>
     </div>      
   </VueFinalModal>
