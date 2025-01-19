@@ -61,7 +61,7 @@
    * @return {boolean} True/False if sheet is present in userStore's list.
    */
   function campaignSheetForUser(sheet){
-    return userStore.sheets.includes(sheet)
+    return userStore.sheets.find(s => s.name === sheet) !== undefined
   }
 
 </script>

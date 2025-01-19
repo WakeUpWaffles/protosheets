@@ -34,7 +34,7 @@ function loadCampaign(campaign){
  * @return {boolean} True/False if sheet is present in userStore's list.
  */
 function campaignSheetForUser(sheet){
-  return userStore.sheets.filter(s => s.name === sheet.name) >= 0
+  return userStore.sheets.find(s => s.name === sheet) !== undefined
 }
 
 </script>
