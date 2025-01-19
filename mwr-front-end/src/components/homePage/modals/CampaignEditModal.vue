@@ -77,7 +77,7 @@
       <br>
       <h3>User Access</h3>
       <div v-for="user in props.campaign.accessableBy">
-        - {{ user }} <button @click="removeUser(user)">Remove</button>
+        - {{ user.user }} <button @click="removeUser(user)">Remove</button>
       </div>
       <div>
         <input type="textbox" v-model="newUser"><button @click="addUser()">Add User</button>
