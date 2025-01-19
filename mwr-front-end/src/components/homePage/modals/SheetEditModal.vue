@@ -12,6 +12,10 @@ import { onMounted } from 'vue';
     'sheet'
   ])
 
+  const emit = defineEmits([
+    'confirm'
+  ])
+
   let newUser = ''
 
   socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheet.name);
@@ -31,19 +35,31 @@ import { onMounted } from 'vue';
    * @param {string} name Username to emit as removed from the sheet access.
    */
   function removeUser(user) {
-    playerStore.accessableBy = playerStore.accessableBy.filter(u => u !== user);
-    socket.emit("removeUserAccess", user, playerStore.sheetName);
+    playerStore.accessableBy = playerStore.accessableBy.filter(u => u.user !== user.user);
+    socket.emit("removeUserAccess", userStore.username, user.user, playerStore.sheetName);
+    if(userStore.username === user.user){
+      emit('confirm');
+    }
   }
 
   const roleMap = {
     'Owner': ['Owner', 'DM', 'Edit', 'Read'],
-    'DM': ['Edit', 'Read'],
+    'DM': ['DM', 'Edit', 'Read'],
     'Edit': ['Edit'],
     'Read': ['Read']
   }
 
   function roleChecker(){
-    return roleMap[props.sheet.role]
+    let rm = roleMap[props.sheet.role];
+    return rm;
+  }
+
+  function updateRole(e, user){
+    if(e.target.value === 'REMOVE'){
+      removeUser(user);
+    }else{
+      user.role = e.target.value;
+    }
   }
 
 </script>
@@ -55,18 +71,20 @@ import { onMounted } from 'vue';
     overlay-transition="vfm-fade"
     content-transition="vfm-fade"
   >
-    <h1>Editing {{ props.sheetName }}</h1>
+    <h1>Editing {{ props.sheet.name }}</h1>
     <br>
     <h3>User Access</h3>
-    <div v-for="user in playerStore.accessableBy">
+    <div v-for="user in playerStore.accessableBy" :key="user.user">
       - {{ user.user }} 
-      <select :disabled="!roleChecker().includes(user.role)">
-        <template v-for="role in roleChecker()">
-        <option v-if="!roleChecker().includes(user.role)" selected disabled>{{ user.role }}</option>
+      <select :disabled="!roleChecker().includes(user.role)" @change="updateRole($event, user)">
+        <template v-for="role in roleChecker()" :key="role">
+          <option v-if="!roleChecker().includes(user.role)" selected disabled>{{ user.role }}</option>
           <option :selected="roleChecker().includes(user.role) && user.role === role" >{{ role }}</option>
         </template>
-        </select>
-      <button @click="removeUser(user)">Remove</button>
+        <option v-if="props.sheet.role === 'Owner' || props.sheet.role === 'DM' || user.user === userStore.username">REMOVE</option>
+      </select>
+      
+      <!-- <button @click="removeUser(user)">Remove</button> -->
     </div>
     <div>
       <input type="textbox" v-model="newUser"><button @click="addUser()">Add User</button>

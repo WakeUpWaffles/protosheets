@@ -67,7 +67,7 @@ function createSheet(){
   </div>
   <div style="border: 5px solid blue">
     <b>All Sheets</b>
-    <div v-for="sheet in userStore.sheets">
+    <div v-for="sheet in userStore.sheets" :key="sheet.name">
       <SheetItem :sheet="sheet"></SheetItem>
     </div>
     <div>
@@ -77,7 +77,7 @@ function createSheet(){
   <br>
   <div style="border: 5px solid blue">
     <b>All Campaigns</b>
-    <div v-for="campaign in userStore.campaigns">
+    <div v-for="campaign in userStore.campaigns" :key="campaign.name">
       <CampaignItem :campaign="campaign"></CampaignItem>
     </div>
     <div>

@@ -11,7 +11,7 @@ const editSheetModal = useModal({
     attrs: {
         sheet: props.sheet,
         onConfirm() {
-            editWeaponModal.close()
+            editSheetModal.close()
         },
 }
 })

@@ -115,8 +115,13 @@ io.on('connection', (socket) => {
     addUserAccess(userId, sheetId);
   })
 
-  socket.on("removeUserAccess", (userId, sheetId) => {
-    removeUserAccess(userId, sheetId);
+  socket.on("removeUserAccess", (userRemoving, userToRemove, sheetId) => {
+    removeUserAccess(userToRemove, sheetId).then(res => {
+      getUserSheets(userRemoving).then(userSheets => {
+        socket.emit("updateSheetList", userSheets)
+      })
+    });
+    
   })
 
   socket.on("addUserCampaignAccess", (userId, campaignId) => {

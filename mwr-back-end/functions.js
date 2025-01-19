@@ -12,6 +12,9 @@ export function validateRole(userId, sheetId, roleNeeded){
         path: strPath
     }).then(res => {
         console.log(res);
+        if(!res[0]){
+            return false;
+        }
         return roleNeeded.includes(res[0]['role'])
     });
 }
