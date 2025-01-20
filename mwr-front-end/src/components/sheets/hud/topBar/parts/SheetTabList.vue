@@ -1,6 +1,6 @@
 <script setup>
 import { useUserStore } from '@/stores/user';
-import setElemActive from '@/utilities/library.js';
+import { setElemActive } from '@/utilities/library.js';
 
 const userStore = useUserStore();
 
@@ -23,7 +23,7 @@ function updateTab(tabName, event) {
     <button @click="updateTab('armor', $event)">Armor</button>
     <button @click="updateTab('spells', $event)">Spells</button>
     <button @click="updateTab('gear', $event)">Gear</button>
-    <button @click="updateTab('pets', $event)">Pets</button>
+    <!-- <button @click="updateTab('pets', $event)">Pets</button> -->
     <button @click="updateTab('details', $event)">Details</button>
     <!-- <button @click="updateTab('profession', $event)">Profession</button> --> <!-- Hidden for now -->
     <button @click="updateTab('other', $event)">Other</button>

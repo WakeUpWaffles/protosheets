@@ -3,7 +3,7 @@ import { VueFinalModal } from 'vue-final-modal';
 import { computed, ref } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 import { useConstantStore } from '@/stores/constant';
-import setElemActive from '@/utilities/library.js';
+import { setElemActive } from '@/utilities/library.js';
 
 const playerStore = usePlayerStore();
 const constantStore = useConstantStore();

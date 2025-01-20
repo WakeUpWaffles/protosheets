@@ -1,4 +1,3 @@
-import { reactive } from "vue";
 import { io } from "socket.io-client";
 import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "../stores/player";
@@ -102,7 +101,7 @@ socket.on('updateConstants', (constants) => {
 })
 
 socket.on('returnSheet', (data) => {
-  console.log(data)
+  // console.log(data) // DEBUG : Uncomment to console export entire sheet on load.
   if(
     data && (
       JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
@@ -118,8 +117,6 @@ socket.on('returnSheet', (data) => {
   ){
     playerStore.$patch(data);
   }
-    
-    //console.log('new sheet returned')
 })
 
 socket.on('returnCampaigns', (data) => {

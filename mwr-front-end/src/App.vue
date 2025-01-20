@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch, onMounted } from 'vue';
+import { computed } from 'vue';
 import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
@@ -15,21 +15,26 @@ import { ModalsContainer } from 'vue-final-modal';
 import HomePage from './components/homePage/HomePage.vue';
 import TrackersBar from './components/sheets/hud/tracker/TrackersBar.vue';
 
-
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
-// socket.emit("connectToSheet", userStore.username, userStore.sessionId, "", userStore.sheets[0]);
 
+// Establish blank defaults
 let username = "";
 let password = "";
 
+/**
+ * Emits login to catch in socket.js with inputted username and password
+ */
 function login(){
   socket.emit("login", username, password);
-  
 }
 
+/**
+ * Logs out the user. Sets local storage to blank values and emits logout to socket.js
+ * Sets userStore to blank values.
+ */
 function logout(){
   localStorage.setItem("username", "");
   localStorage.setItem("sessionId", "");
@@ -60,11 +65,6 @@ const hasSessionId = computed(() => {
 const currentTab = computed(() => {
   return userStore.currentTab;
 })
-
-function updateBackstory(newContent, oldContent, source){
-  playerStore.Backstory = newContent;
-}
-
 
 </script>
 
@@ -136,9 +136,9 @@ function updateBackstory(newContent, oldContent, source){
           </div>
 
           <!-- Pets Tab -->
-          <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
+          <!-- <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
             Pets Tab
-          </div>
+          </div> -->
           
           <!-- Details Tab -->
           <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
@@ -151,7 +151,6 @@ function updateBackstory(newContent, oldContent, source){
           </div> -->
         </div>
       </div>
-
     </main>
   </div>
   <ModalsContainer />

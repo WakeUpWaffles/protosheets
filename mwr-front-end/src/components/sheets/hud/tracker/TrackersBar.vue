@@ -1,7 +1,7 @@
 <script setup>
 import MainTrackersField from './parts/MainTrackersField.vue';
 import PlayerInfo from './parts/PlayerInfo.vue';
-import setElemActive from '@/utilities/library';
+import { setElemActive } from '@/utilities/library';
 import {ref} from 'vue'
 
 let activeTab = ref(undefined);
