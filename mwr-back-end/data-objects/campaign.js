@@ -33,8 +33,10 @@ export function updateCampaignUserAccess(userId, campaignId, role){
 }
 
 export function removeCampaignUserAccess(userId, campaignId){
-    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy[?(@.name == "' + userId + '")]').then(result => {
+    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy[?(@.user == "' + userId + '")]').then(res => {
         
+    }).catch(err=> {
+        console.log("Remove Campaign User Access ERROR: ", campaignId, userId, err.message);
     });
 }
 
