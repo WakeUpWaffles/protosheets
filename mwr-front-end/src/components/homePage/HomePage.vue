@@ -36,6 +36,23 @@ function logout(){
   localStorage.setItem("username", "");
   localStorage.setItem("sessionId", "");
   socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
+  userStore.$patch({
+      username: '',
+      sessionId: '',
+      attemptedLogins: 0,
+      currentCampaign: '',
+      currentSheet: '',
+      sheets: [
+      ],
+      campaigns: [
+      ],
+      campaignSheets: [
+
+      ],
+      currentTab: 'weapons',
+      gearItemMove: '',
+      gearItemList: []
+  })
 }
 
 /**

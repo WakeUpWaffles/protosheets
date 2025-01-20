@@ -43,6 +43,9 @@
   function removeUser(name){
     props.campaign.accessableBy = props.campaign.accessableBy.filter(user => user !== name);
     socket.emit("removeUserCampaignAccess", name, props.campaign.name);
+    if(userStore.username === user.user){
+      emit('confirm');
+    }
   }
 
   /**
@@ -64,6 +67,28 @@
     return userStore.sheets.find(s => s.name === sheet) !== undefined
   }
 
+  const roleMap = {
+    'Owner': ['Owner', 'Edit', 'Read'],
+    'Edit': ['Edit'],
+    'Read': ['Read']
+  }
+
+  function roleChecker(){
+    let rm = roleMap[props.campaign.role];
+    //console.log(props.campaign.name, rm)
+    return rm;
+  }
+
+  function updateRole(e, user){
+    
+    if(e.target.value === 'REMOVE'){
+      removeUser(user);
+    }else{
+      user.role = e.target.value;
+      socket.emit('updateUserCampaignAccess', user.user, props.campaign.name, e.target.value);
+    }
+  }
+
 </script>
 
   <template>
@@ -76,20 +101,29 @@
       <h1>Editing {{ props.campaign.name }}</h1>
       <br>
       <h3>User Access</h3>
-      <div v-for="user in props.campaign.accessableBy">
-        - {{ user.user }} <button @click="removeUser(user)">Remove</button>
+      <div v-for="user in props.campaign.accessableBy" :key="user.user">
+        - {{ user.user }} 
+        <select :disabled="!roleChecker().includes(user.role)" @change="updateRole($event, user)">
+          <template v-for="role in roleChecker()" :key="role">
+            <option v-if="!roleChecker().includes(user.role)" selected disabled>{{ user.role }}</option>
+            <option :selected="roleChecker().includes(user.role) && user.role === role" >{{ role }}</option>
+          </template>
+          <option v-if="props.campaign.role === 'Owner' || user.user === userStore.username">REMOVE</option>
+        </select>
+        <!-- <button @click="removeUser(user)">Remove</button> -->
       </div>
-      <div>
+      <div v-if="['Owner', 'DM'].includes(props.campaign.role)">
         <input type="textbox" v-model="newUser"><button @click="addUser()">Add User</button>
       </div>   
 
       <h3>Sheet Access</h3>
-      <div v-for="sheet in props.campaign.sheets">
+      <div v-for="sheet in props.campaign.sheets" :key="sheet.name">
         <div v-if="campaignSheetForUser(sheet)">
-          - {{ sheet }} <button @click="removeSheet(sheet)">Remove</button>
+          - {{ sheet }} 
+          <button v-if="['Owner', 'Edit'].includes(props.campaign.role)" @click="removeSheet(sheet)">Remove</button>
         </div>
       </div>
-      <div>
+      <div v-if="['Owner', 'Edit'].includes(props.campaign.role)">
         <input type="textbox" v-model="newSheet"><button @click="addSheet()">Add Sheet</button>
       </div> 
     </VueFinalModal>
