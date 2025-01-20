@@ -13,10 +13,23 @@ export function getUserCampaigns(userId){
     });
 }
 
-export function updateCampaignUserAccess(userId, campaignId){
+export function addCampaignUserAccess(userId, campaignId){
     client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy', {'user': userId, 'role': 'Read'}).then(result => {
         
     });
+}
+
+export function updateCampaignUserAccess(userId, campaignId, role){
+    let strPath = '$[?(@.name == "' + campaignId + '")].accessableBy[?(@.user == "' + userId + '")].role'
+    return client.sendCommand(['JSON.SET', 'campaigns', strPath, JSON.stringify(role)]).then(res => {
+        if(res == 'OK'){
+            return true;
+        }
+        return false;
+    }).catch(err => {
+        console.log("Update Campaign User Access ERROR: ", campaignId, userId, role, err.message);
+        return false;
+    })
 }
 
 export function removeCampaignUserAccess(userId, campaignId){
