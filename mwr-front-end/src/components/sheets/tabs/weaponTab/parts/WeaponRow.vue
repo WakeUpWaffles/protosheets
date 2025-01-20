@@ -1,13 +1,11 @@
 <script setup>
-import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
 import WeaponAttributeItem from './WeaponAttributeItem.vue';
 import { computed } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
-
-import { ModalsContainer, useModal } from 'vue-final-modal'
+import { useModal } from 'vue-final-modal'
 
 const playerStore = usePlayerStore()
 const userStore = useUserStore()
@@ -17,8 +15,6 @@ const props = defineProps({
     weapon: Object,
     index: Number
 })
-
-const emit = defineEmits(['positionChange'])
 
 const editWeaponModal = useModal({
     component: WeaponEditModal,
@@ -30,38 +26,69 @@ const editWeaponModal = useModal({
     }
 })
 
-function setEquiped(val){
+/**
+ * If not read-only permissions, sets the equipped status of the weapon row to val
+ * @param {boolean} val True/False value for weapon equipped 
+ */
+function setEquipped(val){
     if(userStore.currentSheet.role !== 'Read'){
         playerStore.weapons.find(w => w.id === props.weapon.id).equipped = val
     }
 }
 
+/**
+ * If not read-only permissions, opens the edit-modal for the weapon.
+ */
 function openWeaponEdit(){
     if(userStore.currentSheet.role !== 'Read'){
         editWeaponModal.open();
     }
 }
 
+/**
+ * If not read-only permissions, removes the weapon by filtering out the playerStore minus
+ * the weapon and then overwriting the playerStore.
+ */
 function removeWeapon(){
     if(userStore.currentSheet.role !== 'Read'){
         playerStore.weapons = playerStore.weapons.filter(w => w.id !== props.weapon.id)
     }
 }
 
+/**
+ * Creates the formatted description of a weapon upgrade from the constantStore. 
+ * @param {object} wu Weapon upgrade to retrieve from the constantStore.
+ * @return {string} Formatted description of the weapon upgrade.
+ */
 function getUpgradeDesc(wu){
     return "Tier " + wu.tier + ": " + constantStore.getWeaponUpgrade(wu.name).desc
 }
 
+/**
+ * Gets the formatted description of the weapon's metal/material from the constantStore. 
+ * No param since there can only be 1 metal/material type per weapon.
+ * @return {string} Formatted description of the weapon's metal/material.
+ */
 function getMetalDesc(){
     let metalInfo = constantStore.getMetal(props.weapon.metal)
     let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
     return val
 }
 
+/**
+ * Retrieves the crit value of the weapon
+ * critValue defined below as constant.
+ * @return {string} Formatted output of crit.
+ */
 function getCritName(){
-    return "Crit on " + critValue
+    return "Crit on " + critValue.value;
 }
 
+/**
+ * Update the count of the weapon if enabled.
+ * Has a floor value of 0 to prevent negative counts.
+ * @param val Value to set the count equal to. Minimum 0.
+ */
 function setCount(val){
     props.weapon.count = Math.max(val, 0);
 }
@@ -146,7 +173,7 @@ const bonusDamage = computed(() => {
 const attackBonusDamage = computed(() => {
     return constantStore.getWeaponAttackBonusDamage(props.weapon.WeaponUpgrades);
 })
-const equiped = computed(() => {
+const equipped = computed(() => {
     return props.weapon.equipped
 })
 
@@ -157,17 +184,18 @@ const equiped = computed(() => {
         <div class="row">
             <img class="rowIcon handle" src="@/assets/icons/draggable.png">
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
+            <!-- TODO: Add a hover-popup similar to attributes to explain calc if weapon has damage from arbitrary bonus -->
             <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ attackCalc }}</span>
             <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold spaced" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
-            <span v-if="attackBonusDamage"> | Bonus Attack </span><span class="statText bold spaced" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
+            <span v-if="attackBonusDamage">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count-1)">-</button><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count+1)">+</button></span>
             <img class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openWeaponEdit()" v-bind:style="weapon.count == undefined ? 'margin-left: auto' : ''">
             <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox selectable itemEquipped" v-if="equiped" @click="setEquiped(false)">Equipped</div>
-            <div class="wepAttrBox selectable itemUnequipped" v-if="!equiped" @click="setEquiped(true)">Unequipped</div>
+            <div class="wepAttrBox selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
+            <div class="wepAttrBox selectable itemUnequipped" v-if="!equipped" @click="setEquipped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">
                 <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>

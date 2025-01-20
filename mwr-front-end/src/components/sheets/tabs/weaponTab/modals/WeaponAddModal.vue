@@ -1,7 +1,6 @@
 <script setup>
   import { VueFinalModal } from 'vue-final-modal'  
   import { usePlayerStore } from '@/stores/player';
-  import { useUserStore } from '@/stores/user';
   import { useConstantStore } from '@/stores/constant';
   import { ref, watch } from 'vue'
 
@@ -35,12 +34,19 @@
     }
   })
 
+  /**
+   * Adds a new weapon and pushes to playerStore for storage.
+   * Emits confirm to close modal.
+   */
   function addWeapon(){
+    // Init a blank array for upgrades
     let upgradeArray = [];
+    // Add selected upgrade and its tier to get to the array
     for(let upgradeIdx in upgrades.value){
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
 
+    // Build new weapon for store.
     let newWeapon = {
       'id': baseWeapon.value + '-' + metal + '-' + Math.floor(Math.random() * 9999),
       'baseWeapon': baseWeapon,
@@ -53,11 +59,12 @@
       'bonusDamage': 0
     }
 
+    // Default to count of 1
     if(hasCount) {
       newWeapon['count'] = 1
     }
 
-
+    // Push new weapon to playerStore
     playerStore.weapons.push(newWeapon)
     emit('confirm');
   }
@@ -77,7 +84,7 @@
         Type
         <div class="custom-select">
           <select v-model="baseWeapon">
-            <option :value="null">Select...</option>
+            <option default disabled selected value="">Select...</option>
             <option v-for="data in constantStore.weapons" :value="data.name">{{ data.name }}</option>
           </select>
           <div class="select-arrow"></div>
@@ -88,7 +95,7 @@
         Metal
         <div class="custom-select">
         <select v-model="metal">
-          <option :value="null">Select...</option>
+          <option default disabled selected value="">Select...</option>
           <option v-for="data in constantStore.metals" :value="data.name">{{ data.name }}</option>
         </select>
         <div class="select-arrow"></div>
@@ -112,8 +119,7 @@
         {{ upgrade }}
         <div class="custom-select">
           <select v-model="upgradeTiers[idx]">
-            <option :value="null">Select...</option>
-            <option v-for="data in [1, 2, 3, 4]" :value="data">{{ data }}</option>
+            <option v-for="data in [1, 2, 3, 4]" :value="data">Tier {{ data }}</option>
           </select>
           <div class="select-arrow"></div>
       </div>

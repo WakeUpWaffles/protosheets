@@ -16,6 +16,11 @@ const emit = defineEmits([
     'changePrepCount'
 ])
 
+/**
+ * Emit changePrepCount, caught in SpellsTab.vue to add/subtract total number of prepared spells per level.
+ * @param {object} event Click event for the checkbox
+ * @param {string} spellName Name of the spell to search for its level in the DB 
+ */
 function updateSpellPrep(event, spellName) {
     if(userStore.currentSheet.role !== 'Read'){
         props.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
@@ -23,6 +28,10 @@ function updateSpellPrep(event, spellName) {
     }
 }
 
+/**
+ * Grabs the list of all spells from the constantStore.
+ * @return {array} List of spells with their details from the database in constantStore.
+ */
 function getSpellList() {
     let list = []
 
@@ -40,6 +49,10 @@ function getSpellList() {
     return list;
 }
 
+/**
+ * Removes a given spell from the userStore list of spells by name.
+ * @param name Name of the spell to remove.
+ */
 function removeSpell(name) {
     if(userStore.currentSheet.role !== 'Read'){
         if(props.spellList.find(spell => spell.name === name).prepared) {
@@ -50,6 +63,10 @@ function removeSpell(name) {
     }   
 }
 
+/**
+ * Opens a resizable, movable modal for the spell and its details.
+ * @param spellName Name of the spell to open modal relevant to.
+ */
 function openSpellDetailsModal(spellName) {
     let spellDetails = constantStore.spells.find(s => s.Name === spellName);
     const spellDetailsModal = useModal({

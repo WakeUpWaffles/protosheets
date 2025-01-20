@@ -1,11 +1,10 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { reactive, computed } from 'vue';
-import { VueFinalModal } from 'vue-final-modal'  
+import { reactive } from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
-import { ModalsContainer, useModal } from 'vue-final-modal';
+import { useModal } from 'vue-final-modal';
 import AddSpellModal from './modals/AddSpellModal.vue';
 
 const playerStore = usePlayerStore();
@@ -23,6 +22,11 @@ const addSpellModal = useModal({
   },
 })
 
+/**
+ * Updates the count of the 'prepared' value for a level of spells.
+ * @param {boolean} val True/False value for prepared
+ * @param {string} level Level of spell to add/remove from.
+ */
 function changePrepCount(val, level) {
     if(val) {
         playerStore.Spells.knownSpells.find(lvl => lvl.level === level).prepared += 1;
@@ -57,7 +61,7 @@ function changePrepCount(val, level) {
                 </template>
             </div>
         </div>
-        <!-- TO-DO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
+        <!-- TODO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
         <div class="row">
             <template v-for="index in spells.knownSpells.filter(lvl => lvl.spells.length > 0)" :key="index.level">
                 <div class="spellLevelBox flexCol">

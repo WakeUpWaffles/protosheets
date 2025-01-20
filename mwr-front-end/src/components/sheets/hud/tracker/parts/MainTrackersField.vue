@@ -145,7 +145,7 @@ function addFail(){
                 </div>
             </div>
             <div v-else class="tabCol flexCol deathSaves">
-                NO LOOKY <!-- TO-DO: Come up with some filler content instead of this lol -->
+                NO LOOKY <!-- TODO: Come up with some filler content instead of this lol -->
             </div>
         </div>
     </div>

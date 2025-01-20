@@ -19,6 +19,10 @@ const left = ref(0)
 
 let spell = props.spell;
 
+/**
+ * Sets the constants for pos to the passed in rect
+ * @param {object} newRect New rectangle pos.
+ */
 function dragResize(newRect) {
     width.value = newRect.width
     height.value = newRect.height
