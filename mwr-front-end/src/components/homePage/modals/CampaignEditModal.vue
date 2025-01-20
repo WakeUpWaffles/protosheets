@@ -38,11 +38,12 @@
   /**
    * Emits removeUserCampaignAccess from the modal to revoke access to the sheet for param name.
    * Emit caught in backend's index.js
-   * @param {string} name Username to emit as removed from the campaign access.
+   * @param {object} user User to emit as removed from the campaign access.
    */
-  function removeUser(name){
-    props.campaign.accessableBy = props.campaign.accessableBy.filter(user => user !== name);
-    socket.emit("removeUserCampaignAccess", name, props.campaign.name);
+  function removeUser(user){
+    console.log(user);
+    props.campaign.accessableBy = props.campaign.accessableBy.filter(u => u.user !== user.user);
+    socket.emit("removeUserCampaignAccess", user.user, props.campaign.name);
     if(userStore.username === user.user){
       emit('confirm');
     }
