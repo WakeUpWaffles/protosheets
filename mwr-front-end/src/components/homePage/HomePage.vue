@@ -57,7 +57,7 @@ function logout(){
 
 /**
  * Creates a new sheet via modal popup, emits createSheet to index.js
- * TO-DO: Swal - Sweet Alert 2, Phased out and replaced with VueFinalModal.
+ * TODO: Swal - Sweet Alert 2, Phased out and replaced with VueFinalModal.
  */
 function createSheet(){
   // Swal.fire({

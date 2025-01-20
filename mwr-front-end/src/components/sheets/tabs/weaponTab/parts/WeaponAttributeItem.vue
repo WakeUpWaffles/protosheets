@@ -1,19 +1,23 @@
 <script setup>
-import { useConstantStore } from '@/stores/constant';
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 const props = defineProps({
     name: String,
     desc: String
 })
 
-const constantStore = useConstantStore();
 let displayDesc = ref(false);
 
 const showDesc = computed(() => {
     return props.desc && displayDesc.value
 })
 
+/**
+ * Opens a bounding box with the display content underneath and left of
+ * the attribute box. CSS handled locally below.
+ * @param {string} display Content to display
+ * @param {object} event Hover event on object to place the box relative to. 
+ */
 function setPopupDisplay(display, event) {
     displayDesc.value = display;
     let attrBounding = event.target.getBoundingClientRect();
@@ -22,7 +26,6 @@ function setPopupDisplay(display, event) {
     popup.style.top = (attrBounding.bottom + 10) + "px";
     popup.style.left = (attrBounding.left) + "px";
 }
-
 
 </script>
 

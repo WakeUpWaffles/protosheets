@@ -1,7 +1,6 @@
 <script setup>
   import { VueFinalModal } from 'vue-final-modal'  
   import { usePlayerStore } from '@/stores/player';
-  import { useUserStore } from '@/stores/user';
   import { useConstantStore } from '@/stores/constant';
   import { ref, watch } from 'vue'
 
@@ -43,12 +42,19 @@
     }
   })
 
+  /**
+   * Edit the weapon relevant to the modal.
+   * Emits a confirm to close the modal.
+   */
   function editWeapon(){
+    // Create a blank array for upgrades.
     let upgradeArray = [];
+    // Populate array with the upgrades.
     for(let upgradeIdx in upgrades.value){
       upgradeArray.push({ 'name': upgrades.value[upgradeIdx], 'tier': upgradeTiers[upgradeIdx]})
     }
 
+    // Get weapon details from the playerStore, filtered based on weapon ID
     let weapon = playerStore.weapons.find(w => w.id === props.weapon.id);
     weapon.displayName = displayName;
     weapon.metal = metal;
@@ -63,6 +69,7 @@
       delete weapon['count']
     }
 
+    // Emit confirm to close the modal.
     emit('confirm');
   }
 
@@ -100,8 +107,7 @@
         {{ upgrade }}
         <div class="custom-select">
           <select v-model="upgradeTiers[idx]">
-            <option :value="null">Select...</option>
-            <option v-for="data in [1, 2, 3, 4]" :value="data">{{ data }}</option>
+            <option v-for="data in [1, 2, 3, 4]" :value="data">Tier {{ data }}</option>
           </select>
         <div class="select-arrow"></div>
       </div>
@@ -117,8 +123,4 @@
   </template>
 
   <style>
-  
-  .dark .confirm-modal-content {
-    background: #000;
-  }
   </style>

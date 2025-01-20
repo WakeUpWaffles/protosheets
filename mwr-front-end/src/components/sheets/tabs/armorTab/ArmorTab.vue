@@ -101,7 +101,7 @@ function updateEquipped(baseArmor, pieceType, material){
 
 <template>
     <div id="armorTab" class="tab flexRow">
-        <!-- TO-DO: Hide a section if there is no armor selected in it to remove the floating headers. -->
+        <!-- TODO: Hide a section if there is no armor selected in it to remove the floating headers. -->
         <div class="armorPiecesSection tab flexCol">
             <div class="row">
                 <button class="buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addArmorModal.open">Add Armor</button>

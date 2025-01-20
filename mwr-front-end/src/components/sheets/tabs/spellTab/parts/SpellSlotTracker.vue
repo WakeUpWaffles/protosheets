@@ -1,28 +1,28 @@
-<script>
-import { mapStores } from 'pinia'
+<script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 
+const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
-export default {
-  props: {
-    level: String
-  },
-  methods: {
-    changeSlotCount(count) {
-        // To-Do add an upper and lower limit constrained at 0 & slots limit. Display toast when trying to go
-        // Beyond the limit.
-        if(this.playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === this.level)[0].used == 0 && count == -1) { return }
-        this.playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === this.level)[0].used += count;
-    }
-  },
-  computed: {
-    ...mapStores(usePlayerStore, useUserStore),
-    spellStore() {
-        return this.playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === this.level)[0];
-    }
-  }
+const props = defineProps([
+    'level'
+])
+
+const spellStore = playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0];
+
+/**
+ * Update 'used' counter for tracker of used spells at this level.
+ * @param {number} count Value to increase/decrease the count with.
+ */
+function changeSlotCount(count) {
+    // TODO: Add upper limit constraint based on class lvl.
+     
+    // Lower constraint at 0 and return.
+    if(playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0].used == 0 && count == -1) { return }
+    playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0].used += count;
 }
+
 </script>
 
 <template>

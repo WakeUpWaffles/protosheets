@@ -114,7 +114,7 @@ export const usePlayerStore = defineStore('player', {
             })
         },
         // Updates the "Main" container's carry weight.
-        // TO-DO: Currently just sets it = to strength * 10. Revisit w/ modifiers panel 
+        // TODO: Currently just sets it = to strength * 10. Revisit w/ modifiers panel 
         updateMainCarryWeight(){ 
             let strength = this.scores["Strength"].score;
             for(let container of this.Inventory) { 

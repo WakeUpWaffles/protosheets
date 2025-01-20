@@ -5,7 +5,6 @@ import { usePlayerStore } from '@/stores/player';
 import { useConstantStore } from '@/stores/constant';
 import setElemActive from '@/utilities/library.js';
 
-
 const playerStore = usePlayerStore();
 const constantStore = useConstantStore();
 
@@ -18,18 +17,30 @@ const emit = defineEmits([
     'confirm'
 ])
 
-// Filter to drop cantrip from the spell trackers list since v-for and v-if in one statement is bad
-// To-Do: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
+/**
+ * Adds a new spell to the playerStore via its level and name. See playerStore.addSpell()
+ * TODO: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
+ */
 function addSpell(){
     playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
     emit('confirm');
 }
 
+/**
+ * Updates the spell details panel to show the information relevant to the spell. Toggles the 'selected' spell in the list
+ * @param {string} spellName Name of the spell to pull information about
+ * @param {object} event Click event on selected list object
+ */
 function updateSpellDetails(spellName, event) {
     setElemActive('activeRow', event);
     selectedSpell.value = constantStore.spells.find(spell => spell.Name === spellName);
 }
 
+/**
+ * Sets the current tab of the modal to the one selected in param event.
+ * @param {string} tab Name of tab to swap to. Initialized in the HTML for the tab. 
+ * @param {object} event Click event to push to setElemActive
+ */
 function selectTab(tab, event) {
     setElemActive('activeTab', event)
     selectedTab.value = tab;
@@ -127,7 +138,7 @@ function selectTab(tab, event) {
 
 .rightCol {
     width: 70%;
-    background-color: lightgray;
+    background-color: var(--color-background);
     display: flex;
     margin-top: auto;
 }
@@ -142,22 +153,28 @@ function selectTab(tab, event) {
     border-radius: 5px 5px 0px 0px;
     color: white;
     font-size: 15px;
-    background-color: RGB(80,50,255);
+    background-color: var(--color-border);
     padding: 5px 10px;
     margin-top: auto;
+    border-bottom: 2px solid var(--color-border);
+}
+
+.tabHeader:hover {
+    color: var(--color-contrast);
 }
 
 .activeTab {
-    background-color: RGB(40, 50, 92);
+    color: var(--color-contrast);
+    border-bottom: 2px solid var(--color-contrast);
 }
 
 .activeRow {
-    background-color: darkgray;
+    background-color: var(--color-border);
 }
 
 .spellModalTab {
     height: 40vh;
-    background-color: lightgray;
+    background-color: var(--color-background);
     width: 100%;
     font-size: 15px;
     overflow-y: auto;
@@ -175,7 +192,7 @@ function selectTab(tab, event) {
 }
 
 .spellModalRow:hover {
-    background-color: gray;
+    background-color: var(--color-border);
 }
 
 .spellDetailsName {
@@ -190,4 +207,4 @@ function selectTab(tab, event) {
 .spellDetailsDesc {
     font-size: 15px;
 }
-</style>../utilities/library.js
+</style>
