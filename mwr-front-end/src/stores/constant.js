@@ -7,6 +7,7 @@ import { defineStore } from 'pinia'
 export const useConstantStore = defineStore('constant', {
     state: () => {
         return {
+            // Define constant stores sub-lists here.
             weaponUpgrades: [],
             metals: [],
             weapons: [],
@@ -18,12 +19,27 @@ export const useConstantStore = defineStore('constant', {
         
     },
     actions: {
+        /**
+         * Get a weapon based on its name
+         * @param {string} name Name of the weapon 
+         * @returns {object} Weapon object to retrieve
+         */
         getWeapon(name) {
             return this.weapons.find(weapon => weapon.name === name);
         },
+        /**
+         * Get a metal object by its name
+         * @param {string} name Name of the metal
+         * @returns {object} Metal object to retrieve
+         */
         getMetal(name) {
             return this.metals.find(metal => metal.name === name);
         },
+        /**
+         * Calcualates and returns bonus damage based on an upgrade list.
+         * @param {array} upgradeList Array of weapon upgrades.
+         * @returns {object} Object containing bonus damage info. Check function for all values.
+         */
         getWeaponBonusDamage(upgradeList) {
             let bonus = {
                 "type": "",
@@ -46,6 +62,12 @@ export const useConstantStore = defineStore('constant', {
             }
             return
         },
+        /**
+         * Calcualates and returns damage for BONUS ACTIONS based on an upgrade list.
+         * Note this is for bonus actions and operates separately from getWeaponBonusDamage
+         * @param {array} upgradeList Array of weapon upgrades.
+         * @returns {object} Object containing bonus action damage info. Check function for all values.
+         */
         getWeaponAttackBonusDamage(upgradeList) {
             let bonus = {
                 "type": "",
@@ -68,6 +90,11 @@ export const useConstantStore = defineStore('constant', {
             }
             return
         },
+        /**
+         * Calculates and returns the custom crit number(s) for a weapon based on upgrades.
+         * @param {array} upgradeList Array of weapon upgrades.
+         * @returns {number} Returns custom weapon crit or 20 if none found.
+         */
         getWeaponCrit(upgradeList) {
             for(let upgrade of upgradeList){
                 let wu = this.weaponUpgrades.find(up => up.name === upgrade.name).bonusDamage;
@@ -80,19 +107,46 @@ export const useConstantStore = defineStore('constant', {
             }
             return 20
         },
+        /**
+         * Get a list of all available weapon upgrades based on the weapon's accepted types.
+         * @param {string} weaponName Name of weapon to check upgrades for. 
+         * @returns {array} List of weapon upgrades applicable for the given weapon.
+         */
         getAvailableWeaponUpgrades(weaponName){
             let acceptedTypes = this.weapons.find(w => w.name === weaponName).acceptedTypes;
             return this.weaponUpgrades.filter(wu => acceptedTypes.includes(wu.type));
         },
+        /**
+         * Getter for a weapon upgrade. Retrieved by name.
+         * @param {string} upgradeName Name of upgrade to retrieve.
+         * @returns {object} Weapon upgrade if found.
+         */
         getWeaponUpgrade(upgradeName) {
             return this.weaponUpgrades.find(wu => wu.name === upgradeName);
         },
+        /**
+         * Retrieves a spell by its name.
+         * @param {string} name Name of the spell to retrieve.
+         * @returns {object} Spell object. See test-data/spells.json for structure.
+         */
         getSpell(name) {
             return this.spells.find(spell => spell.Name === name);
         },
+        /**
+         * Retrieves a spell by its index in the database.
+         * @param {number} index Index of the spell in the JSON list of spells.
+         * @returns {object} Spell object. See test-data/spells.json for structure.
+         */
         getSpellByIndex(index) {
             return this.spells[index];
         },
+        /**
+         * Retrieves a piece of armor based on its base type, piece, and material.
+         * @param {string} baseArmor Base armor value. Brigandine, full plate, etc. 
+         * @param {string} pieceType Piece of the armor. Helmet, chestplate, etc.
+         * @param {string} material Material of armor. Hardened leather, steel, etc.
+         * @returns {object} Armor object. See test-data/armors.json for structure.
+         */
         getArmor(baseArmor, pieceType, material) {
             return this.armors.find(armr => armr.baseArmor === baseArmor && armr.pieceType === pieceType && armr.material === material)
         }

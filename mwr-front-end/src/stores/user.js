@@ -7,6 +7,7 @@ import { defineStore } from 'pinia'
 export const useUserStore = defineStore('user', {
     state: () => {
         return {
+            // Default layout of a user. Will not retroactively change.
             username: '',
             sessionId: '',
             attemptedLogins: 0,
@@ -28,6 +29,10 @@ export const useUserStore = defineStore('user', {
 
     },
     actions: {
+        /**
+         * Sets the user's active tab to new value for changing between.
+         * @param {string} name Name of the new tab
+         */
         setCurrentTab(name){
             this.currentTab = name;
         }

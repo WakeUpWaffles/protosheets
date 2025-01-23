@@ -4,7 +4,8 @@ import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors } from './constant.js'
-import { getUserCampaigns, updateCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign} from './data-objects/campaign.js'
+import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess} from './data-objects/campaign.js'
+import { validateRole } from './functions.js'
 
 
 const httpServer = createServer()
@@ -85,9 +86,14 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on("updateSheet", (state) => {
-    updateSheet(state);
-    socket.to(state.sheetName).volatile.emit("returnSheet", state);
+  socket.on("updateSheet", (state, userId) => {
+    validateRole(userId, state.sheetName, ['Owner', 'DM', 'Edit']).then(res => {
+      if(res){
+        updateSheet(state);
+        socket.to(state.sheetName).volatile.emit("returnSheet", state);
+      }
+    })
+    
   })
 
   socket.on("createSheet", (userId, sheetId) => {
@@ -109,12 +115,21 @@ io.on('connection', (socket) => {
     addUserAccess(userId, sheetId);
   })
 
-  socket.on("removeUserAccess", (userId, sheetId) => {
-    removeUserAccess(userId, sheetId);
+  socket.on("removeUserAccess", (userRemoving, userToRemove, sheetId) => {
+    removeUserAccess(userToRemove, sheetId).then(res => {
+      getUserSheets(userRemoving).then(userSheets => {
+        socket.emit("updateSheetList", userSheets)
+      })
+    });
+    
   })
 
   socket.on("addUserCampaignAccess", (userId, campaignId) => {
-    updateCampaignUserAccess(userId, campaignId);
+    addCampaignUserAccess(userId, campaignId);
+  })
+
+  socket.on("updateUserCampaignAccess", (userId, campaignId, role) => {
+    updateCampaignUserAccess(userId, campaignId, role)
   })
 
   socket.on("removeUserCampaignAccess", (userId, campaignId) => {

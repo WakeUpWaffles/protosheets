@@ -1,0 +1,127 @@
+import { io } from "socket.io-client";
+import { useUserStore } from '@/stores/user';
+import { usePlayerStore } from "../stores/player";
+import { useConstantStore } from "../stores/constant";
+
+let userStore = null;
+let playerStore = null;
+let constantStore = null;
+
+// "undefined" means the URL will be computed from the `window.location` object
+const URL = process.env.NODE_ENV === "production" ? "http://api.protosheets.com" : "http://localhost:3000";
+
+export const socket = io(URL);
+
+var lastUpdateTime = new Date();
+
+let lastUpdateTimeout = null;
+
+socket.on("connect", () => {
+    userStore = useUserStore();
+    playerStore = usePlayerStore();
+    constantStore = useConstantStore();
+
+    // Detect if changes occurring 
+    playerStore.$subscribe((mutation, state) => {
+        // Check if there has been a change in the last 250 ms
+        if(new Date() - lastUpdateTime > 250){
+          // Push update sheet
+          socket.emit("updateSheet", state, userStore.username);
+          // Reset time for update
+          lastUpdateTime = new Date();
+          // Clear active timeout if present
+          clearTimeout(lastUpdateTimeout);
+          // Reset lastUpdateTimeout
+          lastUpdateTimeout = null;
+        // If timeout is null, create new timeout
+        } else if(lastUpdateTimeout == null) {
+          lastUpdateTimeout = setTimeout(function() {
+            // Update sheet & reset time after 3 sec
+            socket.emit("updateSheet", state, userStore.username);
+            lastUpdateTime = new Date();
+          }, 500)
+        }
+    }) 
+    
+    socket.emit("getConstants");
+
+});
+
+socket.on("disconnect", () => {
+
+});
+
+socket.on('loginValid', (userValue, sheetValue) => {
+  localStorage.setItem("username", userValue.username);
+  localStorage.setItem("sessionId", userValue.private.sessionId);
+  const accessSheets = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
+  userStore.$patch({
+    username: userValue.username,
+    sessionId: userValue.private.sessionId,
+    attemptedLogins: 0,
+    sheets: accessSheets
+  })
+});
+
+socket.on('loginInvalid', (username) => {
+  localStorage.setItem("username", '');
+  localStorage.setItem("sessionId", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.log('Login Invalid for ' + username)
+  userStore.attemptedLogins++
+});
+
+socket.on('loginSessionInvalid', (username) => {
+  localStorage.setItem("username", '');
+  localStorage.setItem("sessionId", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+});
+
+socket.on('updateSheetList', (sheetValue) => {
+  const sheetNames = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
+  userStore.$patch({
+    sheets: sheetNames
+  })
+});
+
+socket.on('updateConstants', (constants) => {
+  constantStore.$patch({
+    metals: constants[0],
+    weapons: constants[1],
+    weaponUpgrades: constants[2],
+    spells: constants[3],
+    armors: constants[4]
+  })
+})
+
+socket.on('returnSheet', (data) => {
+  // console.log(data) // DEBUG : Uncomment to console export entire sheet on load.
+  if(
+    data && (
+      JSON.stringify(playerStore.scores) !== JSON.stringify(data.scores) || 
+      JSON.stringify(playerStore.Inventory) !== JSON.stringify(data.Inventory) || 
+      JSON.stringify(playerStore.Backstory) !== JSON.stringify(data.Backstory) ||
+      JSON.stringify(playerStore.Currencies) !== JSON.stringify(data.Currencies) ||
+      JSON.stringify(playerStore.weapons) !== JSON.stringify(data.weapons)||
+      JSON.stringify(playerStore.Spells) !== JSON.stringify(data.Spells) ||
+      JSON.stringify(playerStore.playerInfo) !== JSON.stringify(data.playerInfo) ||
+      JSON.stringify(playerStore.coreInfo) !== JSON.stringify(data.coreInfo) ||
+      JSON.stringify(playerStore.armor) !== JSON.stringify(data.armor)
+    )
+  ){
+    playerStore.$patch(data);
+  }
+})
+
+socket.on('returnCampaigns', (data) => {
+  let tempData = data.map(c => ({...c, 'role': c.accessableBy.find(user => user.user === userStore.username).role}))
+  userStore.$patch({
+    campaigns: tempData
+  })
+})
