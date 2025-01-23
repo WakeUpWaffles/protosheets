@@ -11,7 +11,6 @@ export function validateRole(userId, sheetId, roleNeeded){
     return client.json.get('sheets', {
         path: strPath
     }).then(res => {
-        console.log(res);
         if(!res[0]){
             return false;
         }
