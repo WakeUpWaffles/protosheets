@@ -97,24 +97,25 @@ const attackCalc = computed(() => {
     //attack bonus
     let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
     let modVal = 0;
-    if(baseWeapon.attackType === 'Melee'){
-        // str/dex added to attack
-        if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+
+    if(!props.weapon.attackAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to attack
+            if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+                modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+            }
+        }else if(baseWeapon.attackType === 'Ranged'){
+            // dex added to attack
             modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        }else{
-            modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
         }
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
-    }else if(baseWeapon.attackType === 'Ranged'){
-        // dex added to attack
-        modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
+    }else{
+        modVal += Math.floor((playerStore.scores[props.weapon.attackAbility].score/2) - 5)
+    }
+    // proficiency add
+    if(props.weapon.proficient){
+        modVal += playerStore.proficiencyBonus;
     }
     modVal += props.weapon.bonusAttack;
 
@@ -140,20 +141,25 @@ const staticDamage = computed(() => {
     //additional damage added to roll
     let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
     let modVal = 0;
-    if(baseWeapon.attackType === 'Melee'){
-        // str/dex added to damage
-        if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+
+    if(!props.weapon.damageAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to damage
+            if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+                modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+            }
+            // metal add
+            modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+        }else if (baseWeapon.attackType === 'Ranged'){
+            // dex added to damage
             modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        }else{
-            modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+            // metal add
+            //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
         }
-        // metal add
-        modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-    }else if (baseWeapon.attackType === 'Ranged'){
-        // dex added to damage
-        modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        // metal add
-        //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+    }else{
+        modVal += Math.floor((playerStore.scores[props.weapon.damageAbility].score/2) - 5)
     }
     //additional damage manually added
     modVal += props.weapon.bonusDamage;

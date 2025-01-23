@@ -16,6 +16,8 @@
   let equipped = ref(props.weapon.equipped);
   let bonusAttack = ref(props.weapon.bonusAttack)
   let bonusDamage = ref(props.weapon.bonusDamage)
+  let attackAbility = ref(props.weapon.attackAbility);
+  let damageAbility = ref(props.weapon.damageAbility);
 
   const props = defineProps([
     'weapon'
@@ -68,6 +70,20 @@
     }else if(weapon.count && !hasCount) {
       delete weapon['count']
     }
+    
+    console.log(attackAbility)
+    if(attackAbility.value == "undefined"){
+      delete weapon['attackAbility']
+    }else{
+      weapon.attackAbility = attackAbility;
+    }
+    
+    if(damageAbility.value == "undefined"){
+      delete weapon['damageAbility']
+    }else{
+      weapon.damageAbility = damageAbility;
+    }
+    
 
     // Emit confirm to close the modal.
     emit('confirm');
@@ -116,6 +132,31 @@
       <span>Has count? <input type="checkbox" v-model="hasCount"></span>
       Additional Attack<input v-model="bonusAttack">
       Additional Damage<input v-model="bonusDamage">
+      Attack Ability
+      <div class="custom-select">
+        <select v-model="attackAbility">
+          <option value="undefined">Default</option>
+          <option>Strength</option>
+          <option>Dexterity</option>
+          <option>Constitution</option>
+          <option>Intelligence</option>
+          <option>Wisdom</option>
+          <option>Charisma</option>
+        </select>
+      </div>
+      Damage Ability
+      <div class="custom-select">
+        <select v-model="damageAbility">
+          <option value="undefined">Default</option>
+          <option>Strength</option>
+          <option>Dexterity</option>
+          <option>Constitution</option>
+          <option>Intelligence</option>
+          <option>Wisdom</option>
+          <option>Charisma</option>
+        </select>
+      </div>
+
       <button @click="editWeapon()">
         Confirm
       </button>
