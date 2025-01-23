@@ -76,6 +76,42 @@ function getMetalDesc(){
 }
 
 /**
+ * Used to take full ability name and convert to shorthand
+ */
+const abilityMap = {
+    'Strength': 'STR',
+    'Dexterity': 'DEX',
+    'Constitution': 'CON',
+    'Intelligence': 'INT',
+    'Wisdom': 'WIS',
+    'Charisma': 'CHA'
+}
+
+/**
+ * Gets the name of the attack type if it is not default
+ * @return {string} Shorthand ability + Attack
+ */
+function getAttackTypeName(){
+    if(props.weapon.attackAbility){
+        return abilityMap[props.weapon.attackAbility] + ' Attack'
+    }else{
+        return ''
+    }
+}
+
+/**
+ * Gets the name of the damage type if it is not default
+ * @return {string} Shorthand ability + Damage
+ */
+function getDamageTypeName(){
+    if(props.weapon.damageAbility){
+        return abilityMap[props.weapon.damageAbility] + ' Damage'
+    }else{
+        return ''
+    }
+}
+
+/**
  * Retrieves the crit value of the weapon
  * critValue defined below as constant.
  * @return {string} Formatted output of crit.
@@ -97,24 +133,25 @@ const attackCalc = computed(() => {
     //attack bonus
     let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
     let modVal = 0;
-    if(baseWeapon.attackType === 'Melee'){
-        // str/dex added to attack
-        if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+
+    if(!props.weapon.attackAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to attack
+            if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+                modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+            }
+        }else if(baseWeapon.attackType === 'Ranged'){
+            // dex added to attack
             modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        }else{
-            modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
         }
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
-    }else if(baseWeapon.attackType === 'Ranged'){
-        // dex added to attack
-        modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        // proficiency add
-        if(props.weapon.proficient){
-            modVal += playerStore.proficiencyBonus;
-        }
+    }else{
+        modVal += Math.floor((playerStore.scores[props.weapon.attackAbility].score/2) - 5)
+    }
+    // proficiency add
+    if(props.weapon.proficient){
+        modVal += playerStore.proficiencyBonus;
     }
     modVal += props.weapon.bonusAttack;
 
@@ -140,20 +177,25 @@ const staticDamage = computed(() => {
     //additional damage added to roll
     let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
     let modVal = 0;
-    if(baseWeapon.attackType === 'Melee'){
-        // str/dex added to damage
-        if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+
+    if(!props.weapon.damageAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to damage
+            if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
+                modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+            }
+            // metal add
+            modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+        }else if (baseWeapon.attackType === 'Ranged'){
+            // dex added to damage
             modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        }else{
-            modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
+            // metal add
+            //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
         }
-        // metal add
-        modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-    }else if (baseWeapon.attackType === 'Ranged'){
-        // dex added to damage
-        modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        // metal add
-        //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+    }else{
+        modVal += Math.floor((playerStore.scores[props.weapon.damageAbility].score/2) - 5)
     }
     //additional damage manually added
     modVal += props.weapon.bonusDamage;
@@ -197,6 +239,8 @@ const equipped = computed(() => {
             <div class="wepAttrBox selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
             <div class="wepAttrBox selectable itemUnequipped" v-if="!equipped" @click="setEquipped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
+            <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
+            <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">
                 <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
             </template>
