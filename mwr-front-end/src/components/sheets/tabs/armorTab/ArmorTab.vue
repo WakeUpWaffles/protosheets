@@ -34,6 +34,11 @@ const currentAP = computed(() => {
         val += Math.ceil(val * .1);
     }
 
+    if(playerStore.armorApMod){
+        val += Number(playerStore.armorApMod)
+    }
+
+
     return val;
 })
 
@@ -69,6 +74,9 @@ const currentAC = computed(() => {
     let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
     
     let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
+    if(ac && playerStore.armorAcMod){
+        ac += Number(playerStore.armorAcMod)
+    }
     return ac ? ac : 0;
 })
 
@@ -103,8 +111,16 @@ function updateEquipped(baseArmor, pieceType, material){
     <div id="armorTab" class="tab flexRow">
         <!-- TODO: Hide a section if there is no armor selected in it to remove the floating headers. -->
         <div class="armorPiecesSection tab flexCol">
-            <div class="row">
+            <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
                 <button class="buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addArmorModal.open">Add Armor</button>
+                <div>
+                    <div><input class="crit" style="width: 80px;" v-model="playerStore.armorAcMod" :disabled="userStore.currentSheet.role === 'Read'" type="text"></div>
+                    <div style="font-size: 15px;">AC Mod</div>
+                </div>
+                <div>
+                    <div><input class="crit" style="width: 80px;" v-model="playerStore.armorApMod" :disabled="userStore.currentSheet.role === 'Read'" type="text"></div>
+                    <div style="font-size: 15px;">AP Mod</div>
+                </div>
                 <span class="armorStatsOverview">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
             </div>
             <div class="outline">
