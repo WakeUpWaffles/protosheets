@@ -28,7 +28,7 @@ function changeSlotCount(count) {
 <template>
     <div class="spellSlotTracker flexCol">
         <div class="row centered">
-            <span class="spellSlotLevel">{{ this.level }} Level</span>
+            <span class="spellSlotLevel">{{ level }} Level</span>
         </div>
         <div class="row centered">
             <span class="spellSlotCount">{{ spellStore["used"] }} / <input :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spellStore.slots"></span>
