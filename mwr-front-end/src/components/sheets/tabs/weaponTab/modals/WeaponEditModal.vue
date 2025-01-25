@@ -71,7 +71,6 @@
       delete weapon['count']
     }
     
-    console.log(attackAbility)
     if(attackAbility.value == "undefined"){
       delete weapon['attackAbility']
     }else{

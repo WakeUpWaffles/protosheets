@@ -186,8 +186,6 @@ const staticDamage = computed(() => {
             }else{
                 modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
             }
-            // metal add
-            modVal += constantStore.getMetal(props.weapon.metal).damageBonus
         }else if (baseWeapon.attackType === 'Ranged'){
             // dex added to damage
             modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
@@ -197,6 +195,8 @@ const staticDamage = computed(() => {
     }else{
         modVal += Math.floor((playerStore.scores[props.weapon.damageAbility].score/2) - 5)
     }
+    // metal add
+    modVal += constantStore.getMetal(props.weapon.metal).damageBonus
     //additional damage manually added
     modVal += props.weapon.bonusDamage;
 
