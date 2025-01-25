@@ -1,43 +1,61 @@
 <script setup>
-import { computed, watch, onMounted } from 'vue';
-import ScoreBox from './components/molecule/ScoreBox.vue';
+import { computed } from 'vue';
+import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { socket } from "@/socket";
-import SheetList from './components/molecule/SheetList.vue';
-import SheetTabList from './components/molecule/SheetTabList.vue';
-import TextEditor from './components/atom/TextEditor.vue';
-import GearTab from './components/molecule/GearTab.vue';
-import WeaponTab from './components/molecule/WeaponTab.vue';
-import ArmorTab from './components/molecule/ArmorTab.vue';
-import SpellsTab from './components/molecule/SpellsTab.vue';
+import { socket } from "@/utilities/socket";
+import SheetList from '@/components/sheets/hud/topBar/parts/SheetList.vue'
+import SheetTabList from '@/components/sheets/hud/topBar/parts/SheetTabList.vue';
+import TextEditor from './components/sheets/tabs/detailTab/TextEditor.vue';
+import GearTab from '@/components/sheets/tabs/gearTab/GearTab.vue';
+import WeaponTab from '@/components/sheets/tabs/weaponTab/WeaponTab.vue';
+import ArmorTab from '@/components/sheets/tabs/armorTab/ArmorTab.vue';
+import SpellsTab from '@/components/sheets/tabs/spellTab/SpellsTab.vue';
 import { ModalsContainer } from 'vue-final-modal';
-import HomePage from './components/molecule/HomePage.vue';
-import EditCharacterInfoModal from './components/modal/EditCharacterInfoModal.vue';
-import { useModal } from 'vue-final-modal';
-import PlayerInfo from './components/molecule/PlayerInfo.vue';
-import MainTrackersField from './components/atom/MainTrackersField.vue';
-import TrackersBar from './components/molecule/TrackersBar.vue';
-
+import HomePage from './components/homePage/HomePage.vue';
+import TrackersBar from './components/sheets/hud/tracker/TrackersBar.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
-// socket.emit("connectToSheet", userStore.username, userStore.sessionId, "", userStore.sheets[0]);
 
+// Establish blank defaults
 let username = "";
 let password = "";
 
+/**
+ * Emits login to catch in socket.js with inputted username and password
+ */
 function login(){
   socket.emit("login", username, password);
-  
 }
 
+/**
+ * Logs out the user. Sets local storage to blank values and emits logout to socket.js
+ * Sets userStore to blank values.
+ */
 function logout(){
   localStorage.setItem("username", "");
   localStorage.setItem("sessionId", "");
   socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
+  userStore.$patch({
+      username: '',
+      sessionId: '',
+      attemptedLogins: 0,
+      currentCampaign: '',
+      currentSheet: '',
+      sheets: [
+      ],
+      campaigns: [
+      ],
+      campaignSheets: [
+
+      ],
+      currentTab: 'weapons',
+      gearItemMove: '',
+      gearItemList: []
+  })
 }
 
 const hasSessionId = computed(() => {
@@ -47,11 +65,6 @@ const hasSessionId = computed(() => {
 const currentTab = computed(() => {
   return userStore.currentTab;
 })
-
-function updateBackstory(newContent, oldContent, source){
-  playerStore.Backstory = newContent;
-}
-
 
 </script>
 
@@ -123,9 +136,9 @@ function updateBackstory(newContent, oldContent, source){
           </div>
 
           <!-- Pets Tab -->
-          <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
+          <!-- <div id="sheetTabPets" class='centerColContentTab' v-if="currentTab === 'pets' && playerStore.proficiencyBonus !== NaN">
             Pets Tab
-          </div>
+          </div> -->
           
           <!-- Details Tab -->
           <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
@@ -138,7 +151,6 @@ function updateBackstory(newContent, oldContent, source){
           </div> -->
         </div>
       </div>
-
     </main>
   </div>
   <ModalsContainer />
