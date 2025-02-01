@@ -1,25 +1,42 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { reactive } from 'vue';
+import { useConstantStore } from '@/stores/constant';
+import { reactive, ref} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
 import { useModal } from 'vue-final-modal';
 import AddSpellModal from './modals/AddSpellModal.vue';
+import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const constantStore = useConstantStore();
 
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
+let selectedItem = ref('BLANK')
 const addSpellModal = useModal({
-  component: AddSpellModal,
+  component: GenericModalLayout,
   attrs: {
+    title: 'Test',
+    content: constantStore.spells,
+    tabs: ['Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
+    tabFilter: 'Level',
+    'v-model': selectedItem,
     onConfirm() {
       addSpellModal.close()
     },
+    onItemClick(event, name) {
+        console.log('outComponent', name);
+        selectedItem.value = name;
+        console.log('selectedItem', selectedItem.value)
+    }
   },
+  slots: {
+    default: '<h1>TEST ' + selectedItem.value + '</h1>'
+  }
 })
 
 /**
