@@ -16,7 +16,47 @@ const constantStore = useConstantStore();
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
-let selectedItem = ref('BLANK')
+let selectedSpell = ref('')
+let selectedSpellDesc = ref('')
+function getSelectedSpellDesc(){
+    return `
+        <div class="row">
+            <span class="spellDetailsName">${ selectedSpell.value.Name }</span>
+            <span class="spellDetailsSrc">${ selectedSpell.value.Source } pg. ${ selectedSpell.value.Page }</span>
+        </div>
+        <div class="row">
+            <span>Casting Time: ${ selectedSpell.value["Casting Time"] }</span>
+        </div>
+        <div class="row">
+            <span>Duration: ${ selectedSpell.value["Duration"] }</span>
+        </div>
+        <div class="row">
+            <span>Range: ${ selectedSpell.value["Range"] }</span>
+        </div>
+        <div class="row">
+            <span>Components: ${ selectedSpell.value["Components"] }</span>
+        </div>
+        <div class="row">
+            <span>Classes: ${ selectedSpell.value["Classes"] }</span>
+        </div>
+    ` + (selectedSpell.value['Optional/Variant Classes'] != '' ? `
+        <div class="row">
+            <span>Optional/Variant Classes: ${ selectedSpell.value["Optional/Variant Classes"] }</span>
+        </div>
+    ` : '') + `
+        <div class="row">
+           <span class="spellDetailsDesc">${ selectedSpell.value["Text"] }</span>
+        </div>
+    ` + (selectedSpell.value['At Higher Levels'] != '' ? `
+        <div class="row">
+            <span class="spellDetailsDesc">At Higher Levels: ${ selectedSpell.value['At Higher Levels'] }</span>
+        </div>
+    ` : '')
+        
+        
+        
+    
+}
 const addSpellModal = useModal({
   component: GenericModalLayout,
   attrs: {
@@ -24,18 +64,16 @@ const addSpellModal = useModal({
     content: constantStore.spells,
     tabs: ['Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
     tabFilter: 'Level',
-    'v-model': selectedItem,
+    selected: selectedSpell,
+    selectedDesc: selectedSpellDesc,
     onConfirm() {
-      addSpellModal.close()
+        playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
+        addSpellModal.close()
     },
     onItemClick(event, name) {
-        console.log('outComponent', name);
-        selectedItem.value = name;
-        console.log('selectedItem', selectedItem.value)
+        selectedSpell.value = constantStore.spells.find(spell => spell.Name === name);
+        selectedSpellDesc.value = getSelectedSpellDesc();
     }
-  },
-  slots: {
-    default: '<h1>TEST ' + selectedItem.value + '</h1>'
   }
 })
 

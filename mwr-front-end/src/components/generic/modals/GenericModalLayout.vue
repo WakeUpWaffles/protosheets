@@ -8,13 +8,12 @@ import { setElemActive } from '@/utilities/library.js';
 const playerStore = usePlayerStore();
 const constantStore = useConstantStore();
 
-const props = defineProps(['title', 'content', 'tabs', 'tabFilter'])
+const props = defineProps(['title', 'content', 'tabs', 'tabFilter', 'selected', 'selectedDesc'])
 const emit = defineEmits([
     'confirm',
     'itemClick'
 ])
 
-let selectedItem = ref('');
 let selectedTab = ref(props.tabs[0]);
 const tabList = computed(() => props.content.filter((item) => item[props.tabFilter] === selectedTab.value));
 
@@ -35,9 +34,15 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
  */
  function updateItemDetails(itemName, event) {
     setElemActive('activeRow', event);
-    console.log('inComponent', itemName);
     emit('itemClick', event, itemName)
-    selectedItem.value = props.content.find(item => item === itemName);
+}
+
+/**
+ * Adds a new spell to the playerStore via its level and name. See playerStore.addSpell()
+ * TODO: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
+ */
+ function addItem(){
+    emit('confirm');
 }
     
 </script>
@@ -76,8 +81,7 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
                 </div>
             </div>
             <div class="rightCol">
-                <div class="spellDetails" v-if="selectedItem != ''">
-                    <slot></slot>
+                <div class="spellDetails" v-if="props.selected != ''" v-html="props.selectedDesc">
                 </div>
                 <!-- <div class="row">
                         <span class="spellDetailsName">{{ selectedItem.Name }}</span>
@@ -110,7 +114,7 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
             </div>
         </div>
         <div class="row centered">
-            <button @click="addSpell()">
+            <button @click="addItem()">
             Confirm
             </button>
         </div>
