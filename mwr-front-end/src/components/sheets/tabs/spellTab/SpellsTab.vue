@@ -16,6 +16,8 @@ const constantStore = useConstantStore();
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
+
+
 let selectedSpell = ref('')
 let selectedSpellDesc = ref('')
 function getSelectedSpellDesc(){
@@ -52,15 +54,11 @@ function getSelectedSpellDesc(){
             <span class="spellDetailsDesc">At Higher Levels: ${ selectedSpell.value['At Higher Levels'] }</span>
         </div>
     ` : '')
-        
-        
-        
-    
 }
 const addSpellModal = useModal({
   component: GenericModalLayout,
   attrs: {
-    title: 'Test',
+    title: 'Add Spell',
     content: constantStore.spells,
     tabs: ['Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
     tabFilter: 'Level',

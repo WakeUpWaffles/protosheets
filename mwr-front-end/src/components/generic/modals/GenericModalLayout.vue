@@ -3,7 +3,7 @@ import { VueFinalModal } from 'vue-final-modal';
 import { computed, ref, watch } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 import { useConstantStore } from '@/stores/constant';
-import { setElemActive } from '@/utilities/library.js';
+import { sanitize, setElemActive } from '@/utilities/library.js';
 
 const playerStore = usePlayerStore();
 const constantStore = useConstantStore();
@@ -28,8 +28,8 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
 }
 
 /**
- * Updates the spell details panel to show the information relevant to the spell. Toggles the 'selected' spell in the list
- * @param {string} spellName Name of the spell to pull information about
+ * Updates the item details panel to show the information relevant to the item. Toggles the 'selected' item in the list
+ * @param {string} itemName Name of the item to pull information about
  * @param {object} event Click event on selected list object
  */
  function updateItemDetails(itemName, event) {
@@ -38,8 +38,8 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
 }
 
 /**
- * Adds a new spell to the playerStore via its level and name. See playerStore.addSpell()
- * TODO: Add value of "unlocked" variable in a spell list to see if displaying tracker is needed.
+ * Adds a new item to the playerStore via its level and name. See playerStore.addSpell()
+ * TODO: Add value of "unlocked" variable in a item list to see if displaying tracker is needed.
  */
  function addItem(){
     emit('confirm');
@@ -57,23 +57,13 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
         <h1>{{props.title}}</h1>
         <div v-for="tab in props.tabs" class="row tabHeaderRow">
             <div class="tabHeader selectable" @click="selectTab(tab, $event)">{{ tab }}</div>
-            <!-- <div class="tabHeader selectable activeTab" @click="selectTab('Cantrip', $event)">Cantrip</div>
-            <div class="tabHeader selectable" @click="selectTab('1st', $event)">1st</div>
-            <div class="tabHeader selectable" @click="selectTab('2nd', $event)">2nd</div>
-            <div class="tabHeader selectable" @click="selectTab('3rd', $event)">3rd</div>
-            <div class="tabHeader selectable" @click="selectTab('4th', $event)">4th</div>
-            <div class="tabHeader selectable" @click="selectTab('5th', $event)">5th</div>
-            <div class="tabHeader selectable" @click="selectTab('6th', $event)">6th</div>
-            <div class="tabHeader selectable" @click="selectTab('7th', $event)">7th</div>
-            <div class="tabHeader selectable" @click="selectTab('8th', $event)">8th</div>
-            <div class="tabHeader selectable" @click="selectTab('9th', $event)">9th</div> -->
         </div>
         <div class="row centered">
             <div class="leftCol">
                 <div class="row centered">
-                    <div class="spellModalTab">
+                    <div class="itemModalTab">
                         <template v-for="item in tabList" :key="item.Name">
-                            <div class="spellModalRow selectable" @click="updateItemDetails(item.Name, $event)">
+                            <div class="itemModalRow selectable" @click="updateItemDetails(item.Name, $event)">
                                 {{ item.Name }}
                             </div>
                         </template>
@@ -81,36 +71,8 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
                 </div>
             </div>
             <div class="rightCol">
-                <div class="spellDetails" v-if="props.selected != ''" v-html="props.selectedDesc">
+                <div class="itemDetails" v-if="props.selected != ''" v-html="sanitize(props.selectedDesc)">
                 </div>
-                <!-- <div class="row">
-                        <span class="spellDetailsName">{{ selectedItem.Name }}</span>
-                        <span class="spellDetailsSrc">{{ selectedItem.Source }} pg. {{ selectedItem.Page }}</span>
-                    </div>
-                    <div class="row">
-                        <span>Casting Time: {{ selectedItem["Casting Time"] }}</span>
-                    </div>
-                    <div class="row">
-                        <span>Duration: {{ selectedItem["Duration"] }}</span>
-                    </div>
-                    <div class="row">
-                        <span>Range: {{ selectedItem["Range"] }}</span>
-                    </div>
-                    <div class="row">
-                        <span>Components: {{ selectedItem["Components"] }}</span>
-                    </div>
-                    <div class="row">
-                        <span>Classes: {{ selectedItem["Classes"] }}</span>
-                    </div>
-                    <div class="row" v-if="selectedItem['Optional/Variant Classes'] != ''">
-                        <span>Optional/Variant Classes: {{ selectedItem["Optional/Variant Classes"] }}</span>
-                    </div>
-                    <div class="row">
-                        <span class="spellDetailsDesc">{{ selectedItem["Text"] }}</span>
-                    </div>
-                    <div class="row" v-if="selectedItem['At Higher Levels'] != ''">
-                        <span class="spellDetailsDesc">At Higher Levels: {{ selectedItem['At Higher Levels'] }}</span>
-                    </div> -->
             </div>
         </div>
         <div class="row centered">
@@ -172,7 +134,7 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
     background-color: var(--color-border);
 }
 
-.spellModalTab {
+.itemModalTab {
     height: 40vh;
     background-color: var(--color-background);
     width: 100%;
@@ -180,7 +142,7 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
     overflow-y: auto;
 }
 
-.spellDetails {
+.itemDetails {
     width: 100%;
     height: 40vh;
     overflow-y: auto;
@@ -191,20 +153,20 @@ const tabList = computed(() => props.content.filter((item) => item[props.tabFilt
     }
 }
 
-.spellModalRow:hover {
+.itemModalRow:hover {
     background-color: var(--color-border);
 }
 
-.spellDetailsName {
+.itemDetailsName {
     font-size: 24px;
 }
 
-.spellDetailsSrc {
+.itemDetailsSrc {
     font-size: 15px;
     margin-left: auto;
 }
 
-.spellDetailsDesc {
+.itemDetailsDesc {
     font-size: 15px;
 }
 </style>
