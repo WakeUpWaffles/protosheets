@@ -119,6 +119,10 @@ socket.on('returnSheet', (data) => {
   }
 })
 
+socket.on('appendConstant', (type, data) => {
+    constantStore[type].push(data)
+})
+
 socket.on('returnCampaigns', (data) => {
   let tempData = data.map(c => ({...c, 'role': c.accessableBy.find(user => user.user === userStore.username).role}))
   userStore.$patch({

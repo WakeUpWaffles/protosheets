@@ -8,6 +8,8 @@ import SpellRow from './parts/SpellRow.vue';
 import { useModal } from 'vue-final-modal';
 import AddSpellModal from './modals/AddSpellModal.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import { socket } from "@/utilities/socket";
+import { getRandomInt } from '../../../../utilities/library';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -88,10 +90,29 @@ function changePrepCount(val, level) {
     }
 }
 
+
+function tempAddSpellFunction(){
+    socket.emit('newSpell', {
+        'Name': 'Test-' + getRandomInt(1000),
+        'Source': 'Urban',
+        'Page': 'N/A',
+        'Level': '9th',
+        'Casting Time': 'Action',
+        'Duration': getRandomInt(30) + ' minutes',
+        'School': 'Yo Mama',
+        'Range': '69ft',
+        "Components": 'V, S',
+        "Classes": 'Bard',
+        "Optional/Variant Classes": '',
+        'Text': 'Test Test Test'
+    })
+}
+
 </script>
 
 <template>
     <div id="spellsTab" class="tab flexCol">
+        <button @click="tempAddSpellFunction()">Test Add Spell</button>
         <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
             <div class="spellStat">
                 <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.abilityMod"></div>
