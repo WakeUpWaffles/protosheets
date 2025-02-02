@@ -2,6 +2,8 @@ import { io } from "socket.io-client";
 import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "../stores/player";
 import { useConstantStore } from "../stores/constant";
+import { getToast } from "./library";
+
 
 let userStore = null;
 let playerStore = null;
@@ -48,8 +50,12 @@ socket.on("connect", () => {
 });
 
 socket.on("disconnect", () => {
-
+  getToast().error('Disconnected from Server');
 });
+
+socket.on("reconnect", () => {
+  getToast.success('Reconnected to Server');
+})
 
 socket.on('loginValid', (userValue, sheetValue) => {
   localStorage.setItem("username", userValue.username);
@@ -61,6 +67,7 @@ socket.on('loginValid', (userValue, sheetValue) => {
     attemptedLogins: 0,
     sheets: accessSheets
   })
+  
 });
 
 socket.on('loginInvalid', (username) => {

@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, watch, inject } from 'vue';
 import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
@@ -14,9 +14,12 @@ import SpellsTab from '@/components/sheets/tabs/spellTab/SpellsTab.vue';
 import { ModalsContainer } from 'vue-final-modal';
 import HomePage from './components/homePage/HomePage.vue';
 import TrackersBar from './components/sheets/hud/tracker/TrackersBar.vue';
+import { storeToRefs } from 'pinia';
+
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const { currentCampaign } = storeToRefs(userStore);
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
 
@@ -64,6 +67,14 @@ const hasSessionId = computed(() => {
 
 const currentTab = computed(() => {
   return userStore.currentTab;
+})
+
+watch(currentCampaign, (newVal, oldVal)=> {
+  if(newVal){
+    getToast().success('Connected to Campaign: ' + newVal, {
+      duration: 1500
+    })
+  }
 })
 
 </script>

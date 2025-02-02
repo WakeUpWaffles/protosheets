@@ -1,4 +1,5 @@
 import DOMPurify from 'dompurify';
+import { useToast } from 'vue-toast-notification';
 
 /**
  * Sets an element's class to activeClass, removing the class from all other elements
@@ -34,4 +35,19 @@ This function ensures that only safe, self-closing tags remain in the output.
 */
 export function sanitize(html){
     return DOMPurify.sanitize(html);
+}
+
+let toast = undefined
+/**
+ * Singleton to use the vue toast notification across the app
+ * @returns {ToastPluginApi} used to display toast messages
+ */
+export function getToast(){
+    if(!toast){
+        toast = useToast({
+            position: 'top-right',
+            duration: 0
+        })
+    }
+    return toast;
 }
