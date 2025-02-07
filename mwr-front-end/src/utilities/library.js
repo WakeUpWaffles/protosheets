@@ -1,3 +1,6 @@
+import DOMPurify from 'dompurify';
+import { useToast } from 'vue-toast-notification';
+
 /**
  * Sets an element's class to activeClass, removing the class from all other elements
  * already using it. Element determined by event.target
@@ -21,4 +24,30 @@ export function setElemActive(activeClass, event) {
  */
 export function getRandomInt(max) {
     return Math.floor(Math.random() * max);
+}
+
+/**
+Sanitize an HTML string by removing potentially unsafe content.
+This function ensures that only safe, self-closing tags remain in the output.
+@param {String} html - The HTML document to be cleaned
+@returns {String} A sanitized version of the input HTML with harmful elements removed.
+              If an invalid or non-HTML string is passed, it will automatically be converted to HTML before processing.
+*/
+export function sanitize(html){
+    return DOMPurify.sanitize(html);
+}
+
+let toast = undefined
+/**
+ * Singleton to use the vue toast notification across the app
+ * @returns {ToastPluginApi} used to display toast messages
+ */
+export function getToast(){
+    if(!toast){
+        toast = useToast({
+            position: 'top-right',
+            duration: 0
+        })
+    }
+    return toast;
 }

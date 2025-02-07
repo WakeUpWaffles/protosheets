@@ -6,12 +6,12 @@ import { useUserStore } from '@/stores/user'
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
 
-// Create const of the # of skill proficiencies to divide into 2 columns when displaying
-const proficienciesLength = Object.keys(playerStore.scores[props.title].proficiencies).length;
-
 const props = defineProps([
   'title'
 ])
+
+// Create const of the # of skill proficiencies to divide into 2 columns when displaying
+const proficienciesLength = Object.keys(playerStore.scores[props.title].proficiencies).length;
 
 /**
  * Calculate the modifier score for the core stat for *display*
