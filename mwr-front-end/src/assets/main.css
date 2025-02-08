@@ -2,7 +2,7 @@
 @import 'quill/dist/quill.snow.css';
 @import url("https://css.gg/css");
 @import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
-@import 'vue-toast-notification/dist/theme-default.css'
+@import 'vue-toast-notification/dist/theme-default.css';
 
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
