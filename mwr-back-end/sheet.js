@@ -8,7 +8,7 @@ await client.connect();
 
 
 export function getSheet(userId, sheetId) {
-    let strPath = '$[?(@.sheetName == "' + sheetId + '")]'
+    let strPath = '$[?(@.id == "' + sheetId + '")]'
     return client.json.get('sheets', {
         path: strPath
     });
@@ -24,7 +24,7 @@ export function getUserSheets(userId){
 }
 
 export function updateSheet(newSheet){
-    let strPath = '$[?(@.sheetName == "' + newSheet.sheetName + '")]'
+    let strPath = '$[?(@.id == "' + newSheet.id + '")]'
     return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(newSheet)]).then(res => {
         if(res == 'OK'){
             return true;
@@ -37,10 +37,11 @@ export function updateSheet(newSheet){
 }
 
 
-export function addSheet(userId, sheetId) {
+export function addSheet(userId, sheetId, sheetName) {
     console.log("adding", sheetId);
     let blankSheet = {
-        "sheetName": sheetId,
+        "id": sheetId,
+        "sheetName": sheetName,
         "coreInfo": {
             "hp": 0,
             "maxHP": 0,
@@ -224,11 +225,11 @@ export function addSheet(userId, sheetId) {
 }
 
 export function addUserAccess(userId, sheetId, role) {
-    client.json.ARRAPPEND('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy', {'user': userId, 'role': role}).then(result => {
+    client.json.ARRAPPEND('sheets', '$[?(@.id == "' + sheetId + '")].accessableBy', {'user': userId, 'role': role}).then(result => {
         
     });
 }
 
 export function removeUserAccess(userId, sheetId) {
-    return client.json.DEL('sheets', '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]')
+    return client.json.DEL('sheets', '$[?(@.id == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]')
 }

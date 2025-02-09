@@ -13,7 +13,7 @@
   let newSheet = ''
 
   // Pull in sheets from the userStore based on username
-  socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheetName);
+  //socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheetName);
 
   /**
    * Emits addUserCampaignAccess from the modal and adds the var newUser to the campaign's accessible user list.

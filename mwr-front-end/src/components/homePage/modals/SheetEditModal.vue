@@ -26,7 +26,7 @@ import { onMounted } from 'vue';
    */
   function addUser(){
     playerStore.accessableBy.push({'user': newUser, 'role': 'Read'});
-    socket.emit("addUserAccess", newUser, playerStore.sheetName);
+    socket.emit("addUserAccess", newUser, playerStore.id);
   }
 
   /**
@@ -36,7 +36,7 @@ import { onMounted } from 'vue';
    */
   function removeUser(user) {
     playerStore.accessableBy = playerStore.accessableBy.filter(u => u.user !== user.user);
-    socket.emit("removeUserAccess", userStore.username, user.user, playerStore.sheetName);
+    socket.emit("removeUserAccess", userStore.username, user.user, playerStore.id);
     if(userStore.username === user.user){
       emit('confirm');
     }

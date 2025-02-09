@@ -7,7 +7,7 @@ await client.connect();
 
 export function validateRole(userId, sheetId, roleNeeded){
     //.accessableBy[?(@.user == "' + userId + '")]
-    let strPath = '$[?(@.sheetName == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]'
+    let strPath = '$[?(@.id == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]'
     return client.json.get('sheets', {
         path: strPath
     }).then(res => {

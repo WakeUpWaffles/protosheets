@@ -12,6 +12,7 @@ export const usePlayerStore = defineStore('player', {
              * Definition of what a player actually is. Will only affect new sheets
              * moving forward unless modified elsewhere.
              */
+            id: '',
             sheetName: '',
             coreInfo: {},
             playerInfo: [],
