@@ -26,6 +26,32 @@ export function getRandomInt(max) {
     return Math.floor(Math.random() * max);
 }
 
+
+function checkValueInList(list, checkValue, id){
+    return list.some(entry => entry[checkValue] === id);
+}
+
+/**
+ * 
+ * Generates a unique identifier based on a prefix and random characters,
+ * ensuring it doesn't match any values in a check list if specified.
+ * 
+ * @param {string} prefix - An optional string prefix for the ID.
+ * @param {list} checkAgainst - An optional array of values to ensure the generated ID doesn't match.
+ * @param {string} checkValue - An optional value to exclude from random generation part, does nothing if checkAgainst is not specified.
+ * @returns {string} A unique identifier combining the prefix and a random hex string.
+ */
+export function getNewId(prefix="", checkAgainst=[], checkValue=""){
+    let id = "";
+    do{
+        id = prefix + Math.random().toString(16).slice(prefix.length);
+    }while(checkAgainst &&                                                      //no need to check if there is nothing wanted to check against
+        ((checkValue && checkValueInList(checkAgainst, checkValue, id)) ||      //if wanted to check against list of objects
+        (!checkValue && checkAgainst.includes(id))                              //if wanted to check against list of strings
+    ))
+    return id
+}
+
 /**
 Sanitize an HTML string by removing potentially unsafe content.
 This function ensures that only safe, self-closing tags remain in the output.

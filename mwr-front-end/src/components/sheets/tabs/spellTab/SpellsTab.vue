@@ -9,7 +9,7 @@ import { useModal } from 'vue-final-modal';
 import AddSpellModal from './modals/AddSpellModal.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { socket } from "@/utilities/socket";
-import { getRandomInt } from '../../../../utilities/library';
+import { getNewId, getRandomInt } from '../../../../utilities/library';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -93,7 +93,7 @@ function changePrepCount(val, level) {
 
 function tempAddSpellFunction(){
     socket.emit('newSpell', {
-        'Name': 'Test-' + getRandomInt(1000),
+        'Name': getNewId('test'),
         'Source': 'Urban',
         'Page': 'N/A',
         'Level': '9th',

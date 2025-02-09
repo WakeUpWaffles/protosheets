@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getRandomInt } from '../utilities/library.js'
+import { getNewId, getRandomInt } from '../utilities/library.js'
 
 // You can name the return value of `defineStore()` anything you want,
 // but it's best to use the name of the store and surround it with `use`
@@ -82,7 +82,6 @@ export const usePlayerStore = defineStore('player', {
         /**
          * Adds a new item to the player's inventory in a specific container.
          * No params optional.
-         * TODO Needs to be reworked as part of the ID-rework.
          * @param {string} containerId ID of the container for the item to go to
          * @param {string} itemName Name of the item
          * @param {number} count Count of the item
@@ -90,30 +89,9 @@ export const usePlayerStore = defineStore('player', {
          * @param {string} notes Notes for item. Defaults to blank.
          */
         addItem(containerId, itemName, count, weight, notes='') {
-            let idExists = true;
-            // TODO Rework ID system for containers and items to make them error proof.
-            // TODO Duplicate ID checking needs to be handled in a function on its own.
-            let newId = containerId + '-' + getRandomInt(9999);
-            // While loop to check through all container's IDs.
-            while(idExists && (this.Inventory.length > 0)) {
-                for(let container of this.Inventory) {
-                    if(container.items.length > 0) { // Prevent infinite loop
-                        for(let item of container.items) {
-                            // First item to fail the check, swap the var and quit.
-                            if(item.id != newId) {
-                                idExists = false;
-                                break;
-                            }
-                        }
-                    } else { 
-                        idExists = false;
-                        break;
-                    }
-                }
-            }
             // Push new item to the container
             this.Inventory.find(cont => cont.id === containerId).items.push({
-                id: newId,
+                id: getNewId('item', this.Inventory.find(cont => cont.id === containerId).items, "id"),
                 name: itemName,
                 count: Number(count),
                 weight: Number(weight),
@@ -122,28 +100,13 @@ export const usePlayerStore = defineStore('player', {
         },
         /**
          * Add a new container to the player.
-         * TODO Needs rework as part of the ID reworks.
          * @param {string} container Name of the container.
          * @param {number} capacity Max weight capacity of the container.
          */
         addContainer(container, capacity){
-            let idExists = true;
-            // TODO Rework ID system for containers and items to make them error proof.
-            // TODO Duplicate ID checking needs to be handled in a function on its own.
-            let newId = this.sheetName + '-' + getRandomInt(9999);
-            // While loop to check through all container's IDs.
-            while(idExists && (this.Inventory.length > 0)) {
-                for(let container of this.Inventory) {
-                    // First container to fail the check, swap the var and quit.
-                    if(container.id != newId) {
-                        idExists = false;
-                        break;
-                    }
-                }
-            }
             // Add the new container to the inventory.
             this.Inventory.push({
-                id: newId,
+                id: getNewId('cont', this.Inventory, "id"),
                 name: container,
                 notes: '',
                 items: [],
