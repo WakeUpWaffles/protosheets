@@ -18,7 +18,7 @@ let sheetName = '';
  * Confirm emit caught in HomePage
  */
 function createSheet(){
-    socket.emit("createSheet", userStore.username, getNewId('sheet'), sheetName);
+    socket.emit("createSheet", userStore.username, sheetName);
     emit('confirm');
 }
 

@@ -14,13 +14,13 @@ export function getUserCampaigns(userId){
 }
 
 export function addCampaignUserAccess(userId, campaignId){
-    client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy', {'user': userId, 'role': 'Read'}).then(result => {
+    client.json.ARRAPPEND('campaigns', '$[?(@.id == "' + campaignId + '")].accessableBy', {'user': userId, 'role': 'Read'}).then(result => {
         
     });
 }
 
 export function updateCampaignUserAccess(userId, campaignId, role){
-    let strPath = '$[?(@.name == "' + campaignId + '")].accessableBy[?(@.user == "' + userId + '")].role'
+    let strPath = '$[?(@.id == "' + campaignId + '")].accessableBy[?(@.user == "' + userId + '")].role'
     return client.sendCommand(['JSON.SET', 'campaigns', strPath, JSON.stringify(role)]).then(res => {
         if(res == 'OK'){
             return true;
@@ -33,7 +33,7 @@ export function updateCampaignUserAccess(userId, campaignId, role){
 }
 
 export function removeCampaignUserAccess(userId, campaignId){
-    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].accessableBy[?(@.user == "' + userId + '")]').then(res => {
+    client.json.DEL('campaigns', '$[?(@.id == "' + campaignId + '")].accessableBy[?(@.user == "' + userId + '")]').then(res => {
         
     }).catch(err=> {
         console.log("Remove Campaign User Access ERROR: ", campaignId, userId, err.message);
@@ -41,20 +41,29 @@ export function removeCampaignUserAccess(userId, campaignId){
 }
 
 export function updateCampaignSheetAccess(sheetId, campaignId){
-    client.json.ARRAPPEND('campaigns', '$[?(@.name == "' + campaignId + '")].sheets', sheetId).then(result => {
+    client.json.ARRAPPEND('campaigns', '$[?(@.id == "' + campaignId + '")].sheets', sheetId).then(result => {
         
     });
 }
 
 export function removeCampaignSheetAccess(sheetId, campaignId){
-    client.json.DEL('campaigns', '$[?(@.name == "' + campaignId + '")].sheets[?(@ == "' + sheetId + '")]').then(result => {
+    client.json.DEL('campaigns', '$[?(@.id == "' + campaignId + '")].sheets[?(@ == "' + sheetId + '")]').then(result => {
         
     });
 }
 
-export function addCampaign(userId, campaignId){
+export function addCampaign(userId, campaignName){
+    let id = "";
+    let hasCollision = false;
+    do{
+        id = 'camp' + Math.random().toString(16).slice(4);
+        getSheet(userId, id).then(res => hasCollision = res.length > 0);
+    }while(hasCollision);
+
+
     let blankCampaign = {
-        "name": campaignId,
+        "id": id,
+        "name": campaignName,
         "sheets": [],
         "accessableBy": [
             {'user': userId, 'role': 'Owner'}

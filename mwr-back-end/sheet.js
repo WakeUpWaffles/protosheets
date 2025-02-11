@@ -37,10 +37,18 @@ export function updateSheet(newSheet){
 }
 
 
-export function addSheet(userId, sheetId, sheetName) {
-    console.log("adding", sheetId);
+export function addSheet(userId, sheetName) {
+    console.log("adding", sheetName);
+
+    let id = "";
+    let hasCollision = false;
+    do{
+        id = 'sheet' + Math.random().toString(16).slice(5);
+        getSheet(userId, id).then(res => hasCollision = res.length > 0);
+    }while(hasCollision);
+
     let blankSheet = {
-        "id": sheetId,
+        "id": id,
         "sheetName": sheetName,
         "coreInfo": {
             "hp": 0,
@@ -56,7 +64,7 @@ export function addSheet(userId, sheetId, sheetName) {
         "playerInfo": [
             {
                 "name": "Name",
-                "value": sheetId
+                "value": sheetName
             }
         ],
         "proficiencyBonus": 0,
@@ -118,7 +126,7 @@ export function addSheet(userId, sheetId, sheetName) {
         },
         "Inventory": [
             {
-                "id": sheetId + "-Main",
+                "id": id + "-Main",
                 "name": "Main",
                 "notes": "",
                 "items": [],

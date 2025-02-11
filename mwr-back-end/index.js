@@ -96,9 +96,9 @@ io.on('connection', (socket) => {
     
   })
 
-  socket.on("createSheet", (userId, sheetId, sheetName) => {
-    console.log("Adding Sheet: " + sheetId, "for ", userId)
-    addSheet(userId, sheetId, sheetName);
+  socket.on("createSheet", (userId, sheetName) => {
+    console.log("Adding Sheet: " + sheetName, "for ", userId)
+    addSheet(userId, sheetName);
     getUserSheets(userId).then(userSheets => {
       socket.emit("updateSheetList", userSheets)
     })
