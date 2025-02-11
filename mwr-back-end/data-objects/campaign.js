@@ -5,7 +5,14 @@ const client = createClient({
 client.on('error', err => console.log('Redis Client Error', err));
 await client.connect();
 
-//DONE
+
+export function getCampaign(campaignId){
+    let strPath = '$[?(@.id == "' + campaignId + '")]'
+    return client.json.get('campaigns', {
+        path: strPath
+    });
+}
+
 export function getUserCampaigns(userId){
     let strPath = '$[?(@.accessableBy[?(@.user == "' + userId + '")])]'
     return client.json.get('campaigns', {
@@ -57,7 +64,7 @@ export function addCampaign(userId, campaignName){
     let hasCollision = false;
     do{
         id = 'camp' + Math.random().toString(16).slice(4);
-        getSheet(userId, id).then(res => hasCollision = res.length > 0);
+        getCampaign(id).then(res => hasCollision = res.length > 0);
     }while(hasCollision);
 
 
