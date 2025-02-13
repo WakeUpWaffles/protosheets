@@ -18,8 +18,6 @@ const constantStore = useConstantStore();
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
-
-
 let selectedSpell = ref('')
 let selectedSpellDesc = ref('')
 function getSelectedSpellDesc(){
@@ -57,15 +55,32 @@ function getSelectedSpellDesc(){
         </div>
     ` : '')
 }
+// Spell Filter Data
+// TODO: Find a way to save this? Maybe in the sheet-specific data?
+// That will allow the filters to be saved between sessions.
+let spellFilters = {
+    "Book Sources" : {
+        "Attribute" : "Source",
+        "Data" : {
+            "PHB" : 1, 
+            "TCE" : 1,
+            "XGE" : 1,
+        }
+    }
+}
+
 const addSpellModal = useModal({
   component: GenericModalLayout,
   attrs: {
     title: 'Add Spell',
     content: constantStore.spells,
-    tabs: ['Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
+    tabs: ['All', 'Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
     tabFilter: 'Level',
     selected: selectedSpell,
     selectedDesc: selectedSpellDesc,
+    hasSearch: true,
+    hasFilter: true,
+    filters: spellFilters,
     onConfirm() {
         playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
         addSpellModal.close()
@@ -104,7 +119,8 @@ function tempAddSpellFunction(){
         "Components": 'V, S',
         "Classes": 'Bard',
         "Optional/Variant Classes": '',
-        'Text': 'Test Test Test'
+        'Text': 'Test Test Test',
+        'At Higher Levels': ''
     })
 }
 
