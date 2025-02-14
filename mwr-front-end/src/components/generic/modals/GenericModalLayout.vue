@@ -5,7 +5,7 @@ import { sanitize, setElemActive } from '@/utilities/library.js';
 import { useModal } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 
-const props = defineProps(['title', 'content', 'tabs', 'tabFilter', 'selected', 'selectedDesc', 'hasSearch', 'hasFilter', 'filters']);
+const props = defineProps(['title', 'content', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters']);
 const emit = defineEmits([
     'confirm',
     'itemClick'
@@ -204,7 +204,8 @@ function toggleSearchBar() {
                 </div>
             </div>
             <div class="rightCol">
-                <div class="itemDetails" v-if="props.selected != ''" v-html="sanitize(props.selectedDesc)">
+                <div class="itemDetails" v-if="props.selected != ''">
+                    <slot></slot>
                 </div>
             </div>
         </div>

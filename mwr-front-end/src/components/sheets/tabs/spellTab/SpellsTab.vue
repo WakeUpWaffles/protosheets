@@ -5,11 +5,12 @@ import { useConstantStore } from '@/stores/constant';
 import { reactive, ref} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
-import { useModal } from 'vue-final-modal';
+import { useModal, useModalSlot } from 'vue-final-modal';
 import AddSpellModal from './modals/AddSpellModal.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { socket } from "@/utilities/socket";
 import { getRandomInt } from '../../../../utilities/library';
+import DisplayModalPanel from './modals/DisplayModalPanel.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -77,7 +78,6 @@ const addSpellModal = useModal({
     tabs: ['All', 'Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
     tabFilter: 'Level',
     selected: selectedSpell,
-    selectedDesc: selectedSpellDesc,
     hasSearch: true,
     hasFilter: true,
     filters: spellFilters,
@@ -89,6 +89,14 @@ const addSpellModal = useModal({
         selectedSpell.value = constantStore.spells.find(spell => spell.Name === name);
         selectedSpellDesc.value = getSelectedSpellDesc();
     }
+  },
+  slots: {
+    default: useModalSlot({
+        component: DisplayModalPanel,
+        attrs: {
+            selectedSpell: selectedSpell
+        }
+    })
   }
 })
 
