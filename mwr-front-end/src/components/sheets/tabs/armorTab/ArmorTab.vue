@@ -3,22 +3,85 @@ import { usePlayerStore } from '@/stores/player';
 import { useConstantStore } from '@/stores/constant'
 import { useUserStore } from '@/stores/user'
 import ArmorRow from './parts/ArmorRow.vue';
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import ArmorAddModal from './modals/ArmorAddModal.vue';
-import { useModal } from 'vue-final-modal'
+import { useModal, useModalSlot } from 'vue-final-modal';
+import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import ArmorDisplayModalPanel from './modals/ArmorDisplayModalPanel.vue';
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
-const addArmorModal = useModal({
-    component: ArmorAddModal,
-    attrs: {
-        onConfirm() {
-            addArmorModal.close()
-        },
+// const addArmorModal = useModal({
+//     component: ArmorAddModal,
+//     attrs: {
+//         onConfirm() {
+//             addArmorModal.close()
+//         },
+//     }
+// })
+
+function addArmor(){
+    let armorVals = armor.value.split('-')
+    let newArmor = {
+      'id': getNewId(),
+      'baseArmor': armorVals[0],
+      'pieceType': armorVals[1],
+      'material': armorVals[2],
+      'equipped': false
     }
+    playerStore.armor.push(newArmor)
+    emit('confirm');
+  }
+
+
+let selectedArmor = ref('')
+// Spell Filter Data
+// TODO: Find a way to save this? Maybe in the sheet-specific data?
+// That will allow the filters to be saved between sessions.
+let spellFilters = {
+    "Base Armor" : {
+        "Attribute" : "baseArmor",
+        "Data" : {
+            "Leather" : 1, 
+            "TCE" : 1,
+            "XGE" : 1,
+        }
+    }
+}
+
+const addArmorModal = useModal({
+  component: GenericModalLayout,
+  attrs: {
+    title: 'Add Armor',
+    content: constantStore.armors,
+    contentName: 'baseArmor',
+    tabs: ['All', 'Light', 'Medium', 'Heavy'],
+    tabFilter: 'armorCategory',
+    selected: selectedArmor,
+    hasSearch: true,
+    hasFilter: false,
+    //filters: spellFilters,
+    onConfirm() {
+        playerStore.addArmor(selectedArmor)
+        addArmorModal.close()
+    },
+    onItemClick(event, name) {
+        //selectedArmor.value = constantStore.spells.find(spell => spell.Name === name);
+    }
+  },
+  slots: {
+    default: useModalSlot({
+        component: ArmorDisplayModalPanel,
+        attrs: {
+            selectedArmor: selectedArmor
+        }
+    })
+  }
 })
+
+
 
 const currentAP = computed(() => {
     let val = 0;

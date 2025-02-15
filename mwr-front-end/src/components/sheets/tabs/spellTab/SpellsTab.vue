@@ -20,42 +20,6 @@ let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
 let selectedSpell = ref('')
-let selectedSpellDesc = ref('')
-function getSelectedSpellDesc(){
-    return `
-        <div class="row">
-            <span class="spellDetailsName">${ selectedSpell.value.Name }</span>
-            <span class="spellDetailsSrc">${ selectedSpell.value.Source } pg. ${ selectedSpell.value.Page }</span>
-        </div>
-        <div class="row">
-            <span>Casting Time: ${ selectedSpell.value["Casting Time"] }</span>
-        </div>
-        <div class="row">
-            <span>Duration: ${ selectedSpell.value["Duration"] }</span>
-        </div>
-        <div class="row">
-            <span>Range: ${ selectedSpell.value["Range"] }</span>
-        </div>
-        <div class="row">
-            <span>Components: ${ selectedSpell.value["Components"] }</span>
-        </div>
-        <div class="row">
-            <span>Classes: ${ selectedSpell.value["Classes"] }</span>
-        </div>
-    ` + (selectedSpell.value['Optional/Variant Classes'] != '' ? `
-        <div class="row">
-            <span>Optional/Variant Classes: ${ selectedSpell.value["Optional/Variant Classes"] }</span>
-        </div>
-    ` : '') + `
-        <div class="row">
-           <span class="spellDetailsDesc">${ selectedSpell.value["Text"] }</span>
-        </div>
-    ` + (selectedSpell.value['At Higher Levels'] != '' ? `
-        <div class="row">
-            <span class="spellDetailsDesc">At Higher Levels: ${ selectedSpell.value['At Higher Levels'] }</span>
-        </div>
-    ` : '')
-}
 // Spell Filter Data
 // TODO: Find a way to save this? Maybe in the sheet-specific data?
 // That will allow the filters to be saved between sessions.
@@ -75,6 +39,7 @@ const addSpellModal = useModal({
   attrs: {
     title: 'Add Spell',
     content: constantStore.spells,
+    contentName: 'Name',
     tabs: ['All', 'Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
     tabFilter: 'Level',
     selected: selectedSpell,
@@ -87,7 +52,6 @@ const addSpellModal = useModal({
     },
     onItemClick(event, name) {
         selectedSpell.value = constantStore.spells.find(spell => spell.Name === name);
-        selectedSpellDesc.value = getSelectedSpellDesc();
     }
   },
   slots: {

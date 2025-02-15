@@ -5,7 +5,7 @@ import { sanitize, setElemActive } from '@/utilities/library.js';
 import { useModal } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 
-const props = defineProps(['title', 'content', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters']);
+const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters']);
 const emit = defineEmits([
     'confirm',
     'itemClick'
@@ -80,7 +80,7 @@ const tabList = computed(() => {
     }
 
     // Filter by search bar last to keep processing per-letter-change to a minimum.
-    filteredList = filteredList.filter((item) => item.Name.toLowerCase().includes(searchedContent.value.toLowerCase()));
+    filteredList = filteredList.filter((item) => item[props.tabFilter].toLowerCase().includes(searchedContent.value.toLowerCase()));
 
     return filteredList;
 });
@@ -195,9 +195,9 @@ function toggleSearchBar() {
             <div class="leftCol">
                 <div class="row centered">
                     <div class="itemModalTab">
-                        <template v-for="item in tabList" :key="item.Name">
-                            <div class="itemModalRow selectable" @click="updateItemDetails(item.Name, $event)">
-                                {{ item.Name }}
+                        <template v-for="item in tabList" :key="item[contentName]">
+                            <div class="itemModalRow selectable" @click="updateItemDetails(item[contentName], $event)">
+                                {{ item[contentName] }}
                             </div>
                         </template>
                     </div>
