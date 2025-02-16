@@ -15,7 +15,7 @@ const emit = defineEmits([
 // Default to the first tab in the list
 let selectedTab = ref(props.tabs[0]);
 let searchedContent = ref("");
-let filters = reactive(props.filters);
+let filters = props.filters ? reactive(props.filters) : undefined;
 
 /**
  * tabList is the content of the tab. It is filtered by a number of things. 
@@ -114,25 +114,26 @@ const filterModal = useModal({
 /**
  * Opens the create modal for the current generic modal.
  */
- const createModal = useModal({
-  component: GenericCreateModal,
-  attrs: {
-    title: props.createTitle,
-    onConfirm() {
-        createModal.close()
+const createModal = props.createComponent ?
+    useModal({
+    component: GenericCreateModal,
+    attrs: {
+        title: props.createTitle,
+        onConfirm() {
+            createModal.close()
+        },
     },
-  },
-  slots: {
-    default: useModalSlot({
-        component: props.createComponent,
-        attrs: {
-            onConfirm() {
-                createModal.close()
-            },
-        }
-    })
-  }
-})
+    slots: {
+        default: useModalSlot({
+            component: props.createComponent,
+            attrs: {
+                onConfirm() {
+                    createModal.close()
+                },
+            }
+        })
+    }
+    }) : null;
 
 /**
  * Checks if there is a whitelist enabled in the object (blacklist is 0, whitelist is 2)
