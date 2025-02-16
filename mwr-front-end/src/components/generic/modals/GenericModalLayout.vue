@@ -156,7 +156,7 @@ function hasWhitelistEnabled(object) {
  * Toggles the search bar in the tab header
  */
 function toggleSearchBar() {
-    let sb = document.getElementById('tabHeaderSearchBar');
+    let sb = document.getElementById('tabHeaderSearchContainer');
     if (sb.classList.contains('closed')) {
         sb.classList.remove('closed');
         sb.classList.add('opened');
@@ -183,13 +183,19 @@ function toggleSearchBar() {
                 <div class="tabHeader selectable prevent-highlight" @click="selectTab(tab, $event)" :class="{ activeTab: tab == props.tabs[0]}">{{ tab }}</div>
             </template>
             <div class="tabHeader spacerTab"></div>
-            <div v-if="props.hasSearch" class="tabHeader selectable prevent-highlight searchTab">
-                <input type="text" placeholder="Search" class="tabHeaderSearchBar closed" id="tabHeaderSearchBar" v-model="searchedContent">
-                <a @click="toggleSearchBar()"><img src="../../../assets/icons/search.svg"></a>
+            <div class="closed" id="tabHeaderSearchContainer">
+                <input type="text" placeholder="Search" v-model="searchedContent">
             </div>
-            <div v-if="props.hasFilter" class="tabHeader selectable prevent-highlight filterTab">
-                <a @click="filterModal.open()"><img src="../../../assets/icons/filter.png"></a>
-            </div>
+            <a @click="toggleSearchBar()" v-if="props.hasSearch" >
+                <div class="tabHeader selectable prevent-highlight searchTab">
+                    <img src="../../../assets/icons/search.svg">
+                </div>
+            </a>
+            <a @click="filterModal.open()" v-if="props.hasFilter" >
+                <div class="tabHeader selectable prevent-highlight filterTab">
+                    <img src="../../../assets/icons/filter.png">
+                </div>
+            </a>
         </div>
         <div class="row centered">
             <div class="leftCol">
@@ -256,22 +262,22 @@ function toggleSearchBar() {
     height: 100%;
     border-bottom: 2px solid var(--color-border);
     display: flex;
+    transition-delay: 0.5s;
+    transition-property: border-radius;
 }
 
 .tabHeader:hover {
     color: var(--color-contrast);
 }
 
-.tabHeader a {
+.tabHeaderRow a, .tabHeaderRow a .tabHeader {
     display: flex;
     align-self: center;
     align-content: center;
     height: 100%;
-    margin-left: 5px;
-    margin-right: 5px;
 }
 
-.tabHeader a img {
+.tabHeader img {
     width: 18px;
     height: 18px;
     filter: invert(1);
@@ -279,40 +285,48 @@ function toggleSearchBar() {
     align-self: center;
 }
 
-.tabHeader a:hover {
-    filter: var(--color-contrast-filter);
+.tabHeaderRow a:hover {
+    & img {
+        filter: var(--color-contrast-filter);
+    }
 }
 
-.tabHeader .tabHeaderSearchBar {
+#tabHeaderSearchContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    transition: width 0.5s, margin 0.5s, padding 0.5s;
+    background-color: var(--color-border);
+    border-radius: 5px 0px 0px 0px;
+}
+
+#tabHeaderSearchContainer input {
     background-color: var(--color-background);
-    font-size: 12px;
-    width: 0;
-    padding: 0;
-    border: 0px solid var(--color-background);
-    transition: width 0.5s ease, padding 0.5s ease, border 0.5s ease, margin-right 0.5s ease;
-    overflow: hidden;
-    
+    width: 100%;
+    margin: 0px 0px 0px 10px;
 }
 
-.tabHeader .tabHederSearchBar.closed {
-    width: 0;
-    padding: 0;
-    border: 0px solid var(--color-background);
+#tabHeaderSearchContainer.opened {
+    width: 20%;
+    & input {
+        padding: 5px 5px;
+    }
 }
 
-.tabHeader .tabHeaderSearchBar.opened {
-    width: 150px;
-    padding: 5px;
-    margin-right: 5px;
-    border: 2px solid var(--color-background);
+#tabHeaderSearchContainer.opened + a .tabHeader.searchTab {
+    border-radius: 0px 5px 0px 0px;
+    transition-delay: 0s;
+    transition-property: border-radius;
 }
 
-.tabHeader .tabHeaderSearchBar.opened:hover {
-    border: 2px solid var(--color-highlight);
-}
-
-.tabHeader .tabHeaderSearchBar.opened:active, .tabHeader .tabHeaderSearchBar.opened:focus {
-    border: 2px solid var(--color-contrast);
+#tabHeaderSearchContainer.closed {
+    width: 0%;
+    & input {
+        padding: 5px 0px;
+        border-left: 0px;
+        border-right: 0px;
+    }
 }
 
 .searchTab {
