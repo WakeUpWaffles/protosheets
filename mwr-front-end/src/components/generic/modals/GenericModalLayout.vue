@@ -1,11 +1,12 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, markRaw } from 'vue'
 import { sanitize, setElemActive } from '@/utilities/library.js';
-import { useModal } from 'vue-final-modal';
+import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
+import GenericCreateModal from './GenericCreateModal.vue';
 
-const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters']);
+const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent']);
 const emit = defineEmits([
     'confirm',
     'itemClick'
@@ -80,7 +81,7 @@ const tabList = computed(() => {
     }
 
     // Filter by search bar last to keep processing per-letter-change to a minimum.
-    filteredList = filteredList.filter((item) => item[props.tabFilter].toLowerCase().includes(searchedContent.value.toLowerCase()));
+    filteredList = filteredList.filter((item) => item[props.contentName].toLowerCase().includes(searchedContent.value.toLowerCase()));
 
     return filteredList;
 });
@@ -107,6 +108,29 @@ const filterModal = useModal({
         //console.log(filters[filter]["Data"]);
         localStorage.setItem(dataPoint, value);
     }
+  }
+})
+
+/**
+ * Opens the create modal for the current generic modal.
+ */
+ const createModal = useModal({
+  component: GenericCreateModal,
+  attrs: {
+    title: props.createTitle,
+    onConfirm() {
+        createModal.close()
+    },
+  },
+  slots: {
+    default: useModalSlot({
+        component: props.createComponent,
+        attrs: {
+            onConfirm() {
+                createModal.close()
+            },
+        }
+    })
   }
 })
 
@@ -194,6 +218,11 @@ function toggleSearchBar() {
             </a>
             <a @click="filterModal.open()" v-if="props.hasFilter" >
                 <div class="tabHeader selectable prevent-highlight filterTab">
+                    <img src="../../../assets/icons/filter.png">
+                </div>
+            </a>
+            <a @click="createModal.open()" v-if="props.hasCreateNew" >
+                <div class="tabHeader selectable prevent-highlight createTab">
                     <img src="../../../assets/icons/filter.png">
                 </div>
             </a>

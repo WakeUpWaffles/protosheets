@@ -2,14 +2,13 @@
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
-import { reactive, ref} from 'vue';
+import { reactive, ref, markRaw} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
-import { socket } from "@/utilities/socket";
-import { getRandomInt } from '../../../../utilities/library';
 import DisplayModalPanel from './modals/DisplayModalPanel.vue';
+import CreateSpellModal from './modals/CreateSpellModal.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -24,7 +23,6 @@ let spellFilters = {
     "Book Sources" : {
         "Attribute" : "Source",
         "Data" : {
-            "PHB" : 1
         }
     }
 }
@@ -40,7 +38,7 @@ for(let spell in constantStore.spells) {
 // Load all stored filters, reset to 1 if not found.
 for(let src in spellFilters["Book Sources"]["Data"]) {
     if(localStorage.getItem(src)) {
-        spellFilters["Book Sources"]["Data"][src] = localStorage.getItem(src);
+        spellFilters["Book Sources"]["Data"][src] = parseInt(localStorage.getItem(src));
     } else {
         spellFilters["Book Sources"]["Data"][src] = 1;
         localStorage.setItem(src, 1);
@@ -59,6 +57,9 @@ const addSpellModal = useModal({
     hasSearch: true,
     hasFilter: true,
     filters: spellFilters,
+    hasCreateNew: true,
+    createTitle: 'Create New Spell',
+    createComponent: markRaw(CreateSpellModal),
     onConfirm() {
         playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
         addSpellModal.close()
@@ -71,7 +72,7 @@ const addSpellModal = useModal({
     default: useModalSlot({
         component: DisplayModalPanel,
         attrs: {
-            selectedSpell: selectedSpell
+            selectedSpell: selectedSpell,
         }
     })
   }
@@ -90,30 +91,10 @@ function changePrepCount(val, level) {
     }
 }
 
-
-function tempAddSpellFunction(){
-    socket.emit('newSpell', {
-        'Name': 'Test-' + getRandomInt(1000),
-        'Source': 'Urban',
-        'Page': 'N/A',
-        'Level': '9th',
-        'Casting Time': 'Action',
-        'Duration': getRandomInt(30) + ' minutes',
-        'School': 'Yo Mama',
-        'Range': '69ft',
-        "Components": 'V, S',
-        "Classes": 'Bard',
-        "Optional/Variant Classes": '',
-        'Text': 'Test Test Test',
-        'At Higher Levels': ''
-    })
-}
-
 </script>
 
 <template>
     <div id="spellsTab" class="tab flexCol">
-        <button @click="tempAddSpellFunction()">Test Add Spell</button>
         <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
             <div class="spellStat">
                 <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.abilityMod"></div>
