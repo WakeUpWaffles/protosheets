@@ -144,11 +144,23 @@ export const useConstantStore = defineStore('constant', {
          * Retrieves a piece of armor based on its base type, piece, and material.
          * @param {string} baseArmor Base armor value. Brigandine, full plate, etc. 
          * @param {string} pieceType Piece of the armor. Helmet, chestplate, etc.
-         * @param {string} material Material of armor. Hardened leather, steel, etc.
+         * @param {string} materialType Material of armor. Hardened leather, steel, etc.
          * @returns {object} Armor object. See test-data/armors.json for structure.
          */
-        getArmor(baseArmor, pieceType, material) {
-            return this.armors.find(armr => armr.baseArmor === baseArmor && armr.pieceType === pieceType && armr.material === material)
+        getArmor(baseArmor, pieceType, materialType) {
+            let base = this.armors.find(armr => armr.name === baseArmor)
+            let piece = base.pieces.find(p => p.name === pieceType)
+            let material = piece.materials.find(m => m.name === materialType)
+            return {
+                baseArmor: base.name,
+                pieceType: piece.name,
+                material: material.name,
+                armorCategory: base.armorCategory,
+                ap: material.ap,
+                ac: base.ac,
+                maxDexMod: base.maxDexMod,
+                properties: base.properties
+            }
         }
     },
 })

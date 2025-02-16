@@ -8,6 +8,7 @@ import ArmorAddModal from './modals/ArmorAddModal.vue';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import ArmorDisplayModalPanel from './modals/ArmorDisplayModalPanel.vue';
+import { getRandomInt } from '../../../../utilities/library';
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
@@ -22,21 +23,9 @@ const userStore = useUserStore();
 //     }
 // })
 
-function addArmor(){
-    let armorVals = armor.value.split('-')
-    let newArmor = {
-      'id': getNewId(),
-      'baseArmor': armorVals[0],
-      'pieceType': armorVals[1],
-      'material': armorVals[2],
-      'equipped': false
-    }
-    playerStore.armor.push(newArmor)
-    emit('confirm');
-  }
-
-
 let selectedArmor = ref('')
+const selectedPiece = ref('')
+const selectedMaterial = ref('')
 // Spell Filter Data
 // TODO: Find a way to save this? Maybe in the sheet-specific data?
 // That will allow the filters to be saved between sessions.
@@ -56,7 +45,7 @@ const addArmorModal = useModal({
   attrs: {
     title: 'Add Armor',
     content: constantStore.armors,
-    contentName: 'baseArmor',
+    contentName: 'name',
     tabs: ['All', 'Light', 'Medium', 'Heavy'],
     tabFilter: 'armorCategory',
     selected: selectedArmor,
@@ -64,18 +53,29 @@ const addArmorModal = useModal({
     hasFilter: false,
     //filters: spellFilters,
     onConfirm() {
-        playerStore.addArmor(selectedArmor)
+        let newArmor = {
+            'id': getRandomInt(10000),
+            'baseArmor': selectedArmor.value.name,
+            'pieceType': selectedPiece.value,
+            'material': selectedMaterial.value,
+            'equipped': false
+        }
+        playerStore.armor.push(newArmor)
         addArmorModal.close()
     },
     onItemClick(event, name) {
-        //selectedArmor.value = constantStore.spells.find(spell => spell.Name === name);
+        selectedArmor.value = constantStore.armors.find(armr => armr.name === name);
     }
   },
   slots: {
     default: useModalSlot({
         component: ArmorDisplayModalPanel,
         attrs: {
-            selectedArmor: selectedArmor
+            selectedArmor: selectedArmor,
+            onUpdate(piece, material){
+                selectedPiece.value = piece;
+                selectedMaterial.value = material;
+            }
         }
     })
   }

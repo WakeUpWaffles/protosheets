@@ -1,23 +1,58 @@
 <script setup>
 
-const props = defineProps(['selectedArmor'])
+import { useConstantStore } from '@/stores/constant';
+import { computed, ref, watch, defineEmits } from 'vue';
 
+const props = defineProps(['selectedArmor'])
+const emit = defineEmits([
+    'update'
+])
+const constantStore = useConstantStore();
+
+const selectedPiece = ref('')
+const selectedMaterial = ref('')
+
+
+watch(selectedPiece, () => {
+    emit('update', selectedPiece, selectedMaterial)
+})
+
+watch(selectedMaterial, () => {
+    emit('update', selectedPiece, selectedMaterial)
+})
+
+
+const computedSelectedArmor = computed(() => {
+    return constantStore.armors.find(a => a.name === props.selectedArmor.name)
+})
 </script>
 
 
 <template>
     <div class="spellDetails" v-if="props.selectedArmor != ''">
         <div class="row">
-            <span class="spellDetailsName">{{ props.selectedArmor.baseArmor }}</span>
+            <span class="spellDetailsName">{{ props.selectedArmor.name }}</span>
         </div>
         <div class="row">
-            <span>Piece Type {{ props.selectedArmor["pieceType"] }}</span>
+            <span>
+                Piece: 
+                <select v-model="selectedPiece">
+                    <option default disabled selected value="">Select One</option>
+                    <option v-for="piece in computedSelectedArmor.pieces" :value="piece.name">{{ piece.name }}</option>
+                </select>
+            </span>
         </div>
         <div class="row">
-            <span>Material: {{ props.selectedArmor["material"] }}</span>
-        </div>
-        <div class="row" v-if="props.selectedArmor['At Higher Levels'] != ''">
-            <span class="spellDetailsDesc">At Higher Levels: {{ props.selectedArmor['At Higher Levels'] }}</span>
+            <span>
+                Material: 
+                <select :disabled="!selectedPiece" v-model="selectedMaterial">
+                    <option default disabled selected value="">Select One</option>
+                    <template v-if="selectedPiece">
+                        <option v-for="material in computedSelectedArmor.pieces.find(p => p.name === selectedPiece).materials">{{ material.name }}</option>
+                    </template>
+                    
+                </select>
+            </span>
         </div>
     </div>
 </template>
