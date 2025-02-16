@@ -6,7 +6,6 @@ import { reactive, ref} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal';
-import AddSpellModal from './modals/AddSpellModal.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { socket } from "@/utilities/socket";
 import { getRandomInt } from '../../../../utilities/library';
@@ -21,16 +20,30 @@ let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => s
 
 let selectedSpell = ref('')
 // Spell Filter Data
-// TODO: Find a way to save this? Maybe in the sheet-specific data?
-// That will allow the filters to be saved between sessions.
 let spellFilters = {
     "Book Sources" : {
         "Attribute" : "Source",
         "Data" : {
-            "PHB" : 1, 
-            "TCE" : 1,
-            "XGE" : 1,
+            "PHB" : 1
         }
+    }
+}
+
+// Quick loop to add all spells source's to the filter
+for(let spell in constantStore.spells) {
+    // If the source isn't already in the filter, add it.
+    if(!spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]]) {
+        spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]] = 1;
+    }
+}
+
+// Load all stored filters, reset to 1 if not found.
+for(let src in spellFilters["Book Sources"]["Data"]) {
+    if(localStorage.getItem(src)) {
+        spellFilters["Book Sources"]["Data"][src] = localStorage.getItem(src);
+    } else {
+        spellFilters["Book Sources"]["Data"][src] = 1;
+        localStorage.setItem(src, 1);
     }
 }
 

@@ -64,7 +64,7 @@ const tabList = computed(() => {
 
     // Filter by blacklist. Similar to whitelist except it removes the item and is not mutually exclusive to whitelist/default.
     for(let filter in filters) {
-        console.log(filters[filter]["Data"]);
+        //console.log(filters[filter]["Data"]);
         // Start filter
         filteredList = filteredList.filter((item) => {
             // Set the source of the filter
@@ -105,6 +105,7 @@ const filterModal = useModal({
     onFilter(filter, dataPoint, value) {
         filters[filter]["Data"][dataPoint] = value;
         //console.log(filters[filter]["Data"]);
+        localStorage.setItem(dataPoint, value);
     }
   }
 })
