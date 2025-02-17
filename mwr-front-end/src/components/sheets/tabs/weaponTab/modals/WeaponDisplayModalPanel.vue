@@ -23,7 +23,6 @@ for (let upgrade of constantStore.getAvailableWeaponUpgrades(props.selectedWeapo
         tier: 0
     })
 }
-console.log(selectedUpgrades.value)
 
 
 watch(selectedMetal, () => {
