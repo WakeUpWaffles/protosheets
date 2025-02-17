@@ -4,6 +4,16 @@
   import { useConstantStore } from '@/stores/constant';
   import { ref, watch } from 'vue'
 
+  const props = defineProps([
+    'weapon'
+  ])
+
+
+  const emit = defineEmits([
+    'change'
+  ])
+
+
   const playerStore = usePlayerStore();
   const constantStore = useConstantStore();
 
@@ -18,15 +28,6 @@
   let bonusDamage = ref(props.weapon.bonusDamage)
   let attackAbility = ref(props.weapon.attackAbility);
   let damageAbility = ref(props.weapon.damageAbility);
-
-  const props = defineProps([
-    'weapon'
-  ])
-
-
-  const emit = defineEmits([
-    'change'
-  ])
 
   watch(upgrades, (newUpgrades, oldUpgrades) => {
     if(newUpgrades.length > oldUpgrades.length){
