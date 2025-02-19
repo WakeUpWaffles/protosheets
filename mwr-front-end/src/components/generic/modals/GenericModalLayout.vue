@@ -224,7 +224,7 @@ function toggleSearchBar() {
             </a>
             <a @click="createModal.open()" v-if="props.hasCreateNew" >
                 <div class="tabHeader selectable prevent-highlight createTab">
-                    <img src="../../../assets/icons/filter.png">
+                    <img src="../../../assets/icons/create_new.svg">
                 </div>
             </a>
         </div>
