@@ -2,6 +2,7 @@
 
 import { useConstantStore } from '@/stores/constant';
 import { computed, ref, watch, defineEmits } from 'vue';
+import WeaponRow from '../parts/WeaponRow.vue';
 
 const props = defineProps(['selectedWeapon'])
 const emit = defineEmits([
@@ -14,6 +15,38 @@ const selectedUpgrades = ref([])
 const selectedProficiency = ref(false)
 const selectedHasCount = ref(false)
 
+let weaponObj = ref({
+    baseWeapon: props.selectedWeapon.name,
+    displayName: props.selectedWeapon.name,
+    metal: selectedMetal.value,
+    WeaponUpgrades: [],
+    equipped: false,
+    proficient: selectedProficiency.value,
+    bonusAttack: 0,
+    bonusDamage: 0
+})
+
+function getWeaponObj() {
+    // Init a blank array for upgrades
+    let upgradeArray = [];
+    // Add selected upgrade and its tier to get to the array
+    for(let upgrade of selectedUpgrades.value){
+        if(upgrade['selected'] && upgrade.tier){
+            upgradeArray.push({ 'name': upgrade.name, 'tier': upgrade.tier})
+        }
+    }
+
+    weaponObj.value = {
+        baseWeapon: props.selectedWeapon.name,
+        displayName: props.selectedWeapon.name,
+        metal: selectedMetal.value,
+        WeaponUpgrades: upgradeArray,
+        equipped: false,
+        proficient: selectedProficiency.value,
+        bonusAttack: 0,
+        bonusDamage: 0
+    }
+}
 
 for (let upgrade of constantStore.getAvailableWeaponUpgrades(props.selectedWeapon.name)){
     selectedUpgrades.value.push({
@@ -27,18 +60,22 @@ for (let upgrade of constantStore.getAvailableWeaponUpgrades(props.selectedWeapo
 
 watch(selectedMetal, () => {
     emit('update', selectedMetal.value, selectedUpgrades.value, selectedProficiency.value, selectedHasCount.value)
+    getWeaponObj()
 })
 
 watch(selectedUpgrades, () => {
     emit('update', selectedMetal.value, selectedUpgrades.value, selectedProficiency.value, selectedHasCount.value)
-})
+    getWeaponObj()
+}, {deep: true})
 
 watch(selectedProficiency, () => {
     emit('update', selectedMetal.value, selectedUpgrades.value, selectedProficiency.value, selectedHasCount.value)
+    getWeaponObj()
 })
 
 watch(selectedHasCount, () => {
     emit('update', selectedMetal.value, selectedUpgrades.value, selectedProficiency.value, selectedHasCount.value)
+    getWeaponObj()
 })
 </script>
 
@@ -85,7 +122,9 @@ watch(selectedHasCount, () => {
                 Has Count?: <input :disabled="!selectedMetal" v-model="selectedHasCount" type="checkbox">
             </span>
         </div>
-        {{ selectedUpgrades }}
+        <div class="row">
+            <WeaponRow :weapon="weaponObj" :disabled="true"></WeaponRow>
+        </div>
     </div>
 </template>
 
