@@ -26,6 +26,8 @@ let weaponObj = ref({
     bonusDamage: 0
 })
 
+getUpgrades()
+
 function getWeaponObj() {
     // Init a blank array for upgrades
     let upgradeArray = [];
@@ -48,15 +50,27 @@ function getWeaponObj() {
     }
 }
 
-for (let upgrade of constantStore.getAvailableWeaponUpgrades(props.selectedWeapon.name)){
-    selectedUpgrades.value.push({
-        name: upgrade.name,
-        desc: upgrade.desc,
-        selected: false,
-        tier: 0
-    })
+function getUpgrades(){
+    selectedUpgrades.value = []
+    for (let upgrade of constantStore.getAvailableWeaponUpgrades(props.selectedWeapon.name)){
+        selectedUpgrades.value.push({
+            name: upgrade.name,
+            desc: upgrade.desc,
+            selected: false,
+            tier: 0
+        })
+    }
 }
 
+watch(() => props.selectedWeapon, () => {
+    selectedMetal.value = ''
+    selectedProficiency.value = false
+    selectedHasCount.value = false
+
+    emit('update', selectedMetal.value, selectedUpgrades.value, selectedProficiency.value, selectedHasCount.value)
+    getUpgrades()
+    getWeaponObj()
+})
 
 watch(selectedMetal, () => {
     emit('update', selectedMetal.value, selectedUpgrades.value, selectedProficiency.value, selectedHasCount.value)
