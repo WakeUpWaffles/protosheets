@@ -87,18 +87,18 @@ io.on('connection', (socket) => {
   })
 
   socket.on("updateSheet", (state, userId) => {
-    validateRole(userId, state.sheetName, ['Owner', 'DM', 'Edit']).then(res => {
+    validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
         updateSheet(state);
-        socket.to(state.sheetName).volatile.emit("returnSheet", state);
+        socket.to(state.id).volatile.emit("returnSheet", state);
       }
     })
     
   })
 
-  socket.on("createSheet", (userId, sheetId) => {
-    console.log("Adding Sheet: " + sheetId, "for ", userId)
-    addSheet(userId, sheetId);
+  socket.on("createSheet", (userId, sheetName) => {
+    console.log("Adding Sheet: " + sheetName, "for ", userId)
+    addSheet(userId, sheetName);
     getUserSheets(userId).then(userSheets => {
       socket.emit("updateSheetList", userSheets)
     })

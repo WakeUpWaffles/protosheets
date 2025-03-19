@@ -60,7 +60,7 @@ socket.on("reconnect", () => {
 socket.on('loginValid', (userValue, sheetValue) => {
   localStorage.setItem("username", userValue.username);
   localStorage.setItem("sessionId", userValue.private.sessionId);
-  const accessSheets = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
+  const accessSheets = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
   userStore.$patch({
     username: userValue.username,
     sessionId: userValue.private.sessionId,
@@ -91,7 +91,7 @@ socket.on('loginSessionInvalid', (username) => {
 });
 
 socket.on('updateSheetList', (sheetValue) => {
-  const sheetNames = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
+  const sheetNames = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
   userStore.$patch({
     sheets: sheetNames
   })
