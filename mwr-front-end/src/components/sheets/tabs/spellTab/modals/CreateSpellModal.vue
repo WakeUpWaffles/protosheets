@@ -1,6 +1,7 @@
 <script setup>
 import { socket } from "@/utilities/socket";
 import { getRandomInt } from '@/utilities/library';
+import { getToast } from "../../../../../utilities/library";
 
 const emit = defineEmits(['confirm']);
 
@@ -32,7 +33,9 @@ let baseClasses = {
 };
 
 /**
- * Format the spell information to match the DB.
+ * Format the spell information to match the DB. 
+ * This is going to be disgusting large and ugly function but it's what is needed
+ * for so many inputs.
  */
 function formatSpellInformation() {
 
@@ -68,6 +71,56 @@ function createSpell() {
     console.log("Creating Spell");
     // Emit the confirm signal to close the modal
     emit('confirm');
+}
+
+function tagCheck(inputId, tagHolderId) {
+    let input = document.getElementById(inputId).value;
+    let badInput = false;
+    if(input.includes(',')) {
+        input = input.substring(0, input.length - 1); // Remove the , from the end of the string
+        // Empty input check
+        if(input === '') {
+            // Display toast warning
+            getToast().warning('Empty input. Please try again.', {
+                duration: 1500
+            })
+            // Wipe the input field
+            document.getElementById(inputId).value = '';
+            badInput = true;
+        }
+        // Check for duplicate tags
+        let tags = document.getElementById(tagHolderId).getElementsByClassName('tag');
+        Array.from(tags).forEach(tag => {
+            // Check if the tag already exists by comparing input to tag innerHTML
+            if(tag.innerHTML.toLowerCase() === input.toLowerCase()) {
+                // Display toast warning
+                getToast().warning(input + ' already added.', {
+                    duration: 1500
+                })
+                // Wipe the input field
+                document.getElementById(inputId).value = '';
+                badInput = true;
+            }
+        });
+        // Kill the function if bad input. Needed since dupe checks with nested loop.
+        if(badInput) return;
+        // Find the div housing the tags
+        let tagDiv = document.getElementById(tagHolderId);
+        // Classes to add to the tag
+        let classes = ['tag', 'prevent-highlight', 'selectable'];
+        // Create the tag element
+        let tagElement = document.createElement('div');
+        // Add the classes to the tag
+        tagElement.classList.add(...classes);
+        // Add the input to the tag's innerHTML
+        tagElement.innerHTML = input;
+        // Add the onclick event to remove the tag
+        tagElement.onclick = function(e) {
+            e.target.remove();
+        }
+        tagDiv.appendChild(tagElement);
+        document.getElementById(inputId).value = '';
+    }
 }
 
 </script>
@@ -184,17 +237,28 @@ function createSpell() {
                 </template>
             </div>
         </div>
-        <div class="row mb">
-            <span class="rowHeader">Optional/Variant Classes</span>
-            Need to figure out solid solution for this. Theres a *bunch* of options.
-        </div>
         <div class="row mb flexCol">
             <span class="rowHeader leftAlign">Spell Text</span>
             <textarea v-model="text" placeholder="Spell description..."></textarea>
         </div>
-        <div class="row flexCol">
+        <div class="row mb flexCol">
             <span class="rowHeader leftAlign">At Higher Levels</span>
             <textarea v-model="atHigherLevels" placeholder="At higher levels..."></textarea>
+        </div>
+        <div class="row">
+            <span class="rowHeader selectable prevent-highlight">Toggle Extra Sources</span>
+        </div>
+        <div class="row mb-small">
+            <span class="minorRowHeader">Optional/Variant Classes</span>
+            <input type="text" v-model="optionalClasses" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('optionalClassInput', 'optionalClassTags')" id="optionalClassInput"></input>
+            <div class="row" id="optionalClassTags">
+            </div>
+        </div>
+        <div class="row mb-small">
+            <span class="minorRowHeader">Backgrounds</span>
+            <input type="text" v-model="backgrounds" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('backgroundInput', 'backgroundTags')" id="backgroundInput"></input>
+            <div class="row" id="backgroundTags">
+            </div>
         </div>
     </div>
     <button @click="createSpell()">Add Spell</button>
@@ -261,11 +325,18 @@ function createSpell() {
 .fullInput {
     flex: 1;
     width: 100%;
+    padding: 5px 10px;
+    border: 2px solid var(--color-border);
 }
 
 .createSpellModal .rowHeader {
     font-weight: bold;
     font-style: italic;
+}
+
+.createSpellModal .minorRowHeader {
+    font-style: italic;
+    padding-right: 10px;
 }
 
 .createSpellModal .custom-select select {
@@ -297,6 +368,10 @@ function createSpell() {
     margin-bottom: 20px;
 }
 
+.mb-small {
+    margin-bottom: 10px;
+}
+
 .smallInput {
     width: 4rem;
 }
@@ -311,6 +386,26 @@ function createSpell() {
     & input {
         margin-right: auto;
     }
+}
+
+.tag {
+    font-size: 0.65em;
+    color: var(--color-text);
+    background-color: var(--color-border);
+    border: 2px solid var(--color-border);
+    padding: 0px 7px;
+    margin: 5px 5px 5px 0px;
+    border-radius: 5px;
+    text-transform: capitalize;
+}
+
+.tag:hover {
+    border-color: var(--color-contrast);
+}
+
+.tag::after {
+   content: 'X';
+   padding-left: 10px;
 }
 
 </style>
