@@ -9,6 +9,8 @@ import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import DisplayModalPanel from './modals/DisplayModalPanel.vue';
 import CreateSpellModal from './modals/CreateSpellModal.vue';
+import { socket } from "@/utilities/socket";
+import { getNewId, getRandomInt } from '../../../../utilities/library';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -89,6 +91,24 @@ function changePrepCount(val, level) {
     } else {
         playerStore.Spells.knownSpells.find(lvl => lvl.level === level).prepared -= 1;
     }
+}
+
+
+function tempAddSpellFunction(){
+    socket.emit('newSpell', {
+        'Name': getNewId('test'),
+        'Source': 'Urban',
+        'Page': 'N/A',
+        'Level': '9th',
+        'Casting Time': 'Action',
+        'Duration': getRandomInt(30) + ' minutes',
+        'School': 'Yo Mama',
+        'Range': '69ft',
+        "Components": 'V, S',
+        "Classes": 'Bard',
+        "Optional/Variant Classes": '',
+        'Text': 'Test Test Test'
+    })
 }
 
 </script>

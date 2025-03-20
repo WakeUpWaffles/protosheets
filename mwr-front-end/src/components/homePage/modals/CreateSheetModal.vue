@@ -2,6 +2,7 @@
 import { VueFinalModal } from 'vue-final-modal'  
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/utilities/socket";
+import { getNewId } from '../../../utilities/library';
 
 const emit = defineEmits([
     'confirm'
