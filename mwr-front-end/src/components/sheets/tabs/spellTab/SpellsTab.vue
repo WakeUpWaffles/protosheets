@@ -93,24 +93,6 @@ function changePrepCount(val, level) {
     }
 }
 
-
-function tempAddSpellFunction(){
-    socket.emit('newSpell', {
-        'Name': getNewId('test'),
-        'Source': 'Urban',
-        'Page': 'N/A',
-        'Level': '9th',
-        'Casting Time': 'Action',
-        'Duration': getRandomInt(30) + ' minutes',
-        'School': 'Yo Mama',
-        'Range': '69ft',
-        "Components": 'V, S',
-        "Classes": 'Bard',
-        "Optional/Variant Classes": '',
-        'Text': 'Test Test Test'
-    })
-}
-
 </script>
 
 <template>

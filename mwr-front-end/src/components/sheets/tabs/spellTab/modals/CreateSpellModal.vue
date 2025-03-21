@@ -6,7 +6,7 @@ import { getToast } from "../../../../../utilities/library";
 const emit = defineEmits(['confirm']);
 
 // Blank values for spell emit
-let name, page, level, ritual, castingTime, duration, concentration, school, range, components, classes, optionalClasses, text, atHigherLevels = '';
+let name, level, ritual, castingTime, duration, concentration, school, range, components, classes, subclasses, optionalClasses, backgrounds, races, feats, otherOptions, text, atHigherLevels = '';
 
 // All the prefilled content for drop downs, menues, etc.
 let componentPieces = { 'V': false, 'S': false, 'M': false };
@@ -35,10 +35,138 @@ let baseClasses = {
 /**
  * Format the spell information to match the DB. 
  * This is going to be disgusting large and ugly function but it's what is needed
- * for so many inputs.
+ * for so many inputs. I'm sorry.
  */
 function formatSpellInformation() {
 
+    // Ritual
+    school = ritual ? school + " (ritual)" : school;
+
+    // Duration, Concentration
+    if(concentration) {
+        duration = "Concentration, up to " + duration;
+    }
+
+    // Currently stored as just "Bonus" in the DB
+    castingTime = castingTime === "Bonus Action" ? "Bonus" : castingTime;
+
+    // Components
+    components = '';
+    if(componentPieces['V']) components += "V, ";  // Add verbal
+    if(componentPieces['S']) components += "S, "; // Add somatic
+    if(componentPieces['M']) components += "M, "; // Add material
+    components = components.substring(0, components.length - 2); // Remove the last comma and space
+    if(componentPieces['M'] && componentString !== '') components += " (" + componentString + ")"; // If material and string not blank, add it
+    if(components === '') components = 'None'; // If no components, set to None. This should be very rare such as psionics or weird racial niche spells.
+
+    // Classes
+    classes = '';
+    for(let key in baseClasses) {
+        if(baseClasses[key]) {
+            classes += key + ", ";
+        }
+    }
+    classes = classes.substring(0, classes.length - 2); // Remove the last comma and space
+
+    // All the tag inputs for the extra sources
+    subclasses = concatTags('subclassTags');
+    optionalClasses = concatTags('optionalClassTags');
+    backgrounds = concatTags('backgroundTags');
+    races = concatTags('raceTags');
+    feats = concatTags('featTags');
+    otherOptions = concatTags('otherTags');
+}
+
+/**
+ * Creates a concat string of all the tags in a tag holder and comma separates them.
+ * @param tagHolderId Id of the div element that holds the tags
+ * @return {String} Concatenated string of all the tags in tagHolderId
+ */
+function concatTags(tagHolderId) {
+    let tags = document.getElementById(tagHolderId).getElementsByClassName('tag');
+    let tagString = '';
+    Array.from(tags).forEach(tag => {
+        tagString += tag.innerHTML + ', ';
+    });
+    return tagString.substring(0, tagString.length - 2); // Remove the last comma and space
+}
+
+/**
+ * Alert the user if there are any bad inputs via toast.
+ * I know there's a cleaner way to do this but this works without making another function.
+ */
+function alertBadInputs() {
+    // Check for bad inputs
+    if(name === undefined || name === '') {
+        // Display toast warning
+        getToast().warning('Name cannot be empty.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    if(level === undefined || level === '') {
+        // Display toast warning
+        getToast().warning('Level cannot be empty.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    if(duration === undefined || duration === '') {
+        // Display toast warning
+        getToast().warning('Duration cannot be empty.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    if(castingTime === undefined || castingTime === '') {
+        // Display toast warning
+        getToast().warning('Casting Time cannot be empty.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    if(school === undefined || school === '') {
+        // Display toast warning
+        getToast().warning('School cannot be empty.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    if(range === undefined || range === '') {
+        // Display toast warning
+        getToast().warning('Range cannot be empty.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    let classSelected = false;
+    for(let key in baseClasses) {
+        if(baseClasses[key]) {
+            classSelected = true;
+        }
+    }
+
+    if(!classSelected) {
+        // Display toast warning
+        getToast().warning('No classes selected.', {
+            duration: 1500
+        })
+        return true;
+    }
+
+    if(text === undefined || text === '') {
+        // Display toast warning
+        getToast().warning('Spell description empty.', {
+            duration: 1500
+        })
+        return true;
+    }
 }
 
 /**
@@ -57,24 +185,43 @@ function emitSpell(){
         "Components": components,
         "Classes": classes,
         "Optional/Variant Classes": optionalClasses,
+        /* The existing spells do not have the these 5 */
+        "Subclasses": subclasses,
+        "Backgrounds": backgrounds,
+        "Races": races,
+        "Feats": feats,
+        "Other Options": otherOptions,
         'Text': text,
-        'At Higher Levels': atHigherLevels
+        'At Higher Levels': atHigherLevels,
     })
 }
 
+/**
+ * Create a new spell. formatSpellInformation does all the heavy lifting.
+ */
 function createSpell() {
+    // Check for bad inputs. If found, return early.
+    if(alertBadInputs()) return;
     // Format all the inputs to match the DB
     formatSpellInformation();
     // Emit the socket signal for creating a new spell
-    emitSpell();
+     emitSpell();
     // DEBUG Uncomment to see if the function is being called
-    console.log("Creating Spell");
+    //console.log("Creating spell", name, "at ", level, " level");
+
     // Emit the confirm signal to close the modal
     emit('confirm');
 }
 
+/**
+ * Run on text box input to check for a comma and add the tag if found.
+ * @param inputId Id of input element
+ * @param tagHolderId Id of div element that will hold the tags
+ */
 function tagCheck(inputId, tagHolderId) {
+
     let input = document.getElementById(inputId).value;
+
     let badInput = false;
     if(input.includes(',')) {
         input = input.substring(0, input.length - 1); // Remove the , from the end of the string
@@ -123,6 +270,11 @@ function tagCheck(inputId, tagHolderId) {
     }
 }
 
+function toggleExtraSources() {
+    let extraContainer = document.getElementsByClassName('extraContainer')[0];
+    extraContainer.classList.toggle('show');
+}
+
 </script>
 
 <template> 
@@ -136,7 +288,7 @@ function tagCheck(inputId, tagHolderId) {
                 <span>Level</span>
                 <div class="ml">
                     <div class="custom-select" style="width: 8rem;">
-                        <select @change="">
+                        <select @change="level = $event.target.value">
                         <option default disabled selected value="">Select</option>
                         <template v-for="lvl in levels">
                             <option :value="lvl">{{ lvl }}</option>
@@ -216,9 +368,9 @@ function tagCheck(inputId, tagHolderId) {
         <div class="row mb">
             <span class="rowHeader">Components</span>
             <div class="row">
-                <span>Verbal</span><input type="checkbox" v-model="componentPieces[0]" class="selectable ml mr"></input>
-                <span>Somatic</span><input type="checkbox" v-model="componentPieces[1]" class="selectable ml mr"></input>
-                <span>Material</span><input type="checkbox" v-model="componentPieces[2]" class="selectable ml mr"></input>
+                <span>Verbal</span><input type="checkbox" v-model="componentPieces['V']" class="selectable ml mr"></input>
+                <span>Somatic</span><input type="checkbox" v-model="componentPieces['S']" class="selectable ml mr"></input>
+                <span>Material</span><input type="checkbox" v-model="componentPieces['M']" class="selectable ml mr"></input>
                 <input type="text" v-model="componentString" class="fullInput" placeholder="Additional components..."></input>
             </div>
         </div>
@@ -245,19 +397,57 @@ function tagCheck(inputId, tagHolderId) {
             <span class="rowHeader leftAlign">At Higher Levels</span>
             <textarea v-model="atHigherLevels" placeholder="At higher levels..."></textarea>
         </div>
-        <div class="row">
-            <span class="rowHeader selectable prevent-highlight">Toggle Extra Sources</span>
+        <div class="row mb-small selectable prevent-highlight toggleBtn" @click="toggleExtraSources()">
+            <span class="rowHeader">Toggle Extra Sources</span>
         </div>
-        <div class="row mb-small">
-            <span class="minorRowHeader">Optional/Variant Classes</span>
-            <input type="text" v-model="optionalClasses" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('optionalClassInput', 'optionalClassTags')" id="optionalClassInput"></input>
-            <div class="row" id="optionalClassTags">
+        <div class="row extraContainer">
+            <div class="row mb-small">
+                <span class="minorRowHeader">Subclasses</span>
+                <div class='row'>
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('subclassInput', 'subclassTags')" id="subclassInput"></input>
+                </div>
+                <div class="row" id="subclassTags">
+                </div>
             </div>
-        </div>
-        <div class="row mb-small">
-            <span class="minorRowHeader">Backgrounds</span>
-            <input type="text" v-model="backgrounds" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('backgroundInput', 'backgroundTags')" id="backgroundInput"></input>
-            <div class="row" id="backgroundTags">
+            <div class="row mb-small">
+                <span class="minorRowHeader">Optional/Variant Classes</span>
+                <div class="row">
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('optionalClassInput', 'optionalClassTags')" id="optionalClassInput"></input>
+                </div>
+                <div class="row" id="optionalClassTags">
+                </div>
+            </div>
+            <div class="row mb-small">
+                <span class="minorRowHeader">Backgrounds</span>
+                <div class="row">
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('backgroundInput', 'backgroundTags')" id="backgroundInput"></input>  
+                </div>
+                <div class="row" id="backgroundTags">
+                </div>
+            </div>
+            <div class="row mb-small">
+                <span class="minorRowHeader">Races</span>
+                <div class="row">   
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('raceInput', 'raceTags')" id="raceInput"></input>
+                </div>
+                <div class="row" id="raceTags">
+                </div>
+            </div>
+            <div class="row mb-small">
+                <span class="minorRowHeader">Feats</span>
+                <div class="row">
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('featInput', 'featTags')" id="featInput"></input>
+                </div>
+                <div class="row" id="featTags">
+                </div>
+            </div>
+            <div class="row mb-small">
+                <span class="minorRowHeader">Other Options</span>
+                <div class="row">
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('otherInput', 'otherTags')" id="otherInput"></input>
+                </div>
+                <div class="row" id="otherTags">
+                </div>
             </div>
         </div>
     </div>
@@ -406,6 +596,25 @@ function tagCheck(inputId, tagHolderId) {
 .tag::after {
    content: 'X';
    padding-left: 10px;
+}
+
+.extraContainer {
+    padding: 0px 10px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--cornerRadius);
+    display: none;
+    overflow: hidden;
+    max-height: 0;
+    transition: 0.5s ease-out;
+}
+
+.toggleBtn:hover {
+    color: var(--color-contrast);
+} 
+
+.extraContainer.show {
+    display: block;
+    max-height: 2000px; /* Adjust as needed */
 }
 
 </style>
