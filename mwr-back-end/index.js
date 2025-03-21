@@ -162,8 +162,11 @@ io.on('connection', (socket) => {
   })
 
   socket.on('newSpell', (data) => {
-    addSpell(data);
-    io.emit("appendConstant", 'spells', data)
+    addSpell(data).then(res => {
+      console.log(res);
+      io.emit("appendConstant", 'spells', data)
+    });
+    
   })
 })
 
