@@ -2,12 +2,13 @@
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
-import { reactive, ref} from 'vue';
+import { reactive, ref, markRaw} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
-import { useModal } from 'vue-final-modal';
-import AddSpellModal from './modals/AddSpellModal.vue';
+import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import DisplayModalPanel from './modals/DisplayModalPanel.vue';
+import CreateSpellModal from './modals/CreateSpellModal.vue';
 import { socket } from "@/utilities/socket";
 import { getNewId, getRandomInt } from '../../../../utilities/library';
 
@@ -18,62 +19,64 @@ const constantStore = useConstantStore();
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
-
-
 let selectedSpell = ref('')
-let selectedSpellDesc = ref('')
-function getSelectedSpellDesc(){
-    return `
-        <div class="row">
-            <span class="spellDetailsName">${ selectedSpell.value.Name }</span>
-            <span class="spellDetailsSrc">${ selectedSpell.value.Source } pg. ${ selectedSpell.value.Page }</span>
-        </div>
-        <div class="row">
-            <span>Casting Time: ${ selectedSpell.value["Casting Time"] }</span>
-        </div>
-        <div class="row">
-            <span>Duration: ${ selectedSpell.value["Duration"] }</span>
-        </div>
-        <div class="row">
-            <span>Range: ${ selectedSpell.value["Range"] }</span>
-        </div>
-        <div class="row">
-            <span>Components: ${ selectedSpell.value["Components"] }</span>
-        </div>
-        <div class="row">
-            <span>Classes: ${ selectedSpell.value["Classes"] }</span>
-        </div>
-    ` + (selectedSpell.value['Optional/Variant Classes'] != '' ? `
-        <div class="row">
-            <span>Optional/Variant Classes: ${ selectedSpell.value["Optional/Variant Classes"] }</span>
-        </div>
-    ` : '') + `
-        <div class="row">
-           <span class="spellDetailsDesc">${ selectedSpell.value["Text"] }</span>
-        </div>
-    ` + (selectedSpell.value['At Higher Levels'] != '' ? `
-        <div class="row">
-            <span class="spellDetailsDesc">At Higher Levels: ${ selectedSpell.value['At Higher Levels'] }</span>
-        </div>
-    ` : '')
+// Spell Filter Data
+let spellFilters = {
+    "Book Sources" : {
+        "Attribute" : "Source",
+        "Data" : {
+        }
+    }
 }
+
+// Quick loop to add all spells source's to the filter
+for(let spell in constantStore.spells) {
+    // If the source isn't already in the filter, add it.
+    if(!spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]]) {
+        spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]] = 1;
+    }
+}
+
+// Load all stored filters, reset to 1 if not found.
+for(let src in spellFilters["Book Sources"]["Data"]) {
+    if(localStorage.getItem(src)) {
+        spellFilters["Book Sources"]["Data"][src] = parseInt(localStorage.getItem(src));
+    } else {
+        spellFilters["Book Sources"]["Data"][src] = 1;
+        localStorage.setItem(src, 1);
+    }
+}
+
 const addSpellModal = useModal({
   component: GenericModalLayout,
   attrs: {
     title: 'Add Spell',
     content: constantStore.spells,
-    tabs: ['Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
+    contentName: 'Name',
+    tabs: ['All', 'Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
     tabFilter: 'Level',
     selected: selectedSpell,
-    selectedDesc: selectedSpellDesc,
+    hasSearch: true,
+    hasFilter: true,
+    filters: spellFilters,
+    hasCreateNew: true,
+    createTitle: 'Create New Spell',
+    createComponent: markRaw(CreateSpellModal),
     onConfirm() {
         playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
         addSpellModal.close()
     },
     onItemClick(event, name) {
         selectedSpell.value = constantStore.spells.find(spell => spell.Name === name);
-        selectedSpellDesc.value = getSelectedSpellDesc();
     }
+  },
+  slots: {
+    default: useModalSlot({
+        component: DisplayModalPanel,
+        attrs: {
+            selectedSpell: selectedSpell,
+        }
+    })
   }
 })
 
@@ -90,29 +93,10 @@ function changePrepCount(val, level) {
     }
 }
 
-
-function tempAddSpellFunction(){
-    socket.emit('newSpell', {
-        'Name': getNewId('test'),
-        'Source': 'Urban',
-        'Page': 'N/A',
-        'Level': '9th',
-        'Casting Time': 'Action',
-        'Duration': getRandomInt(30) + ' minutes',
-        'School': 'Yo Mama',
-        'Range': '69ft',
-        "Components": 'V, S',
-        "Classes": 'Bard',
-        "Optional/Variant Classes": '',
-        'Text': 'Test Test Test'
-    })
-}
-
 </script>
 
 <template>
     <div id="spellsTab" class="tab flexCol">
-        <button @click="tempAddSpellFunction()">Test Add Spell</button>
         <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
             <div class="spellStat">
                 <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.abilityMod"></div>

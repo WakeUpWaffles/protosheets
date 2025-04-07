@@ -123,7 +123,7 @@ function selectTab(tab, event) {
 </template>
 
 <style>
-
+/*
 .AddSpellModal {
     width: 50vw;
     display: flex;
@@ -207,4 +207,5 @@ function selectTab(tab, event) {
 .spellDetailsDesc {
     font-size: 15px;
 }
+    */
 </style>
