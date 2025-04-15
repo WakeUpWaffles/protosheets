@@ -96,11 +96,11 @@ function addFail(){
             </div>
             <div class="tabCol flexCol">
                 <div class="tabSubRow">
-                    <td><span>Max AP</span><input v-model="currentAP" :disabled="userStore.currentSheet.role === 'Read'" disabled></td>
+                    <span>Max AP</span><input v-model="currentAP" :disabled="userStore.currentSheet.role === 'Read'" disabled>
                     
                 </div>
                 <div class="tabSubRow">
-                    <td><span>Initiative</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)"></td>
+                    <span>Initiative</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)">
                 </div>
             </div>
             <div class="tabCol flexCol ">

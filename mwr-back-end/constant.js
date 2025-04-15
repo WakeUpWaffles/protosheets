@@ -27,6 +27,10 @@ export function getSpells() {
     return client.json.get('spells');
 }
 
+export function addSpell(data) {
+    return client.json.ARRAPPEND('spells', '$', data);
+}
+
 export function getArmors(){
     let strPath = '$';
     return client.json.get('armors')

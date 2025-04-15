@@ -7,6 +7,8 @@
   --quantary-dark: #6D5959;
   --pentenary-dark: #EA7317;
   --sextenary-dark: #41737a;
+  /* Converts black to pentenary-dark */
+  --pentenary-dark-filter: brightness(0) saturate(100%) invert(61%) sepia(57%) saturate(5499%) hue-rotate(359deg) brightness(101%) contrast(84%);
 
   --primary-light: #D0FEF5;
   --secondary-light: #60993E;
@@ -41,6 +43,7 @@
     --color-input-background: var(--secondary-dark);
     --color-highlight: var(--sextenary-dark);
     --color-contrast: var(--pentenary-dark);
+    --color-contrast-filter: var(--pentenary-dark-filter);
   }
 }
 

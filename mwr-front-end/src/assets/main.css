@@ -2,6 +2,7 @@
 @import 'quill/dist/quill.snow.css';
 @import url("https://css.gg/css");
 @import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
+@import 'vue-toast-notification/dist/theme-default.css';
 
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
@@ -147,6 +148,7 @@ input:focus {
     padding: 2px 15px;
     margin: 5px 10px 5px 0px;
     border-radius: 5px;
+    text-transform: capitalize;
 }
 
 .wepAttrBox:hover {
@@ -247,7 +249,7 @@ input:focus {
 }
 .confirm-modal-content button {
     margin: 0.25rem 0 0 auto;
-    padding: 0 8px;
+    padding: 8px;
 }
 
 

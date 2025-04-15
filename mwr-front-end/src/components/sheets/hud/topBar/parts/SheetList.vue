@@ -15,7 +15,7 @@ let selectedSheet = "";
 function populatePlayerSheet(e) {
   socket.emit("connectToSheet", userStore.username, localStorage.getItem("sessionId"), selectedSheet, e.target.value);
   selectedSheet = e.target.value;
-  userStore.currentSheet = userStore.campaignSheets.find(cs => cs.name === selectedSheet);
+  userStore.currentSheet = userStore.campaignSheets.find(cs => cs.id === selectedSheet);
 }
 </script>
 
@@ -27,7 +27,7 @@ function populatePlayerSheet(e) {
         <select @change="populatePlayerSheet">
         <option default disabled selected value="">Select sheet...</option>
         <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
-          <option :value="value.name"><b v-if="selectedSheet === value">*</b>{{ value.name }} [{{ value.role }}]</option>
+          <option :value="value.id"><b v-if="selectedSheet === value">*</b>{{ value.name }} [{{ value.role }}]</option>
         </template>
         </select>
         <div class="select-arrow"></div>

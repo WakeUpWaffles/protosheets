@@ -13,7 +13,7 @@
   let newSheet = ''
 
   // Pull in sheets from the userStore based on username
-  socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheetName);
+  //socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheetName);
 
   /**
    * Emits addUserCampaignAccess from the modal and adds the var newUser to the campaign's accessible user list.
@@ -21,8 +21,8 @@
    */
   function addUser(){
     //console.log(newUser); // DEBUG: Console log user being added.
-    props.campaign.accessableBy.push(newUser);
-    socket.emit("addUserCampaignAccess", newUser, props.campaign.name);
+    props.campaign.accessableBy.push({'user': newUser, 'role': 'Read'});
+    socket.emit("addUserCampaignAccess", newUser, props.campaign.id);
   }
 
   /**
@@ -30,9 +30,9 @@
    * Emit caught in backend's ndex.js
    */
   function addSheet(){
-    //console.log(props.campaign.name, newSheet); // DEBUG: Console log campaign name & sheet name
+    //console.log(props.campaign.id, newSheet); // DEBUG: Console log campaign name & sheet name
     props.campaign.sheets.push(newSheet);
-    socket.emit("addSheetCampaignAccess", newSheet, props.campaign.name);
+    socket.emit("addSheetCampaignAccess", newSheet, props.campaign.id);
   }
 
   /**
@@ -43,7 +43,7 @@
   function removeUser(user){
     console.log(user);
     props.campaign.accessableBy = props.campaign.accessableBy.filter(u => u.user !== user.user);
-    socket.emit("removeUserCampaignAccess", user.user, props.campaign.name);
+    socket.emit("removeUserCampaignAccess", user.user, props.campaign.id);
     if(userStore.username === user.user){
       emit('confirm');
     }
@@ -56,7 +56,7 @@
    */
   function removeSheet(name){
     props.campaign.sheets = props.campaign.sheets.filter(user => user !== name);
-    socket.emit("removeSheetCampaignAccess", name, props.campaign.name);
+    socket.emit("removeSheetCampaignAccess", name, props.campaign.id);
   }
 
   /**
@@ -76,7 +76,7 @@
 
   function roleChecker(){
     let rm = roleMap[props.campaign.role];
-    //console.log(props.campaign.name, rm)
+    //console.log(props.campaign.id, rm)
     return rm;
   }
 
@@ -86,7 +86,7 @@
       removeUser(user);
     }else{
       user.role = e.target.value;
-      socket.emit('updateUserCampaignAccess', user.user, props.campaign.name, e.target.value);
+      socket.emit('updateUserCampaignAccess', user.user, props.campaign.id, e.target.value);
     }
   }
 
@@ -118,12 +118,12 @@
       </div>   
 
       <h3>Sheet Access</h3>
-      <div v-for="sheet in props.campaign.sheets" :key="sheet.name">
+      <template v-for="sheet in props.campaign.sheets" :key="sheet.name">
         <div v-if="campaignSheetForUser(sheet)">
           - {{ sheet }} 
           <button v-if="['Owner', 'Edit'].includes(props.campaign.role)" @click="removeSheet(sheet)">Remove</button>
         </div>
-      </div>
+      </template>
       <div v-if="['Owner', 'Edit'].includes(props.campaign.role)">
         <input type="textbox" v-model="newSheet"><button @click="addSheet()">Add Sheet</button>
       </div> 

@@ -13,7 +13,7 @@ const constantStore = useConstantStore()
 
 const props = defineProps({
     weapon: Object,
-    index: Number
+    disabled: Boolean
 })
 
 const editWeaponModal = useModal({
@@ -31,7 +31,7 @@ const editWeaponModal = useModal({
  * @param {boolean} val True/False value for weapon equipped 
  */
 function setEquipped(val){
-    if(userStore.currentSheet.role !== 'Read'){
+    if(userStore.currentSheet.role !== 'Read' && !props.disabled){
         playerStore.weapons.find(w => w.id === props.weapon.id).equipped = val
     }
 }
@@ -40,7 +40,7 @@ function setEquipped(val){
  * If not read-only permissions, opens the edit-modal for the weapon.
  */
 function openWeaponEdit(){
-    if(userStore.currentSheet.role !== 'Read'){
+    if(userStore.currentSheet.role !== 'Read' && !props.disabled){
         editWeaponModal.open();
     }
 }
@@ -50,7 +50,7 @@ function openWeaponEdit(){
  * the weapon and then overwriting the playerStore.
  */
 function removeWeapon(){
-    if(userStore.currentSheet.role !== 'Read'){
+    if(userStore.currentSheet.role !== 'Read' && !props.disabled){
         playerStore.weapons = playerStore.weapons.filter(w => w.id !== props.weapon.id)
     }
 }
@@ -70,6 +70,9 @@ function getUpgradeDesc(wu){
  * @return {string} Formatted description of the weapon's metal/material.
  */
 function getMetalDesc(){
+    if(!props.weapon.metal){
+        return ''
+    }
     let metalInfo = constantStore.getMetal(props.weapon.metal)
     let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
     return val
@@ -131,6 +134,7 @@ function setCount(val){
 
 const attackCalc = computed(() => {
     //attack bonus
+    console.log(props.weapon.baseWeapon)
     let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
     let modVal = 0;
 
@@ -168,7 +172,9 @@ const damageCount = computed(() => {
     let val = 0;
     val += constantStore.getWeapon(props.weapon.baseWeapon).baseDieCount
     if(props.weapon.attackType !== 'Ranged'){
-        val += constantStore.getMetal(props.weapon.metal).dieIncrease
+        if(props.weapon.metal){
+            val += constantStore.getMetal(props.weapon.metal).dieIncrease
+        }
     }
     return val;
 })
@@ -196,7 +202,9 @@ const staticDamage = computed(() => {
         modVal += Math.floor((playerStore.scores[props.weapon.damageAbility].score/2) - 5)
     }
     // metal add
-    modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+    if(props.weapon.metal){
+        modVal += constantStore.getMetal(props.weapon.metal).damageBonus
+    }
     //additional damage manually added
     modVal += props.weapon.bonusDamage;
 
@@ -210,9 +218,15 @@ const critValue = computed(() => {
     return constantStore.getWeaponCrit(props.weapon.WeaponUpgrades);
 })
 const bonusDamage = computed(() => {
+    if(!props.weapon.WeaponUpgrades){
+        return 0
+    }
     return constantStore.getWeaponBonusDamage(props.weapon.WeaponUpgrades);
 })
 const attackBonusDamage = computed(() => {
+    if(!props.weapon.WeaponUpgrades){
+        return 0
+    }
     return constantStore.getWeaponAttackBonusDamage(props.weapon.WeaponUpgrades);
 })
 const equipped = computed(() => {
@@ -224,7 +238,7 @@ const equipped = computed(() => {
 <template>
     <div class="weaponRow">
         <div class="row">
-            <img class="rowIcon handle" src="@/assets/icons/draggable.png">
+            <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
             <!-- TODO: Add a hover-popup similar to attributes to explain calc if weapon has damage from arbitrary bonus -->
             <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ attackCalc }}</span>
@@ -232,12 +246,12 @@ const equipped = computed(() => {
             <span v-if="bonusDamage"> + </span><span class="statText bold spaced" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count-1)">-</button><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count+1)">+</button></span>
-            <img class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openWeaponEdit()" v-bind:style="weapon.count == undefined ? 'margin-left: auto' : ''">
-            <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeWeapon()">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openWeaponEdit()" v-bind:style="weapon.count == undefined ? 'margin-left: auto' : ''">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
             <div class="wepAttrBox selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
-            <div class="wepAttrBox selectable itemUnequipped" v-if="!equipped" @click="setEquipped(true)">Unequipped</div>
+            <div class="wepAttrBox selectable itemUnequipped" v-if="!equipped && !props.disabled" @click="setEquipped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>

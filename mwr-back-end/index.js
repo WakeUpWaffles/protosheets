@@ -3,7 +3,7 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors } from './constant.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
@@ -87,18 +87,18 @@ io.on('connection', (socket) => {
   })
 
   socket.on("updateSheet", (state, userId) => {
-    validateRole(userId, state.sheetName, ['Owner', 'DM', 'Edit']).then(res => {
+    validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
         updateSheet(state);
-        socket.to(state.sheetName).volatile.emit("returnSheet", state);
+        socket.to(state.id).volatile.emit("returnSheet", state);
       }
     })
     
   })
 
-  socket.on("createSheet", (userId, sheetId) => {
-    console.log("Adding Sheet: " + sheetId, "for ", userId)
-    addSheet(userId, sheetId);
+  socket.on("createSheet", (userId, sheetName) => {
+    console.log("Adding Sheet: " + sheetName, "for ", userId)
+    addSheet(userId, sheetName);
     getUserSheets(userId).then(userSheets => {
       socket.emit("updateSheetList", userSheets)
     })
@@ -159,6 +159,14 @@ io.on('connection', (socket) => {
 
   socket.on("disconnect", () => {
   
+  })
+
+  socket.on('newSpell', (data) => {
+    addSpell(data).then(res => {
+      console.log(res);
+      io.emit("appendConstant", 'spells', data)
+    });
+    
   })
 })
 

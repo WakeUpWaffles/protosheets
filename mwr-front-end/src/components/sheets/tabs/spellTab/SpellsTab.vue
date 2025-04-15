@@ -1,25 +1,83 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { reactive } from 'vue';
+import { useConstantStore } from '@/stores/constant';
+import { reactive, ref, markRaw} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
-import { useModal } from 'vue-final-modal';
-import AddSpellModal from './modals/AddSpellModal.vue';
+import { useModal, useModalSlot } from 'vue-final-modal';
+import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import DisplayModalPanel from './modals/DisplayModalPanel.vue';
+import CreateSpellModal from './modals/CreateSpellModal.vue';
+import { socket } from "@/utilities/socket";
+import { getNewId, getRandomInt } from '../../../../utilities/library';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const constantStore = useConstantStore();
 
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
+let selectedSpell = ref('')
+// Spell Filter Data
+let spellFilters = {
+    "Book Sources" : {
+        "Attribute" : "Source",
+        "Data" : {
+        }
+    }
+}
+
+// Quick loop to add all spells source's to the filter
+for(let spell in constantStore.spells) {
+    // If the source isn't already in the filter, add it.
+    if(!spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]]) {
+        spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]] = 1;
+    }
+}
+
+// Load all stored filters, reset to 1 if not found.
+for(let src in spellFilters["Book Sources"]["Data"]) {
+    if(localStorage.getItem(src)) {
+        spellFilters["Book Sources"]["Data"][src] = parseInt(localStorage.getItem(src));
+    } else {
+        spellFilters["Book Sources"]["Data"][src] = 1;
+        localStorage.setItem(src, 1);
+    }
+}
+
 const addSpellModal = useModal({
-  component: AddSpellModal,
+  component: GenericModalLayout,
   attrs: {
+    title: 'Add Spell',
+    content: constantStore.spells,
+    contentName: 'Name',
+    tabs: ['All', 'Cantrip', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'],
+    tabFilter: 'Level',
+    selected: selectedSpell,
+    hasSearch: true,
+    hasFilter: true,
+    filters: spellFilters,
+    hasCreateNew: true,
+    createTitle: 'Create New Spell',
+    createComponent: markRaw(CreateSpellModal),
     onConfirm() {
-      addSpellModal.close()
+        playerStore.addSpell(selectedSpell.value["Level"], selectedSpell.value["Name"])
+        addSpellModal.close()
     },
+    onItemClick(event, name) {
+        selectedSpell.value = constantStore.spells.find(spell => spell.Name === name);
+    }
   },
+  slots: {
+    default: useModalSlot({
+        component: DisplayModalPanel,
+        attrs: {
+            selectedSpell: selectedSpell,
+        }
+    })
+  }
 })
 
 /**

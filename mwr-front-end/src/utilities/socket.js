@@ -2,6 +2,8 @@ import { io } from "socket.io-client";
 import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "../stores/player";
 import { useConstantStore } from "../stores/constant";
+import { getToast } from "./library";
+
 
 let userStore = null;
 let playerStore = null;
@@ -48,19 +50,24 @@ socket.on("connect", () => {
 });
 
 socket.on("disconnect", () => {
-
+  getToast().error('Disconnected from Server');
 });
+
+socket.on("reconnect", () => {
+  getToast.success('Reconnected to Server');
+})
 
 socket.on('loginValid', (userValue, sheetValue) => {
   localStorage.setItem("username", userValue.username);
   localStorage.setItem("sessionId", userValue.private.sessionId);
-  const accessSheets = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
+  const accessSheets = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
   userStore.$patch({
     username: userValue.username,
     sessionId: userValue.private.sessionId,
     attemptedLogins: 0,
     sheets: accessSheets
   })
+  
 });
 
 socket.on('loginInvalid', (username) => {
@@ -84,7 +91,7 @@ socket.on('loginSessionInvalid', (username) => {
 });
 
 socket.on('updateSheetList', (sheetValue) => {
-  const sheetNames = sheetValue.map(sheet => ({'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
+  const sheetNames = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
   userStore.$patch({
     sheets: sheetNames
   })
@@ -117,6 +124,10 @@ socket.on('returnSheet', (data) => {
   ){
     playerStore.$patch(data);
   }
+})
+
+socket.on('appendConstant', (type, data) => {
+    constantStore[type].push(data)
 })
 
 socket.on('returnCampaigns', (data) => {

@@ -32,6 +32,7 @@ function removeArmor(){
             <div class="wepAttrBox itemEquipped" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>
             <div class="wepAttrBox itemUnequipped" v-if="!props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Unequipped</div>
             <div class="wepAttrBox">{{armorStats.armorCategory}}</div>
+            <div class="wepAttrBox" v-for="(value, property) in armorStats.properties">{{ value }} {{ property }}</div>
         </div>
     </div>
 </template>
