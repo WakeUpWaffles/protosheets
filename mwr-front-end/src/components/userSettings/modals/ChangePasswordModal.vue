@@ -1,0 +1,57 @@
+<template>
+    <VueFinalModal
+    class="confirm-modal"
+    content-class="confirm-modal-content"
+    overlay-transition="vfm-fade"
+    content-transition="vfm-fade">
+        Old Password:<input v-model="oldPass" type="password">
+        New Password:<input v-model="newPass" type="password">
+        Repeat New Password: <input :class="{'notMatching': !isMatching, 'Matching': isMatching}" v-model="rNewPass" type="password">
+        <button @click="changePassword">Confirm</button>
+    </VueFinalModal>
+</template>
+
+<script setup>
+    import { computed, ref } from 'vue';
+    import { VueFinalModal } from 'vue-final-modal';
+    import { socket } from "@/utilities/socket";
+    import { useUserStore } from '@/stores/user';
+
+    const emit = defineEmits([
+        'confirm'
+    ])
+
+    let oldPass = ref('')
+    let newPass = ref('')
+    let rNewPass = ref('')
+
+    
+    const userStore = useUserStore();
+
+    function changePassword(){
+        if(isMatching.value){
+            socket.emit('changePassword', userStore.username, oldPass.value, newPass.value)
+            emit('confirm')
+        }else{
+            console.log('password not matching')
+        }
+    }
+
+    const isMatching = computed(()=> {
+        if(rNewPass.value.length === 0){
+            return false;
+        }
+        return newPass.value === rNewPass.value
+    })
+
+</script>
+
+<style>
+.notMatching{
+    background-color: red;
+}
+.Matching{
+    background-color: greenyellow;
+}
+
+</style>

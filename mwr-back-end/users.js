@@ -74,3 +74,17 @@ export function addUser(userId) {
     }
 }
 
+export function changeUserPassword(userId, newPassword){
+    let strPath = '$[?(@.username == "' + userId + '")].private.password'
+    client.sendCommand(['JSON.SET', 'users', strPath, JSON.stringify(newPassword)]).then(res => {
+        if(res == 'OK'){
+            return true;
+        }
+        return false;
+    }).catch(err => {
+        console.log('change password ERROR: ', strPath, newPassword, err.message);
+        return false;
+    })
+    return false;
+}
+
