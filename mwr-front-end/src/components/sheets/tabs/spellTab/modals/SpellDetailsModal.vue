@@ -58,6 +58,9 @@ function dragResize(newRect) {
                     <span class="spellDetailsSrc">{{ spell.Source }} pg. {{ spell.Page }}</span>
                 </div>
                 <div class="row">
+                    <span>{{ spell.Level }}-level {{ spell.School }}</span>
+                </div>
+                <div class="row">
                     <span>Casting Time: {{ spell["Casting Time"] }}</span>
                 </div>
                 <div class="row">
