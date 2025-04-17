@@ -90,6 +90,10 @@ socket.on('loginSessionInvalid', (username) => {
   })
 });
 
+socket.on('isChangePasswordSuccess', (isSuccess) => {
+  userStore.flags.passwordChangeSuccessful = isSuccess;
+})
+
 socket.on('updateSheetList', (sheetValue) => {
   const sheetNames = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userStore.username).role}))
   userStore.$patch({

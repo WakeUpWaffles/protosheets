@@ -63,7 +63,7 @@ io.on('connection', (socket) => {
   socket.on("changePassword", (username, oldPassword, newPassword) => {
     validateUser(username, oldPassword).then(userInfo => {
       if(userInfo !== null){
-        changeUserPassword(username, newPassword)
+        socket.emit('isChangePasswordSuccess', changeUserPassword(username, newPassword))
       }
     })
   })

@@ -16,6 +16,7 @@
     import { VueFinalModal } from 'vue-final-modal';
     import { socket } from "@/utilities/socket";
     import { useUserStore } from '@/stores/user';
+import { getToast } from '../../../utilities/library';
 
     const emit = defineEmits([
         'confirm'
@@ -31,9 +32,18 @@
     function changePassword(){
         if(isMatching.value){
             socket.emit('changePassword', userStore.username, oldPass.value, newPass.value)
-            emit('confirm')
+            userStore.validatePasswordChange().then(res => {
+                if(res){
+                    emit('confirm')
+                }else{
+                    console.log('error')
+                }
+            }).catch(err => {
+                getToast().warning('Old Password Wrong or another error')
+            })
+            
         }else{
-            console.log('password not matching')
+            getToast().warning('New password not matching')
         }
     }
 

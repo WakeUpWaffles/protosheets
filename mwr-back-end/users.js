@@ -74,17 +74,15 @@ export function addUser(userId) {
     }
 }
 
-export function changeUserPassword(userId, newPassword){
+export async function changeUserPassword(userId, newPassword){
     let strPath = '$[?(@.username == "' + userId + '")].private.password'
-    client.sendCommand(['JSON.SET', 'users', strPath, JSON.stringify(newPassword)]).then(res => {
-        if(res == 'OK'){
-            return true;
-        }
+    let res = await client.sendCommand(['JSON.SET', 'users', strPath, JSON.stringify(newPassword)])
+    if(res == 'OK'){
+        console.log('OK')
+        return true;
+    }else{
         return false;
-    }).catch(err => {
-        console.log('change password ERROR: ', strPath, newPassword, err.message);
-        return false;
-    })
-    return false;
+    }
+   
 }
 

@@ -22,7 +22,10 @@ export const useUserStore = defineStore('user', {
             ],
             currentTab: 'weapons',
             gearItemMove: '',
-            gearItemList: []
+            gearItemList: [],
+            flags: {
+                passwordChangeSuccessful: null
+            }
         }
     },
     getters: {
@@ -35,6 +38,18 @@ export const useUserStore = defineStore('user', {
          */
         setCurrentTab(name){
             this.currentTab = name;
+        },
+        async validatePasswordChange(){
+            return new Promise((resolve, reject) => {
+                setTimeout(() => {
+                    if(this.flags.passwordChangeSuccessful !== null){
+                        resolve(this.flags.passwordChangeSuccessful);
+                        this.flags.passwordChangeSuccessful = null;
+                    }else{
+                        reject("ERROR");
+                    }
+                }, 100)
+            })
         }
     },
 })
