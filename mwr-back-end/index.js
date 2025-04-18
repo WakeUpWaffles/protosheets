@@ -3,7 +3,7 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell } from './constant.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
@@ -159,7 +159,8 @@ io.on('connection', (socket) => {
       getWeapons(),
       getWeaponUpgrades(),
       getSpells(),
-      getArmors()
+      getArmors(),
+      getItems()
     ]).then(constants => {
       socket.emit("updateConstants", constants);
     })

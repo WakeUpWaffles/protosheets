@@ -107,7 +107,8 @@ socket.on('updateConstants', (constants) => {
     weapons: constants[1],
     weaponUpgrades: constants[2],
     spells: constants[3],
-    armors: constants[4]
+    armors: constants[4],
+    items: constants[5]
   })
 })
 

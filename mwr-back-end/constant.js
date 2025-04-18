@@ -35,3 +35,7 @@ export function getArmors(){
     let strPath = '$';
     return client.json.get('armors')
 }
+
+export function getItems(){
+    return client.json.get('items')
+}

@@ -2,18 +2,23 @@
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import ItemRow from './ItemRow.vue';
-import { useModal } from 'vue-final-modal';
+import { useModal, useModalSlot } from 'vue-final-modal';
 import AddItemModal from '../modals/AddItemModal.vue';
 import AddContainerModal from '../modals/AddContainerModal.vue';
 import EditContainerModal from '../modals/EditContainerModal.vue';
 import DeleteContainerModal from '../modals/DeleteContainerModal.vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import CurrencyBox from './CurrencyBox.vue';
+import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import { useConstantStore } from '../../../../../stores/constant';
+import { computed, ref } from 'vue'
+import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const constantStore = useConstantStore();
 
-const addItemModal = useModal({
+const addItemModalOLD = useModal({
   component: AddItemModal,
   attrs: {
     onConfirm() {
@@ -29,6 +34,45 @@ const addContainerModal = useModal({
       addContainerModal.close()
     },
   },
+})
+
+let selectedItem = ref('')
+
+const addItemModal = useModal({
+  component: GenericModalLayout,
+  attrs: {
+    title: 'Add Item',
+    content: constantStore.items,
+    contentName: 'name',
+    tabs: ['All', 'PHB', 'DMG', 'XGE', 'TCE'],
+    tabFilter: 'source',
+    selected: selectedItem,
+    hasSearch: true,
+    hasFilter: false,
+    //filters: spellFilters,
+    onConfirm() {
+        // let newArmor = {
+        //     'id': getRandomInt(10000),
+        //     'baseArmor': selectedArmor.value.name,
+        //     'pieceType': selectedPiece.value,
+        //     'material': selectedMaterial.value,
+        //     'equipped': false
+        // }
+        // playerStore.armor.push(newArmor)
+        addArmorModal.close()
+    },
+    onItemClick(event, name) {
+        selectedItem.value = constantStore.items.find(item => item.name === name);
+    }
+  },
+  slots: {
+    default: useModalSlot({
+        component: ItemDisplayModalPanel,
+        attrs: {
+            selectedItem: selectedItem
+        }
+    })
+  }
 })
 
 /**
@@ -93,8 +137,9 @@ function deleteContainer(containerId) {
 <template>
   <div id="inventoryBox">
     <div class="row">
-      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Add New Item</button>
+      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModalOLD.open()">Add New Item</button>
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
+      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Cool Button</button>
       <CurrencyBox></CurrencyBox>
     </div>
 
