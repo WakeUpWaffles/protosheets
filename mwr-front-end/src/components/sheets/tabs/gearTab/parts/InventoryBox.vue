@@ -36,7 +36,9 @@ const addContainerModal = useModal({
   },
 })
 
+let selectedContainer = ref('')
 let selectedItem = ref('')
+let selectedCount = ref('')
 
 const addItemModal = useModal({
   component: GenericModalLayout,
@@ -59,7 +61,8 @@ const addItemModal = useModal({
         //     'equipped': false
         // }
         // playerStore.armor.push(newArmor)
-        addArmorModal.close()
+        playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
+        addItemModal.close()
     },
     onItemClick(event, name) {
         selectedItem.value = constantStore.items.find(item => item.name === name);
@@ -69,7 +72,11 @@ const addItemModal = useModal({
     default: useModalSlot({
         component: ItemDisplayModalPanel,
         attrs: {
-            selectedItem: selectedItem
+            selectedItem: selectedItem,
+            onUpdate(container, count){
+                selectedContainer.value = container;
+                selectedCount.value = count;
+            }
         }
     })
   }
