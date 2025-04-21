@@ -40,7 +40,10 @@ const currentAC = computed(() => {
     // Get armor stats about equipped chest armor
     let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
     
-    let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
+    let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5));
+    if(ac && playerStore.armorAcMod){
+        ac += Number(playerStore.armorAcMod)
+    }
     return ac ? ac : 0;
 })
 
