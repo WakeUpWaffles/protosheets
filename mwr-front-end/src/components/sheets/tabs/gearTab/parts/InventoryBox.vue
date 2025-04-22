@@ -11,21 +11,21 @@ import { VueDraggable } from 'vue-draggable-plus';
 import CurrencyBox from './CurrencyBox.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { useConstantStore } from '../../../../../stores/constant';
-import { computed, ref } from 'vue'
+import { computed, ref, markRaw } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
 
-const addItemModalOLD = useModal({
-  component: AddItemModal,
-  attrs: {
-    onConfirm() {
-      addItemModal.close()
-    },
-  },
-})
+// const addItemModalOLD = useModal({
+//   component: AddItemModal,
+//   attrs: {
+//     onConfirm() {
+//       addItemModal.close()
+//     },
+//   },
+// })
 
 const addContainerModal = useModal({
   component: AddContainerModal,
@@ -52,20 +52,19 @@ const addItemModal = useModal({
     hasSearch: true,
     hasFilter: false,
     //filters: spellFilters,
+    hasCreateNew: true,
+    createTitle: 'Create Custom Item',
+    createComponent: markRaw(AddItemModal),
+    createClosesAll: true,
     onConfirm() {
-        // let newArmor = {
-        //     'id': getRandomInt(10000),
-        //     'baseArmor': selectedArmor.value.name,
-        //     'pieceType': selectedPiece.value,
-        //     'material': selectedMaterial.value,
-        //     'equipped': false
-        // }
-        // playerStore.armor.push(newArmor)
+      //if statement should only be used when the creation of an item is custom (ie from the create componenet). Kind of a hacky solution but seems to work flawlessly
+      if(selectedContainer.value && selectedCount.value){
         playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
-        addItemModal.close()
+      }
+      addItemModal.close()
     },
     onItemClick(event, name) {
-        selectedItem.value = constantStore.items.find(item => item.name === name);
+      selectedItem.value = constantStore.items.find(item => item.name === name);
     }
   },
   slots: {
@@ -144,9 +143,8 @@ function deleteContainer(containerId) {
 <template>
   <div id="inventoryBox">
     <div class="row">
-      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModalOLD.open()">Add New Item</button>
+      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Add New Item</button>
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
-      <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Cool Button</button>
       <CurrencyBox></CurrencyBox>
     </div>
 

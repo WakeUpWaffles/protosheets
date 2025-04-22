@@ -6,7 +6,7 @@ import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 import GenericCreateModal from './GenericCreateModal.vue';
 
-const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent']);
+const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent', 'createClosesAll']);
 const emit = defineEmits([
     'confirm',
     'itemClick'
@@ -118,10 +118,7 @@ const createModal = props.createComponent ?
     useModal({
     component: GenericCreateModal,
     attrs: {
-        title: props.createTitle,
-        onConfirm() {
-            createModal.close()
-        },
+        title: props.createTitle
     },
     slots: {
         default: useModalSlot({
@@ -129,6 +126,9 @@ const createModal = props.createComponent ?
             attrs: {
                 onConfirm() {
                     createModal.close()
+                    if(props.createClosesAll){
+                        emit('confirm')
+                    }
                 },
             }
         })

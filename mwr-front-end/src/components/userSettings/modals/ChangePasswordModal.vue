@@ -1,16 +1,3 @@
-<template>
-    <VueFinalModal
-    class="confirm-modal"
-    content-class="confirm-modal-content"
-    overlay-transition="vfm-fade"
-    content-transition="vfm-fade">
-        Old Password:<input v-model="oldPass" type="password">
-        New Password:<input v-model="newPass" type="password">
-        Repeat New Password: <input :class="{'notMatching': !isMatching, 'Matching': isMatching}" v-model="rNewPass" type="password">
-        <button @click="changePassword">Confirm</button>
-    </VueFinalModal>
-</template>
-
 <script setup>
     import { computed, ref } from 'vue';
     import { VueFinalModal } from 'vue-final-modal';
@@ -55,6 +42,20 @@ import { getToast } from '../../../utilities/library';
     })
 
 </script>
+
+
+<template>
+    <VueFinalModal
+    class="confirm-modal"
+    content-class="confirm-modal-content"
+    overlay-transition="vfm-fade"
+    content-transition="vfm-fade">
+        Old Password:<input v-model="oldPass" type="password">
+        New Password:<input v-model="newPass" type="password">
+        Repeat New Password: <input :class="{'notMatching': !isMatching, 'Matching': isMatching}" v-model="rNewPass" type="password">
+        <button @click="changePassword">Confirm</button>
+    </VueFinalModal>
+</template>
 
 <style>
 .notMatching{

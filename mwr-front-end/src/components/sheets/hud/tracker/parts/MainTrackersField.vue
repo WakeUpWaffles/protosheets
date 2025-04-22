@@ -25,6 +25,10 @@ const currentAP = computed(() => {
     if(pieces.every(p => p === pieces[0])){
         val += Math.ceil(val * .1);
     }
+    
+    if(playerStore.armorApMod){
+        val += Number(playerStore.armorApMod)
+    }
 
     return val;
 })
