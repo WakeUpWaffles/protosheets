@@ -131,6 +131,10 @@ socket.on('returnSheet', (data) => {
   }
 })
 
+socket.on('clearSheet', () => {
+  playerStore.$reset()
+})
+
 socket.on('appendConstant', (type, data) => {
     constantStore[type].push(data)
 })

@@ -9,7 +9,8 @@ const userStore = useUserStore();
 
 const props = defineProps({
     spellList : Array,
-    level : String
+    level : String,
+    isPrepared: Boolean
 })
 
 const emit = defineEmits([
@@ -85,21 +86,20 @@ function openSpellDetailsModal(spellName) {
 <template>
     <tr class="spellHeaderRow">
         <th class="iconCol"></th> <!-- Col for more info -->
-        <th>Prepared</th>
+        <th v-if="props.isPrepared">Prepared</th>
         <th>Name</th>
         <th>Casting</th>
         <th>Duration</th>
         <th>Range</th>
         <th class="iconCol"></th> <!-- Col for trash -->
     </tr>
-    <tr class="spellRow" v-for="spell in getSpellList()">
+    <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in getSpellList()">
         <td class="iconCol"><img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell.name)"></td>
-        <td><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
+        <td v-if="props.isPrepared"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.name }}</span></td>
         <td>{{ spell.castTime }}</td>
         <td>{{ spell.duration }}</td>
         <td>{{ spell.range }}</td>
-        <td>{{ spell.components }}</td>
         <td class="iconCol"><img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeSpell(spell.name);"></td>
     </tr>
 </template>
@@ -107,7 +107,7 @@ function openSpellDetailsModal(spellName) {
 
 <style scoped>
 
-.spellRow {
+.spellRow, .spellRowNoPrepare {
     font-size: 20px;
     text-align: center;
 }
@@ -124,7 +124,11 @@ function openSpellDetailsModal(spellName) {
     width: 20%;
 }
 
-.spellHeaderRow .iconCol, .spellRow .iconCol {
+.spellRowNoPrepare td, .spellHeaderRowNoPrepare th {
+    width: 25%;
+}
+
+.spellHeaderRow .iconCol, .spellRow .iconCol, .spellHeaderRowNoPrepare .iconCol, .spellRowNoPrepare .iconCol {
     width: 1em;
 }
 

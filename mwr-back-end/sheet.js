@@ -143,6 +143,7 @@ export function addSheet(userId, sheetName) {
         },
         "Spells": {
             "isCaster": false,
+            "isPrepared": false,
             "abilityMod": 0,
             "attackMod": 0,
             "saveDC": 0,

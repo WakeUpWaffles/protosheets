@@ -2,7 +2,7 @@
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
-import { reactive, ref, markRaw} from 'vue';
+import { reactive, ref, markRaw, watch} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal';
@@ -18,6 +18,10 @@ const constantStore = useConstantStore();
 
 let spells = reactive(playerStore.Spells);
 let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
+
+
+
+
 
 let selectedSpell = ref('')
 // Spell Filter Data
@@ -112,6 +116,7 @@ function changePrepCount(val, level) {
             </div>
             <div class="spellStat">
                 <button class="spellDesc" :disabled="userStore.currentSheet.role === 'Read'" @click="addSpellModal.open()">Add Spell</button>
+                Prepared?<input type="checkbox" v-model="playerStore.Spells.isPrepared">
             </div>
             <div class="spellSlotTrackers flexRow">
                 <template v-for="index in spellLevels" :key="index">
@@ -125,11 +130,11 @@ function changePrepCount(val, level) {
                 <div class="spellLevelBox flexCol">
                     <div class="row">
                     <span class="bold">{{ index.level }} Level Spells</span>
-                    <span class="prepText">Prepared: {{ index.prepared }}</span>
+                    <span class="prepText" v-if="playerStore.Spells.isPrepared">Prepared: {{ index.prepared }}</span>
                     </div>
                     <div class="row">
                         <table class="spellTable">
-                            <SpellRow :spellList="index.spells" :level="index.level" @changePrepCount="changePrepCount"></SpellRow>
+                            <SpellRow :spellList="index.spells" :level="index.level" :isPrepared="playerStore.Spells.isPrepared" @changePrepCount="changePrepCount"></SpellRow>
                         </table> 
                     </div>
                 </div>
