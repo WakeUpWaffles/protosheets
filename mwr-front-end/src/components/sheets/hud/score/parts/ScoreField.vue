@@ -79,7 +79,7 @@ function proficiencyDisplay(){
  */
 function proficiencyChange(){
   // Safety check to prevent user's with Read-Only access.
-  if(userStore.currentSheet.role !== 'Read'){
+  if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
     let currentVal = playerStore.scores[props.title].proficiencies.Save;
     // 'False' fallback for lingering db values marking prof as true/false
     if(currentVal === false || currentVal === '-'){
@@ -94,12 +94,15 @@ function proficiencyChange(){
 
 <template>
   <div class="row centered">
-    <div class="mainAttr row centered">
-      <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.scores[title].score" @change="updateScore">
+    <div class="mainAttr row">
+      <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" :value="playerStore.scores[title].score" @change="updateScore">
       <span class="bold coreStatName">{{ title }}</span>
-      <input type="text" class="coreStatMod header-3" :disabled="userStore.currentSheet.role === 'Read'" :value="modCalc(playerStore.scores[title].score)">
-      <input type="text" class="coreStatSave subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read'" :value="saveCalc(playerStore.scores[title].score)">
-      <div class="profChange selectable prevent-highlight" @click="proficiencyChange()"> {{ proficiencyDisplay() }} </div>
+      <input type="text" class="coreStatMod header-3" disabled :value="modCalc(playerStore.scores[title].score)">
+      <input type="text" class="coreStatSave subheader-2 bold" disabled :value="saveCalc(playerStore.scores[title].score)">
+      <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
+        <img v-if="proficiencyDisplay() === 'P'" class="rowIcon proficiency" src="@/assets/icons/proficient.svg">
+        <img v-else class="rowIcon proficiency" src="@/assets/icons/circle.svg">
+      </div>
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
@@ -135,7 +138,11 @@ input{
 }
 
 .coreStatName {
-  width: 40%;
+  width: 35%;
+}
+
+.coreStatName:hover {
+  cursor: default;
 }
 
 .coreStatMod{

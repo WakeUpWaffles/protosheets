@@ -19,7 +19,9 @@ function updateBonus(event){
 <template>
   <div class="scoreBox">
     <div class="row centered">
-      <span class='subheader-1'>Proficiency:</span><input :disabled="userStore.currentSheet.role === 'Read'" type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
+      <span class='subheader-1 noHover'>Proficiency:</span><input :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
+      <img v-if="userStore.isScoreBoxLocked" class="rowIcon" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="@/assets/icons/lock.svg">
+      <img v-else class="rowIcon" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="@/assets/icons/unlock.svg">
     </div>
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
       <ScoreField :title="key"></ScoreField>
@@ -42,6 +44,10 @@ function updateBonus(event){
   padding: 5px;
   margin-left: 5px;
   text-align: center;
+}
+
+.noHover:hover{
+  cursor:default;
 }
 
 </style>

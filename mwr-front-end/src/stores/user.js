@@ -25,7 +25,8 @@ export const useUserStore = defineStore('user', {
             gearItemList: [],
             flags: {
                 passwordChangeSuccessful: null
-            }
+            },
+            isScoreBoxLocked: true
         }
     },
     getters: {
