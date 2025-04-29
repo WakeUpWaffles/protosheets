@@ -73,6 +73,7 @@ function logout(){
       gearItemMove: '',
       gearItemList: []
   })
+  getToast().clear();
 }
 
 
