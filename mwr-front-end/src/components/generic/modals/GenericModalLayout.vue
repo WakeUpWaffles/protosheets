@@ -213,8 +213,8 @@ function toggleSearchBar() {
                     <div class="tabHeader selectable prevent-highlight" @click="selectTab(tab, $event)" :class="{ activeTab: tab == props.tabs[0]}">{{ tab }}</div>
                 </template>
             </div>
-            <div class="tabHeaderSpace"></div>
-            <div :class='{"tabHeaderSection": true, "tabHeaderButtons": true, "tabHeaderButtonsSearchOpen": isSearchOpen, "tabHeaderSearchClear": !isSearchOpen}'>
+            <!-- <div class="tabHeaderSpace"></div> -->
+            <div :class='{"tabHeaderSection": true, "tabHeaderButtons": true, "tabHeaderButtonsSearchOpen": isSearchOpen}'>
                 <div :class="{'tabHeaderSearchContainer': true, 'tabHeaderSearchClear': !isSearchOpen}">
                     <input :class="{'tabHeaderSearchContainerInput': true, 'tabHeaderSearchClear': !isSearchOpen}" type="text" placeholder="Search" v-model="searchedContent">
                 </div>
@@ -294,20 +294,22 @@ function toggleSearchBar() {
 
 .tabHeaderTabs {
     display: flex;
-    width: 90%;
     white-space: nowrap;
     overflow:auto;
     overflow-x: scroll;
     scrollbar-gutter: stable;
+    width:65%;
 }
 .tabHeaderTabs::-webkit-scrollbar {
     height: 10px;
 }
 
 .tabHeaderButtons {
-    display: flex;
-    width: 8%;
+    display:flex;
+    justify-content: flex-end;
     padding-bottom: 10px;
+    padding-left:5px;
+    width:35%;
 }
 
 .tabHeaderSpace {
@@ -315,11 +317,9 @@ function toggleSearchBar() {
 }
 
 .tabHeaderTabsSearchOpen {
-    width: 73%;
     transition: all 0.5s ease;
 }
 .tabHeaderButtonsSearchOpen {
-    width: 25%;
     transition: all 0.5s ease;
 }
 
@@ -371,7 +371,6 @@ function toggleSearchBar() {
     width: 100%;
     background-color: var(--color-border);
     border-radius: 5px 0px 0px 0px;
-    transition: all 0.5s ease;
 }
 
 .tabHeaderSearchContainerInput {
@@ -387,7 +386,6 @@ function toggleSearchBar() {
     margin-left: 0px;
     width:0px;
     border: 0px solid black;
-    transition: all 0.5s ease;
 }
 /* 
 #tabHeaderSearchContainer.opened {
