@@ -17,6 +17,8 @@ let selectedTab = ref(props.tabs[0]);
 let searchedContent = ref("");
 let filters = props.filters ? reactive(props.filters) : undefined;
 
+let isSearchOpen = ref(false);
+
 /**
  * tabList is the content of the tab. It is filtered by a number of things. 
  * Very long, very complex, but it works.
@@ -182,14 +184,15 @@ function hasWhitelistEnabled(object) {
  * Toggles the search bar in the tab header
  */
 function toggleSearchBar() {
-    let sb = document.getElementById('tabHeaderSearchContainer');
-    if (sb.classList.contains('closed')) {
-        sb.classList.remove('closed');
-        sb.classList.add('opened');
-    } else {
-        sb.classList.remove('opened');
-        sb.classList.add('closed');
-    }
+    isSearchOpen.value = !isSearchOpen.value
+    // let sb = document.getElementById('tabHeaderSearchContainer');
+    // if (sb.classList.contains('closed')) {
+    //     sb.classList.remove('closed');
+    //     sb.classList.add('opened');
+    // } else {
+    //     sb.classList.remove('opened');
+    //     sb.classList.add('closed');
+    // }
 }
 </script>
 
@@ -204,29 +207,32 @@ function toggleSearchBar() {
         <!-- Define the row of tabs itself -->
         <div class="row tabHeaderRow">
             <!-- Create the loop to generate the tabs-->
-            <template v-for="tab in props.tabs">
-                <!-- Content of the tab, set activeTab to first tab in list -->
-                <div class="tabHeader selectable prevent-highlight" @click="selectTab(tab, $event)" :class="{ activeTab: tab == props.tabs[0]}">{{ tab }}</div>
-            </template>
-            <div class="tabHeader spacerTab"></div>
-            <div class="closed" id="tabHeaderSearchContainer">
-                <input type="text" placeholder="Search" v-model="searchedContent">
+            <div :class='{"tabHeaderSection": true, "tabHeaderTabs": true, "tabHeaderTabsSearchOpen": isSearchOpen, "tabHeaderSearchClosed": !isSearchOpen}'>
+                <template v-for="tab in props.tabs">
+                    <!-- Content of the tab, set activeTab to first tab in list -->
+                    <div class="tabHeader selectable prevent-highlight" @click="selectTab(tab, $event)" :class="{ activeTab: tab == props.tabs[0]}">{{ tab }}</div>
+                </template>
             </div>
-            <a @click="toggleSearchBar()" v-if="props.hasSearch" >
-                <div class="tabHeader selectable prevent-highlight searchTab">
+            <div class="tabHeaderSpace"></div>
+            <div :class='{"tabHeaderSection": true, "tabHeaderButtons": true, "tabHeaderButtonsSearchOpen": isSearchOpen, "tabHeaderSearchClear": !isSearchOpen}'>
+                <div :class="{'tabHeaderSearchContainer': true, 'tabHeaderSearchClear': !isSearchOpen}">
+                    <input :class="{'tabHeaderSearchContainerInput': true, 'tabHeaderSearchClear': !isSearchOpen}" type="text" placeholder="Search" v-model="searchedContent">
+                </div>
+                <div @click="toggleSearchBar()" v-if="props.hasSearch" class="tabHeader selectable prevent-highlight searchTab">
                     <img src="../../../assets/icons/search.svg">
                 </div>
-            </a>
-            <a @click="filterModal.open()" v-if="props.hasFilter" >
-                <div class="tabHeader selectable prevent-highlight filterTab">
-                    <img src="../../../assets/icons/filter.png">
-                </div>
-            </a>
-            <a @click="createModal.open()" v-if="props.hasCreateNew" >
-                <div class="tabHeader selectable prevent-highlight createTab">
-                    <img src="../../../assets/icons/create_new.svg">
-                </div>
-            </a>
+                <a @click="filterModal.open()" v-if="props.hasFilter" >
+                    <div class="tabHeader selectable prevent-highlight filterTab">
+                        <img src="../../../assets/icons/filter.png">
+                    </div>
+                </a>
+                <a @click="createModal.open()" v-if="props.hasCreateNew" >
+                    <div class="tabHeader selectable prevent-highlight createTab">
+                        <img src="../../../assets/icons/create_new.svg">
+                    </div>
+                </a>
+            </div>
+            
         </div>
         <div class="row centered">
             <div class="leftCol">
@@ -279,7 +285,46 @@ function toggleSearchBar() {
 .tabHeaderRow {
     width: 100%;
     margin-right: auto;
-    height: 40px;
+    height: 50px;
+}
+
+.tabHeaderSection {
+    height: 45px;
+}
+
+.tabHeaderTabs {
+    display: flex;
+    width: 90%;
+    white-space: nowrap;
+    overflow:auto;
+    overflow-x: scroll;
+    scrollbar-gutter: stable;
+}
+.tabHeaderTabs::-webkit-scrollbar {
+    height: 10px;
+}
+
+.tabHeaderButtons {
+    display: flex;
+    width: 8%;
+    padding-bottom: 10px;
+}
+
+.tabHeaderSpace {
+    width: 2%;
+}
+
+.tabHeaderTabsSearchOpen {
+    width: 73%;
+    transition: all 0.5s ease;
+}
+.tabHeaderButtonsSearchOpen {
+    width: 25%;
+    transition: all 0.5s ease;
+}
+
+.tabHeaderSearchClosed {
+    transition: all 0.5s ease;
 }
 
 .tabHeader {
@@ -293,8 +338,7 @@ function toggleSearchBar() {
     height: 100%;
     border-bottom: 2px solid var(--color-border);
     display: flex;
-    transition-delay: 0.5s;
-    transition-property: border-radius;
+    white-space: nowrap;
 }
 
 .tabHeader:hover {
@@ -322,30 +366,38 @@ function toggleSearchBar() {
     }
 }
 
-#tabHeaderSearchContainer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.tabHeaderSearchContainer {
     height: 100%;
-    transition: width 0.5s, margin 0.5s, padding 0.5s;
+    width: 100%;
     background-color: var(--color-border);
     border-radius: 5px 0px 0px 0px;
+    transition: all 0.5s ease;
 }
 
-#tabHeaderSearchContainer input {
+.tabHeaderSearchContainerInput {
     background-color: var(--color-background);
     width: 100%;
     margin: 0px 0px 0px 10px;
+    transition: all 0.5s ease;
 }
 
+.tabHeaderSearchClear {
+    padding-left: 0px;
+    padding-right: 0px;
+    margin-left: 0px;
+    width:0px;
+    border: 0px solid black;
+    transition: all 0.5s ease;
+}
+/* 
 #tabHeaderSearchContainer.opened {
     width: 20%;
     & input {
         padding: 5px 5px;
     }
-}
+} */
 
-#tabHeaderSearchContainer.opened + a .tabHeader.searchTab {
+/* #tabHeaderSearchContainer.opened + a .tabHeader.searchTab {
     border-radius: 0px 5px 0px 0px;
     transition-delay: 0s;
     transition-property: border-radius;
@@ -358,11 +410,7 @@ function toggleSearchBar() {
         border-left: 0px;
         border-right: 0px;
     }
-}
-
-.searchTab {
-    border-bottom: 0px;
-}
+} */
 
 .spacerTab {
     flex-grow: 1;
