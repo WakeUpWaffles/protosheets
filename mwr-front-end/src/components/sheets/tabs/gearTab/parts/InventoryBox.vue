@@ -46,7 +46,7 @@ const addItemModal = useModal({
     title: 'Add Item',
     content: constantStore.items,
     contentName: 'name',
-    tabs: ['All', 'Goods', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Game Sets', 'Food', 'Gems', 'Collectables', 'Coins', 'Explosives', 'Horse Gear'],
+    tabs: ['All', 'Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food'],
     tabFilter: 'type',
     selected: selectedItem,
     hasSearch: true,
