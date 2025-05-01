@@ -2,8 +2,8 @@ import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
-import { getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell } from './constant.js'
+import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
@@ -60,14 +60,24 @@ io.on('connection', (socket) => {
     
   })
 
+  socket.on("changePassword", (username, oldPassword, newPassword) => {
+    validateUser(username, oldPassword).then(userInfo => {
+      if(userInfo !== null){
+        socket.emit('isChangePasswordSuccess', changeUserPassword(username, newPassword))
+      }
+    })
+  })
+
   socket.on("connectToSheet", (userId, sessionId, oldSheetId, sheetId) => {
     if(oldSheetId !== ""){
       socket.leave(oldSheetId);
+      socket.emit("clearSheet");
     }
     let user = validateSession(userId, sessionId)
     if(user !== null){
       socket.join(sheetId);
       getSheet(userId, sheetId).then(sheetInfo => {
+        //console.log(sheetInfo[0])
         socket.emit("returnSheet", sheetInfo[0]);
       }).catch(err => {
         console.log("connection Error", err.message)
@@ -151,7 +161,8 @@ io.on('connection', (socket) => {
       getWeapons(),
       getWeaponUpgrades(),
       getSpells(),
-      getArmors()
+      getArmors(),
+      getItems()
     ]).then(constants => {
       socket.emit("updateConstants", constants);
     })

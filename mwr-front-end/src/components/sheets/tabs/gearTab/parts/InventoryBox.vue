@@ -2,25 +2,30 @@
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import ItemRow from './ItemRow.vue';
-import { useModal } from 'vue-final-modal';
+import { useModal, useModalSlot } from 'vue-final-modal';
 import AddItemModal from '../modals/AddItemModal.vue';
 import AddContainerModal from '../modals/AddContainerModal.vue';
 import EditContainerModal from '../modals/EditContainerModal.vue';
 import DeleteContainerModal from '../modals/DeleteContainerModal.vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import CurrencyBox from './CurrencyBox.vue';
+import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import { useConstantStore } from '../../../../../stores/constant';
+import { computed, ref, markRaw } from 'vue'
+import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const constantStore = useConstantStore();
 
-const addItemModal = useModal({
-  component: AddItemModal,
-  attrs: {
-    onConfirm() {
-      addItemModal.close()
-    },
-  },
-})
+// const addItemModalOLD = useModal({
+//   component: AddItemModal,
+//   attrs: {
+//     onConfirm() {
+//       addItemModal.close()
+//     },
+//   },
+// })
 
 const addContainerModal = useModal({
   component: AddContainerModal,
@@ -29,6 +34,58 @@ const addContainerModal = useModal({
       addContainerModal.close()
     },
   },
+})
+
+let selectedContainer = ref('')
+let selectedItem = ref('')
+let selectedCount = ref('')
+
+const addItemModal = useModal({
+  component: GenericModalLayout,
+  attrs: {
+    title: 'Add Item',
+    content: constantStore.items,
+    contentName: 'name',
+    tabs: ['All', 'Goods', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Game Sets', 'Food', 'Gems', 'Collectables', 'Coins', 'Explosives', 'Horse Gear'],
+    tabFilter: 'type',
+    selected: selectedItem,
+    hasSearch: true,
+    hasFilter: false,
+    //filters: spellFilters,
+    hasCreateNew: true,
+    createTitle: 'Create Custom Item',
+    createComponent: markRaw(AddItemModal),
+    createClosesAll: true,
+    onConfirm(val) {
+      //nvm Col broke it :)
+      if(!val){
+        playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
+      }
+      selectedItem.value = ''
+      addItemModal.close()
+    },
+    onItemClick(event, name) {
+      let tempItem = constantStore.items.find(item => item.name === name);
+      if(tempItem.name === selectedItem.value.name){
+        selectedItem.value = '';
+      }else{
+        selectedItem.value = tempItem;
+      }
+      
+    }
+  },
+  slots: {
+    default: useModalSlot({
+        component: ItemDisplayModalPanel,
+        attrs: {
+            selectedItem: selectedItem,
+            onUpdate(container, count){
+                selectedContainer.value = container;
+                selectedCount.value = count;
+            }
+        }
+    })
+  }
 })
 
 /**

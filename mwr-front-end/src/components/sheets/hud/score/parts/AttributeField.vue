@@ -54,7 +54,7 @@ function proficiencyDisplay(){
  */
 function proficiencyChange(){
   // Safety check to prevent user's with Read-Only access.
-  if(userStore.currentSheet.role !== 'Read'){
+  if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
     // Get current value
     let currentVal = playerStore.scores[props.title].proficiencies[props.type];
     // 'False' fallback for lingering db values marking prof as true/false
@@ -73,8 +73,12 @@ function proficiencyChange(){
 
 <template>
   <div class="attrField">
-    <input type="text" class="score subheader-3" :disabled="userStore.currentSheet.role === 'Read'" :value="attrCalc()">
-    <div class="attrProfChange selectable prevent-highlight" @click="proficiencyChange()">{{ proficiencyDisplay() }}</div>
+    <input type="text" class="score subheader-3" disabled :value="attrCalc()">
+    <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
+      <img v-if="proficiencyDisplay() === 'P'" class="rowIcon proficiency" src="@/assets/icons/proficient.svg">
+      <img v-else-if="proficiencyDisplay() === 'E'" class="rowIcon proficiency" src="@/assets/icons/expert.svg">
+      <img v-else class="rowIcon proficiency" src="@/assets/icons/circle.svg">
+    </div>
     <b class="type subheader-4">{{ type }}</b>
   </div>
 </template>
@@ -105,5 +109,8 @@ input {
 .type {
   max-width: 70%;
   text-align: left;
+}
+.type:hover {
+  cursor: default;
 }
 </style>

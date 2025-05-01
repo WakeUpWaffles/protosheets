@@ -134,7 +134,6 @@ function setCount(val){
 
 const attackCalc = computed(() => {
     //attack bonus
-    console.log(props.weapon.baseWeapon)
     let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
     let modVal = 0;
 

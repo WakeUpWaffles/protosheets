@@ -12,7 +12,8 @@ export const useConstantStore = defineStore('constant', {
             metals: [],
             weapons: [],
             spells: [],
-            armors: []
+            armors: [],
+            items: []
         }
     },
     getters: {

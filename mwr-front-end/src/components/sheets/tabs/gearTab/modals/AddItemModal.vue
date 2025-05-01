@@ -38,13 +38,6 @@ function addItem() {
 </script>
 
 <template>
-<VueFinalModal
-    class="confirm-modal"
-    content-class="confirm-modal-content"
-    overlay-transition="vfm-fade"
-    content-transition="vfm-fade">
-
-    <h1>Add Item</h1>
     <span>Choose storage container</span>
     <div class="custom-select">
       <select v-model="container"> 
@@ -62,7 +55,6 @@ function addItem() {
     <button @click="addItem()">
     Confirm
     </button>
-</VueFinalModal>
 </template>
 
 <style>

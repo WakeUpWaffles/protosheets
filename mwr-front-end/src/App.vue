@@ -16,11 +16,24 @@ import HomePage from './components/homePage/HomePage.vue';
 import TrackersBar from './components/sheets/hud/tracker/TrackersBar.vue';
 import { storeToRefs } from 'pinia';
 import { getToast } from './utilities/library';
+import { useModal } from 'vue-final-modal';
+import ChangePasswordModal from './components/userSettings/modals/ChangePasswordModal.vue';
 
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const { currentCampaign } = storeToRefs(userStore);
+
+
+const changePasswordModal = useModal({
+  component: ChangePasswordModal,
+  attrs: {
+    onConfirm() {
+      changePasswordModal.close()
+    },
+  },
+})
+
 
 socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
 
@@ -60,6 +73,13 @@ function logout(){
       gearItemMove: '',
       gearItemList: []
   })
+  getToast().clear();
+}
+
+
+function changePassword(){
+  changePasswordModal.open()
+  //socket.emit('changePassword', userStore.username, )
 }
 
 const hasSessionId = computed(() => {
@@ -103,7 +123,7 @@ watch(currentCampaign, (newVal, oldVal)=> {
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">
-        <span class="header-4 username">{{ userStore.username }}</span>
+        <span class="header-4 username selectable" @click="changePassword">{{ userStore.username }}</span>
         <button class="logoutButton" @click="logout">Logout</button>
       </div>
     </header>
