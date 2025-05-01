@@ -61,6 +61,7 @@ const addItemModal = useModal({
       if(!val){
         playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
       }
+      selectedItem.value = ''
       addItemModal.close()
     },
     onItemClick(event, name) {
