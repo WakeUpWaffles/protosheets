@@ -129,7 +129,7 @@ const createModal = props.createComponent ?
                 onConfirm() {
                     createModal.close()
                     if(props.createClosesAll){
-                        emit('confirm')
+                        emit('confirm', 'createClosesAll')
                     }
                 },
             }

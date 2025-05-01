@@ -56,15 +56,21 @@ const addItemModal = useModal({
     createTitle: 'Create Custom Item',
     createComponent: markRaw(AddItemModal),
     createClosesAll: true,
-    onConfirm() {
-      //if statement should only be used when the creation of an item is custom (ie from the create componenet). Kind of a hacky solution but seems to work flawlessly
-      if(selectedContainer.value && selectedCount.value){
+    onConfirm(val) {
+      //nvm Col broke it :)
+      if(!val){
         playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
       }
       addItemModal.close()
     },
     onItemClick(event, name) {
-      selectedItem.value = constantStore.items.find(item => item.name === name);
+      let tempItem = constantStore.items.find(item => item.name === name);
+      if(tempItem.name === selectedItem.value.name){
+        selectedItem.value = '';
+      }else{
+        selectedItem.value = tempItem;
+      }
+      
     }
   },
   slots: {
