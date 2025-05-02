@@ -6,6 +6,8 @@ const props = defineProps({
     desc: String
 })
 
+const emit = defineEmits(['update'])
+
 let displayDesc = ref(false);
 
 const showDesc = computed(() => {
@@ -27,10 +29,19 @@ function setPopupDisplay(display, event) {
     popup.style.left = (attrBounding.left) + "px";
 }
 
+
+let versatileEnabled = ref(false);
+function versatileClick(){
+    if(props.name.startsWith('Versatile')){
+        versatileEnabled.value = !versatileEnabled.value
+        emit('update', versatileEnabled.value);
+    }
+}
+
 </script>
 
 <template>
-    <div class="wepAttrBox" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
+    <div :class="{'wepAttrBox': true, 'attrEnabled': versatileEnabled}" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false" @click="versatileClick()">
         {{ name }}
     </div>
     <div class="popup" v-show="showDesc"> {{ desc }}</div>

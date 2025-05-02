@@ -3,13 +3,15 @@ import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
 import WeaponAttributeItem from './WeaponAttributeItem.vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
 import { useModal } from 'vue-final-modal'
 
 const playerStore = usePlayerStore()
 const userStore = useUserStore()
 const constantStore = useConstantStore()
+
+
 
 const props = defineProps({
     weapon: Object,
@@ -25,6 +27,13 @@ const editWeaponModal = useModal({
         },
     }
 })
+
+let versatileEnabled = ref(false);
+function updateVals(val){
+    versatileEnabled.value = val;
+    
+}
+
 
 /**
  * If not read-only permissions, sets the equipped status of the weapon row to val
@@ -163,7 +172,12 @@ const attackCalc = computed(() => {
 
 const damageDie = computed(() => {
     //dice type to roll
-    return constantStore.getWeapon(props.weapon.baseWeapon).baseDieRoll
+    let val = 0;
+    val += constantStore.getWeapon(props.weapon.baseWeapon).baseDieRoll;
+    if(versatileEnabled.value){
+        val += 2;
+    }
+    return val;
 })
 
 const damageCount = computed(() => {
@@ -258,7 +272,7 @@ const equipped = computed(() => {
                 <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
             </template>
             <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
-                <WeaponAttributeItem :name="property"></WeaponAttributeItem>
+                <WeaponAttributeItem :name="property"  @update="updateVals"></WeaponAttributeItem>
             </template>
             <WeaponAttributeItem v-if="critValue !== 20" :name="getCritName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem>

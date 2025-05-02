@@ -169,6 +169,10 @@ input:focus {
     color: var(--color-contrast);
 }
 
+.attrEnabled {
+    border: 2px solid var(--color-contrast);
+}
+
 .row {
     display: flex;
     flex-direction: row;
