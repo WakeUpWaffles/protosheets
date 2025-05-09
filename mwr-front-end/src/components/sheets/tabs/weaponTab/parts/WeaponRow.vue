@@ -51,6 +51,9 @@ function updateVals(enabled, val){
  * @param name {String} Attribute to check
  */
 function loadVals(name){
+    if(!props.weapon.id){
+        return false;
+    }
     let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
     
     if(attrList && attrList.includes(name)){
@@ -71,6 +74,9 @@ function isVersatile(name){
  * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
  */
 function hasVersatileEnabled() {
+    if(!props.weapon.id){
+        return false;
+    }
     let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
     if(attrList && attrList.some(a => a.startsWith('Versatile'))){
         return true;
