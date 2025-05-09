@@ -151,7 +151,7 @@ input:focus {
     text-transform: capitalize;
 }
 
-.wepAttrBox:hover {
+.wepAttrBoxHover:hover {
     border: 2px solid var(--color-contrast);
     transition: 0.2s;
 }
