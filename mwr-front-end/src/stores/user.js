@@ -70,6 +70,18 @@ export const useUserStore = defineStore('user', {
                     }
                 }, 100)
             })
+        },
+        /**
+         * Edit a container with given data.
+         * No checks in place for empty values. Params required.
+         * @param {string} containerId ID of container to edit. Cannot be changed.
+         * @param {string} newName New name for the container.
+         * @param {number} newCapacity New max capacity for the container. 
+         */
+        editContainer(containerId, newName, newCapacity) {
+            let container = this.currentCampaignShared.gear.find(cont => cont.id === containerId)
+            container.name = newName;
+            container.capacity = newCapacity;
         }
     },
 })

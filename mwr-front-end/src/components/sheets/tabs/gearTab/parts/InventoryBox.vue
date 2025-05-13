@@ -93,12 +93,13 @@ const addItemModal = useModal({
  * Opens editContainerModal via a function to be able to parameterize it.
  * @param {string} containerId ID of container to access edit modal for.
  */
-function editContainer(containerId){ 
+function editContainer(containerId, type){ 
   if(userStore.currentSheet.role !== 'Read'){
     const editContainerModal = useModal({
       component: EditContainerModal,
       attrs: {
         containerId: containerId,
+        type: type,
         onConfirm() {
           editContainerModal.close()
         },
@@ -195,7 +196,7 @@ function deleteContainer(containerId) {
                 <span v-bind:style="userStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ userStore.weightInContainer(data.id) }}</span> 
                 / {{ data.capacity }} lb
               </span>
-              <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/edit.svg" @click="editContainer(data.id)">
+              <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/edit.svg" @click="editContainer(data.id, 'shared')">
             </div>
             <!-- Start For-Loop of Items in Container -->
             <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">

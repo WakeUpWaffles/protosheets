@@ -152,7 +152,11 @@ socket.on('returnCampaigns', (data) => {
 
 socket.on('returnCampaignShared', (state) => {
   console.log('returned camapgin shared hit')
-  userStore.$patch({
-    currentCampaignShared: state
-  })
+  if(state && (
+    JSON.stringify(userStore.currentCampaignShared) !== JSON.stringify(state)
+  )){
+    userStore.$patch({
+      currentCampaignShared: state
+    })
+  }
 })

@@ -99,9 +99,8 @@ watch(currentCampaign, (newVal, oldVal)=> {
 })
 
 watch(userStore.currentCampaignShared, (newVal, oldVal) => {
-  if(newVal){
-    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
-  }
+  console.log(newVal)
+  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
 })
 
 </script>
