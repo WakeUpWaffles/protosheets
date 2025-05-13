@@ -2,6 +2,7 @@
 import { useModal } from 'vue-final-modal'
 import CampaignEditModal from '../modals/CampaignEditModal.vue';
 import { useUserStore } from '@/stores/user';
+import { socket } from '../../../utilities/socket';
 
 const userStore = useUserStore();
 
@@ -24,6 +25,8 @@ const editCampaignModal = useModal({
  * @param {Campaign} campaign Campaign object to load. Retrieves name and sheets values.
  */
 function loadCampaign(campaign){
+  console.log(userStore.username, userStore.sessionId, userStore.currentCampaign, campaign.name)
+  socket.emit('connectToCampaign', userStore.username, userStore.sessionId, userStore.currentCampaign, campaign.name);
   userStore.currentCampaign = campaign.name;
   userStore.campaignSheets = userStore.sheets.filter(s => campaign.sheets.includes(s.name)) //campaign.sheets.filter(s => userStore.sheets.filter(sIn => sIn.name === s.name) >= 0);
 }

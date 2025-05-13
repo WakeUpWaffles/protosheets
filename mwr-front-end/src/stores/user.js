@@ -26,11 +26,30 @@ export const useUserStore = defineStore('user', {
             flags: {
                 passwordChangeSuccessful: null
             },
-            isScoreBoxLocked: true
+            isScoreBoxLocked: true,
+            currentCampaignShared: {
+                gear: []
+            }
         }
     },
     getters: {
-
+        /**
+         * Calculates the total weight of items inside a single container based on its ID.
+         * @param {*} state Local data of store. 
+         * @param {string} containerId ID of the container to calc weight.
+         * @returns {number} Sum of container's contents' weight.
+         */
+        weightInContainer: (state) => (containerId) => {
+            let sum = 0;
+            for(let container of state.currentCampaignShared.gear) {
+                if (container.id == containerId) {
+                    for(let item of container.items) {
+                       sum += item.count * item.weight;
+                    }
+                }
+            }
+            return sum;
+        }
     },
     actions: {
         /**

@@ -182,6 +182,31 @@ function deleteContainer(containerId) {
           </div>
         </template>
       </VueDraggable>
+      <br>Shared Containers
+      <!-- Start For-Loop of Container Wrappers -->
+      <VueDraggable v-model="userStore.currentCampaignShared.gear" handle=".handle" :animation="150" :key="userStore.currentCampaignShared.gear" :disabled="userStore.currentSheet.role === 'Read'">
+        <template v-for="data in userStore.currentCampaignShared.gear">
+          <!-- Add Container -->
+          <div class='containerWrapper containerWrapperShared'>
+            <div class='row'>
+              <img class="rowIcon handle" src="@/assets/icons/draggable.png">
+              <span class="containerName bold spaced">{{ data.name }}</span>
+              <span class="containerCapacity">
+                <span v-bind:style="userStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ userStore.weightInContainer(data.id) }}</span> 
+                / {{ data.capacity }} lb
+              </span>
+              <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/edit.svg" @click="editContainer(data.id)">
+            </div>
+            <!-- Start For-Loop of Items in Container -->
+            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+              <template v-for="item in data.items" :key="item.id">
+                <!-- Add item -->
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" ></ItemRow>
+              </template>
+            </VueDraggable>
+          </div>
+        </template>
+      </VueDraggable>
     </div>
   </div>
 </template>
@@ -210,6 +235,10 @@ function deleteContainer(containerId) {
   border-radius: var(--cornerRadius);
   margin-bottom: 1em;
   padding: 10px;
+}
+
+.containerWrapperShared {
+  background-color: darkorchid;
 }
 
 .containerCapacity {

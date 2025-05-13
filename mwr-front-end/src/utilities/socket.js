@@ -43,7 +43,11 @@ socket.on("connect", () => {
             lastUpdateTime = new Date();
           }, 500)
         }
-    }) 
+    })
+
+    // userStore.currentCampaignShared.$subscribe((mutation, state) => {
+    //   socket.emit("updateCampaignShared", state, campaignId)
+    // })
     
     socket.emit("getConstants");
 
@@ -143,5 +147,12 @@ socket.on('returnCampaigns', (data) => {
   let tempData = data.map(c => ({...c, 'role': c.accessableBy.find(user => user.user === userStore.username).role}))
   userStore.$patch({
     campaigns: tempData
+  })
+})
+
+socket.on('returnCampaignShared', (state) => {
+  console.log('returned camapgin shared hit')
+  userStore.$patch({
+    currentCampaignShared: state
   })
 })

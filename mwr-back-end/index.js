@@ -4,7 +4,7 @@ import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems } from './constant.js'
-import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess} from './data-objects/campaign.js'
+import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
 
@@ -85,6 +85,21 @@ io.on('connection', (socket) => {
     }
   })
 
+  socket.on("connectToCampaign", (userId, sessionId, oldCampaignId, campaignId) => {
+    if(oldCampaignId !== ""){
+      socket.leave(oldCampaignId);
+    }
+    let user = validateSession(userId, sessionId)
+    if(user !== null){
+      socket.join(campaignId);
+      getCampaignByName(campaignId).then(campaignInfo => {
+        socket.emit("returnCampaignShared", campaignInfo[0].shared);
+      }).catch(err => {
+        console.log("connection to Campaign Error", err.message)
+      });
+    }
+  })
+
   socket.on("getSheet", (userId, sessionId, sheetId) => {
     let user = validateSession(userId, sessionId)
     if(user !== null){
@@ -103,7 +118,11 @@ io.on('connection', (socket) => {
         socket.to(state.id).volatile.emit("returnSheet", state);
       }
     })
-    
+  })
+
+  socket.on("updateCampaignShared", (state, campaignId) => {
+      updateCampaignShared(campaignId, state);
+      socket.to(campaignId).volatile.emit("returnCampaignShared", state);
   })
 
   socket.on("createSheet", (userId, sheetName) => {
