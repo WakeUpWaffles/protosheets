@@ -81,7 +81,10 @@ export function addCampaign(userId, campaignName){
         "sheets": [],
         "accessableBy": [
             {'user': userId, 'role': 'Owner'}
-        ]
+        ],
+        "shared": {
+
+        }
     }
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
@@ -89,6 +92,7 @@ export function addCampaign(userId, campaignName){
 
 export function updateCampaignShared(campaignId, sharedState) {
     let strPath = '$[?(@.name == "' + campaignId + '")].shared'
+
     return client.sendCommand(['JSON.SET', 'campaigns', strPath, JSON.stringify(sharedState)]).then(res => {
         if(res == 'OK'){
             return true;
