@@ -1,13 +1,16 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 const props = defineProps([
     'name',
     'data',
     'container',
-    'containerId'
+    'containerId',
+    'isShared'
 ])
 
 const emit = defineEmits([
@@ -19,7 +22,11 @@ const emit = defineEmits([
  * @param {object} event onChange event. Target value used for update. 
  */
 function updateName(event){
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+  }
 }
 
 /**
@@ -28,7 +35,11 @@ function updateName(event){
  */
 function updateCount(event){
   const c = Number(event.target.value);
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+  }
 }
 
 /**
@@ -36,7 +47,11 @@ function updateCount(event){
  * @param {object} event onChange event. Target value used for update. 
  */
 function updateWeight(event){
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+  }
 }
 
 /**
@@ -44,7 +59,11 @@ function updateWeight(event){
  * @param {object} event onChange event. Target value used for update. 
  */
 function updateNotes(event){
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+  }
 }
 
 /**
