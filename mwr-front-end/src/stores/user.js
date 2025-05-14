@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { getNewId, getRandomInt } from '../utilities/library.js'
 
 // You can name the return value of `defineStore()` anything you want,
 // but it's best to use the name of the store and surround it with `use`
@@ -82,6 +83,21 @@ export const useUserStore = defineStore('user', {
             let container = this.currentCampaignShared.gear.find(cont => cont.id === containerId)
             container.name = newName;
             container.capacity = newCapacity;
+        },
+        /**
+         * Add a new container to the player.
+         * @param {string} container Name of the container.
+         * @param {number} capacity Max weight capacity of the container.
+         */
+        addContainer(container, capacity){
+            // Add the new container to the inventory.
+            this.currentCampaignShared.gear.push({
+                id: getNewId('cont', this.Inventory, "id"),
+                name: container,
+                notes: '',
+                items: [],
+                capacity: Number(capacity)
+            })
         }
     },
 })

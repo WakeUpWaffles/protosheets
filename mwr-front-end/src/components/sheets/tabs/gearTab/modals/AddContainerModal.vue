@@ -1,11 +1,14 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
 import { usePlayerStore } from '@/stores/player';
+import { useUserStore } from '@/stores/user';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 let name = "";
 let capacity = '';
+let isShared = false;
 
 const emit = defineEmits([
     'confirm'
@@ -16,9 +19,14 @@ const emit = defineEmits([
  * Emits confirmation to close modal.
  */
 function addContainer() {
-  playerStore.addContainer(name, capacity);
+  if(!isShared){
+    playerStore.addContainer(name, capacity);
+  }else {
+    userStore.addContainer(name, capacity);
+  }
   name = '';
   capacity = '';
+  isShared = false;
   emit('confirm');
 }
 
@@ -39,6 +47,10 @@ function addContainer() {
     <div class="row centered">
         <span>Capacity:</span>
         <input class="number weight" type="number" v-model="capacity">&nbsp;lbs
+    </div>
+    <div class="row centered">
+        <span>Shared?</span>&nbsp;
+        <input type="checkbox" v-model="isShared">
     </div>
     <button @click="addContainer()">
     Confirm
