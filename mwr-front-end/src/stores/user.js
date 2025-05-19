@@ -45,7 +45,9 @@ export const useUserStore = defineStore('user', {
             for(let container of state.currentCampaignShared.gear) {
                 if (container.id == containerId) {
                     for(let item of container.items) {
-                       sum += item.count * item.weight;
+                        if(item.count){
+                            sum += item.count * item.weight;
+                        }
                     }
                 }
             }

@@ -1,6 +1,6 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 
 const playerStore = usePlayerStore();
@@ -9,6 +9,7 @@ let name = "";
 let count = '';
 let weight = ''; 
 let container = '';
+const isDivider = ref(false);
 
 let inv = reactive(playerStore.Inventory);
 
@@ -26,11 +27,12 @@ function addItem() {
     return;
   }
   // Add new item and reset values.
-  playerStore.addItem(container, name, count, weight);
+  playerStore.addItem(container, name, count, weight, '', isDivider.value);
   container = '';
   name = '';
   count = '';
   weight = '';
+  isDivider.value = false;
 
   emit('confirm');
 }
@@ -46,12 +48,19 @@ function addItem() {
       </select>
       <div class="select-arrow"></div>
     </div>
+    <span>Options</span>
+    <div class="row">
+      - Is Divider?&nbsp;
+      <input type="checkbox" v-model="isDivider">
+    </div>
     <span>Item Details</span>
     <div class="row centered">
         <input class="name" type="text" v-model="name" placeholder="Item Name...">
-        &nbsp;#<input class="number count" type="number" v-model="count">
-        <input class="number weight" type="number" v-model="weight">&nbsp;lbs
-    </div>
+        <template v-if="!isDivider">
+          &nbsp;#<input class="number count" type="number" v-model="count">
+          <input class="number weight" type="number" v-model="weight">&nbsp;lbs  
+        </template>
+        </div>
     <button @click="addItem()">
     Confirm
     </button>

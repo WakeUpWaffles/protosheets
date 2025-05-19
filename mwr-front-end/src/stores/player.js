@@ -72,7 +72,9 @@ export const usePlayerStore = defineStore('player', {
             for(let container of state.Inventory) {
                 if (container.id == containerId) {
                     for(let item of container.items) {
-                       sum += item.count * item.weight;
+                        if(item.count){
+                            sum += item.count * item.weight;
+                        }
                     }
                 }
             }
@@ -89,15 +91,24 @@ export const usePlayerStore = defineStore('player', {
          * @param {number} weight Weight of the item
          * @param {string} notes Notes for item. Defaults to blank.
          */
-        addItem(containerId, itemName, count, weight, notes='') {
-            // Push new item to the container
-            this.Inventory.find(cont => cont.id === containerId).items.push({
-                id: getNewId('item', this.Inventory.find(cont => cont.id === containerId).items, "id"),
-                name: itemName,
-                count: Number(count),
-                weight: Number(weight),
-                notes: notes
-            })
+        addItem(containerId, itemName, count, weight, notes='', isDivider=false) {
+            if(isDivider){
+                //Push new divider to the container
+                this.Inventory.find(cont => cont.id === containerId).items.push({
+                    id: getNewId('div', this.Inventory.find(cont => cont.id === containerId).items, "id"),
+                    name: itemName,
+                    isDivider: true
+                })
+            }else{
+                // Push new item to the container
+                this.Inventory.find(cont => cont.id === containerId).items.push({
+                    id: getNewId('item', this.Inventory.find(cont => cont.id === containerId).items, "id"),
+                    name: itemName,
+                    count: Number(count),
+                    weight: Number(weight),
+                    notes: notes
+                })
+            }
         },
         /**
          * Add a new container to the player.

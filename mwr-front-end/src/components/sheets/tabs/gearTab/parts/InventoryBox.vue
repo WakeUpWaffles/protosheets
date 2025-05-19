@@ -177,7 +177,7 @@ function deleteContainer(containerId) {
             <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
-                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" ></ItemRow>
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isDivider="item.isDivider"></ItemRow>
               </template>
             </VueDraggable>
           </div>
@@ -202,7 +202,7 @@ function deleteContainer(containerId) {
             <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
-                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isShared="true" ></ItemRow>
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isShared="true"  :isDivider="item.isDivider"></ItemRow>
               </template>
             </VueDraggable>
           </div>

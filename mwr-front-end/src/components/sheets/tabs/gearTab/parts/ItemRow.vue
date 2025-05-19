@@ -10,7 +10,8 @@ const props = defineProps([
     'data',
     'container',
     'containerId',
-    'isShared'
+    'isShared',
+    'isDivider'
 ])
 
 const emit = defineEmits([
@@ -75,7 +76,12 @@ function deleteItem() {
 </script>
 
 <template>
-  <div class="item">
+  <div v-if="props.isDivider" class="item divider">
+    <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
+    {{ props.name }}
+    <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/trash.svg" @click="deleteItem">
+  </div>
+  <div v-else class="item">
     <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
      <input class="itemName" type="text" :value="data.name" @change="updateName">
     #<input class="itemNumber itemCount" type="text" :value="data.count" @change="updateCount">
@@ -127,6 +133,10 @@ function deleteItem() {
 
 .itemWeight{
   margin-left: 10px;
+}
+
+.divider{
+  border-bottom: 4px solid var(--color-background);
 }
 
 </style>
