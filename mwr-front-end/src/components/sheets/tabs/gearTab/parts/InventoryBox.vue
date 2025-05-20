@@ -46,7 +46,7 @@ const addItemModal = useModal({
     title: 'Add Item',
     content: constantStore.items,
     contentName: 'name',
-    tabs: ['All', 'Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food'],
+    tabs: ['All', 'Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food', 'Magical'],
     tabFilter: 'type',
     selected: selectedItem,
     hasSearch: true,
@@ -59,7 +59,7 @@ const addItemModal = useModal({
     onConfirm(val) {
       //nvm Col broke it :)
       if(!val){
-        playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
+        playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight, '', false, selectedItem.value.isAttunable);
       }
       selectedItem.value = ''
       addItemModal.close()

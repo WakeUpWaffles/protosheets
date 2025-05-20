@@ -11,7 +11,8 @@ const props = defineProps([
     'container',
     'containerId',
     'isShared',
-    'isDivider'
+    'isDivider',
+    'isAttunable'
 ])
 
 const emit = defineEmits([
@@ -87,6 +88,7 @@ function deleteItem() {
     #<input class="itemNumber itemCount" type="text" :value="data.count" @change="updateCount">
      <input class="itemNumber itemWeight" type="text" :value="data.weight" @change="updateWeight">lbs
      <input class="itemNotes" type="text" :value="data.notes" @change="updateNotes">
+     <input v-if="data.attuned !== undefined" type="checkbox" title="Is Attuned?" v-model="data.attuned">&nbsp;
      <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteItem">
   </div>
 </template>

@@ -91,7 +91,7 @@ export const usePlayerStore = defineStore('player', {
          * @param {number} weight Weight of the item
          * @param {string} notes Notes for item. Defaults to blank.
          */
-        addItem(containerId, itemName, count, weight, notes='', isDivider=false) {
+        addItem(containerId, itemName, count, weight, notes='', isDivider=false, isAttunable=false) {
             if(isDivider){
                 //Push new divider to the container
                 this.Inventory.find(cont => cont.id === containerId).items.push({
@@ -100,14 +100,20 @@ export const usePlayerStore = defineStore('player', {
                     isDivider: true
                 })
             }else{
-                // Push new item to the container
-                this.Inventory.find(cont => cont.id === containerId).items.push({
+
+                let tempObj = {
                     id: getNewId('item', this.Inventory.find(cont => cont.id === containerId).items, "id"),
                     name: itemName,
                     count: Number(count),
                     weight: Number(weight),
                     notes: notes
-                })
+                }
+                if(isAttunable){
+                    tempObj.attuned = false;
+                }
+
+                // Push new item to the container
+                this.Inventory.find(cont => cont.id === containerId).items.push(tempObj)
             }
         },
         /**

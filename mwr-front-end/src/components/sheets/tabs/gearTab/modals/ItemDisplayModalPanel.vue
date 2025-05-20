@@ -47,7 +47,7 @@ function formatDescription(){
     }else{
         entries.push({'type': 'text', 'body': desc})
     }
-    console.log(entries)
+    //console.log(entries)
     return entries;
 }
 
@@ -95,6 +95,9 @@ function formatDescription(){
     </div>
     <div class="row">
         Rarity: {{ props.selectedItem.rarity }}
+    </div>
+    <div class="row" v-if="'isAttunable' in props.selectedItem">
+        Attunement: {{ props.selectedItem.isAttunable }}
     </div>
     <div class="row">
         Weight: {{ props.selectedItem.weight }}

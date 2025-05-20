@@ -10,6 +10,7 @@ let count = '';
 let weight = ''; 
 let container = '';
 const isDivider = ref(false);
+const isAttunable = ref(false);
 
 let inv = reactive(playerStore.Inventory);
 
@@ -27,12 +28,13 @@ function addItem() {
     return;
   }
   // Add new item and reset values.
-  playerStore.addItem(container, name, count, weight, '', isDivider.value);
+  playerStore.addItem(container, name, count, weight, '', isDivider.value, isAttunable.value);
   container = '';
   name = '';
   count = '';
   weight = '';
   isDivider.value = false;
+  isAttunable.value = false;
 
   emit('confirm');
 }
@@ -52,6 +54,10 @@ function addItem() {
     <div class="row">
       - Is Divider?&nbsp;
       <input type="checkbox" v-model="isDivider">
+    </div>
+    <div class="row">
+      - Is Attunable?&nbsp;
+      <input type="checkbox" v-model="isAttunable">
     </div>
     <span>Item Details</span>
     <div class="row centered">
