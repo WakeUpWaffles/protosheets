@@ -18,6 +18,17 @@ const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
 
+const showAttunements = ref(false);
+
+function setPopupDisplay(display, event) {
+    showAttunements.value = display;
+    let attrBounding = event.target.getBoundingClientRect();
+    let popup = event.target.nextElementSibling;
+    
+    popup.style.top = (attrBounding.bottom + 10) + "px";
+    popup.style.left = (attrBounding.left) + "px";
+}
+
 // const addItemModalOLD = useModal({
 //   component: AddItemModal,
 //   attrs: {
@@ -153,6 +164,12 @@ function deleteContainer(containerId) {
     <div class="row">
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Add New Item</button>
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
+      <span @mouseover="setPopupDisplay(true, $event)" @mouseleave="setPopupDisplay(false, $event)">Attuned: {{ playerStore.attunedItems.length }}</span>
+      <div class="popup" v-show="showAttunements"> 
+        <div v-for="aItem in playerStore.attunedItems">
+          - {{ aItem.name }}
+        </div>
+      </div>
       <CurrencyBox></CurrencyBox>
     </div>
 

@@ -79,6 +79,17 @@ export const usePlayerStore = defineStore('player', {
                 }
             }
             return sum;
+        },
+        attunedItems(state) {
+            let attunedList = [];
+            for(let container of state.Inventory) {
+                for(let item of container.items) {
+                    if(item.attuned){
+                        attunedList.push(item);
+                    }
+                }
+            }
+            return attunedList;
         }
     },
     actions: {

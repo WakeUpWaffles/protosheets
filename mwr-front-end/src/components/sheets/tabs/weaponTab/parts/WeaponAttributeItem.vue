@@ -54,15 +54,5 @@ function versatileClick(){
 </template>
 
 <style scoped>
-.popup {
-    position: absolute;
-    top: 50%;
-    z-index: 100;
-    background-color: var(--color-border);
-    border: 2px solid var(--color-contrast);
-    border-radius: 5px;
-    padding: 15px;
-    max-width: 400px;
-    max-height: 200px;
-}
+
 </style>
