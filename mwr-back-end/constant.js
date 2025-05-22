@@ -39,3 +39,20 @@ export function getArmors(){
 export function getItems(){
     return client.json.get('items')
 }
+
+export function addItem(data){
+    return client.json.ARRAPPEND('items', '$', data);
+}
+
+export function editItem(oldName, data){
+    let strPath = '$[?(@.name == "' + oldName+ '")]'
+    return client.sendCommand(['JSON.SET', 'items', strPath, JSON.stringify(data)]).then(res => {
+        if(res == 'OK'){
+            return true;
+        }
+        return false;
+    }).catch(err => {
+        console.log("Update Item ERROR: ", oldName, err.message);
+        return false;
+    })
+}

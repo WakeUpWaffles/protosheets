@@ -143,6 +143,12 @@ socket.on('appendConstant', (type, data) => {
     constantStore[type].push(data)
 })
 
+socket.on('changeConstant', (type, oldName, data) => {
+  let foundIndex = constantStore[type].findIndex(item => item.name === oldName)
+  console.log(constantStore[type][foundIndex])
+  constantStore[type][foundIndex] = data;
+})
+
 socket.on('returnCampaigns', (data) => {
   let tempData = data.map(c => ({...c, 'role': c.accessableBy.find(user => user.user === userStore.username).role}))
   userStore.$patch({
