@@ -88,7 +88,7 @@ function addFail(){
                 <span class="crit">HP</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.hp" @change="updateTracker('hp', $event)">
             </div>
             <div class="tabCol critCol">
-                <span class="crit">AC</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" v-model="currentAC">
+                <span class="crit">AC</span><input class="crit" disabled v-model="currentAC">
             </div>
             <div class="tabCol critCol">
                 <span class="crit">AP</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.ap" @change="updateTracker('ap', $event)">
@@ -103,7 +103,7 @@ function addFail(){
             </div>
             <div class="tabCol flexCol">
                 <div class="tabSubRow">
-                    <span>Max AP</span><input v-model="currentAP" :disabled="userStore.currentSheet.role === 'Read'" disabled>
+                    <span>Max AP</span><input v-model="currentAP" disabled>
                     
                 </div>
                 <div class="tabSubRow">
