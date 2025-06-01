@@ -121,15 +121,15 @@ function openSpellDetailsModal(spellName) {
     height: 1.2em;
 }
 .spellRow td, .spellHeaderRow th {
-    width: 20%;
+    width: 18%;
 }
 
 .spellRowNoPrepare td, .spellHeaderRowNoPrepare th {
-    width: 25%;
+    width: 23%;
 }
 
 .spellHeaderRow .iconCol, .spellRow .iconCol, .spellHeaderRowNoPrepare .iconCol, .spellRowNoPrepare .iconCol {
-    width: 1em;
+    width: 0.9em;
 }
 
 </style>

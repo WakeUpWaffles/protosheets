@@ -218,7 +218,7 @@ input {
 
 .deathIconActive {
     height: 0.9em;
-    filter: opacity(1);;
+    filter: opacity(1);
     transition: 0.2s;
 }
 

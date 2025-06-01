@@ -160,7 +160,7 @@ input{
 }
 
 .addAttr {
-  width: 80%;
+  width: 90%;
   display: flex;
   flex-wrap: wrap;
   flex-direction: row;

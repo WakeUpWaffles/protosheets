@@ -1,8 +1,9 @@
+/* @import 'https://fonts.googleapis.com/css2?family=Audiowide&display=swap'; */
 @import './base.css';
 @import 'quill/dist/quill.snow.css';
-@import url("https://css.gg/css");
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
 @import 'vue-toast-notification/dist/theme-default.css';
+@import 'tailwindcss';
+
 
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
@@ -45,6 +46,7 @@ button:hover {
     padding: 10px;
     margin-bottom: var(--colMargin);
     margin-right: var(--colMargin);
+    margin-top: var(--colMargin);
 }
 
 input {
@@ -53,6 +55,7 @@ input {
     background-color: var(--color-input-background);
     border-radius: var(--cornerRadius);
     padding: 5px;
+    margin: 0;
 }
 
 input:hover:enabled {
@@ -304,5 +307,5 @@ input:focus {
 .subheader-1 { font-size: 0.9em; }
 .subheader-2 { font-size: 0.8em; }
 .subheader-3 { font-size: 0.7em; }
-.subheader-4 { font-size: 0.6em; }
+.subheader-4 { font-size: 0.55em; }
 .subheader-5 { font-size: 0.5em; }

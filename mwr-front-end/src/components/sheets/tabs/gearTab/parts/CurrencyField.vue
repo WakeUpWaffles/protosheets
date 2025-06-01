@@ -30,8 +30,8 @@ function updateCurrency(event){
 
 <style scoped>
 .currencyInput{
-  width: 4em;
-  height: 2.25em;
+  width: 3em;
+  height: 1.75em;
 }
 
 .currencyName {

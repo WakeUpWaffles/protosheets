@@ -188,27 +188,27 @@ function updateEquipped(baseArmor, pieceType, material){
             </div>
             <div class="outline">
                 Helmets
-                <div v-for="helmet in playerStore.armor.filter(a=>a.pieceType == 'Helmet')">
+                <template v-for="helmet in playerStore.armor.filter(a=>a.pieceType == 'Helmet')">
                     <ArmorRow :armor="helmet" :equip="updateEquipped"></ArmorRow>
-                </div>
+                </template>
             </div>
             <div class="outline">
                 Chest
-                <div v-for="chest in playerStore.armor.filter(a=>a.pieceType == 'Chest')">
+                <template v-for="chest in playerStore.armor.filter(a=>a.pieceType == 'Chest')">
                     <ArmorRow :armor="chest" :equip="updateEquipped"></ArmorRow>
-                </div>
+                </template>
             </div>
             <div class="outline">
                 Gauntlets
-                <div v-for="gauntlet in playerStore.armor.filter(a=>a.pieceType == 'Gauntlet')">
+                <template v-for="gauntlet in playerStore.armor.filter(a=>a.pieceType == 'Gauntlet')">
                     <ArmorRow :armor="gauntlet" :equip="updateEquipped"></ArmorRow>
-                </div>
+                </template>
             </div>
             <div class="outline">
                 Greaves
-                <div v-for="greave in playerStore.armor.filter(a=>a.pieceType == 'Greave')">
+                <template v-for="greave in playerStore.armor.filter(a=>a.pieceType == 'Greave')">
                     <ArmorRow :armor="greave" :equip="updateEquipped"></ArmorRow>
-                </div>
+                </template>
             </div>
         </div>
     </div>
@@ -216,8 +216,9 @@ function updateEquipped(baseArmor, pieceType, material){
 
 <style>
 .outline {
-    border: 0px solid var(--color-border);
+    border: 2px solid var(--color-border);
     border-radius: var(--cornerRadius);
+    margin: 3px;
 }
 
 .armorPiecesSection {
