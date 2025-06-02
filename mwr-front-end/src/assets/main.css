@@ -26,6 +26,12 @@
 
 /* Global CSS */
 
+select {
+    background-color: var(--color-border);
+    border-radius: var(--cornerRadius);
+    padding: 5px;
+}
+
 button {
     font-size: var(--button-font-size);
     color: var(--color-text);
