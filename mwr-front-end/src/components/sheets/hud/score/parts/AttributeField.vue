@@ -1,6 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
+import GenericIcon from '@/components/generic/GenericIcon.vue'
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
@@ -75,9 +76,9 @@ function proficiencyChange(){
   <div class="attrField">
     <input type="text" class="score subheader-3" disabled :value="attrCalc()">
     <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
-      <img v-if="proficiencyDisplay() === 'P'" class="rowIcon proficiency" src="@/assets/icons/proficient.svg">
-      <img v-else-if="proficiencyDisplay() === 'E'" class="rowIcon proficiency" src="@/assets/icons/expert.svg">
-      <img v-else class="rowIcon proficiency" src="@/assets/icons/circle.svg">
+      <GenericIcon v-if="proficiencyDisplay() === 'P'" src="/src/assets/icons/proficient.svg"/>
+      <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="/src/assets/icons/expert.svg"/>
+      <GenericIcon v-else src="/src/assets/icons/circle.svg"/>
     </div>
     <b class="type subheader-4">{{ type }}</b>
   </div>

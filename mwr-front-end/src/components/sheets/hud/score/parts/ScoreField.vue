@@ -2,6 +2,7 @@
 import AttributeField from './AttributeField.vue';
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
+import GenericIcon from '../../../../generic/GenericIcon.vue';
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
@@ -100,8 +101,8 @@ function proficiencyChange(){
       <input type="text" class="coreStatMod header-3" disabled :value="modCalc(playerStore.scores[title].score)">
       <input type="text" class="coreStatSave subheader-2 bold" disabled :value="saveCalc(playerStore.scores[title].score)">
       <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
-        <img v-if="proficiencyDisplay() === 'P'" class="rowIcon proficiency" src="@/assets/icons/proficient.svg">
-        <img v-else class="rowIcon proficiency" src="@/assets/icons/circle.svg">
+        <GenericIcon v-if="proficiencyDisplay() === 'P'" src="/src/assets/icons/proficient.svg"/>
+        <GenericIcon v-else src="/src/assets/icons/circle.svg"/>
       </div>
     </div>
     <div class="addAttr">

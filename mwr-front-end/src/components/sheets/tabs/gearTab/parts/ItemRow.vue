@@ -1,6 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user';
+import GenericIcon from '../../../../generic/GenericIcon.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -80,7 +81,7 @@ function deleteItem() {
   <div v-if="props.isDivider" class="item divider">
     <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
     {{ props.name }}
-    <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/trash.svg" @click="deleteItem">
+    <GenericIcon class="selectable" style='margin-left: auto' src="/src/assets/icons/trash.svg" @click="deleteItem"/>
   </div>
   <div v-else class="item">
     <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
@@ -89,7 +90,7 @@ function deleteItem() {
      <input class="itemNumber itemWeight" type="text" :value="data.weight" @change="updateWeight">lbs
      <input class="itemNotes" type="text" :value="data.notes" @change="updateNotes">
      <input v-if="data.attuned !== undefined" type="checkbox" title="Is Attuned?" v-model="data.attuned">&nbsp;
-     <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteItem">
+     <GenericIcon class="selectable" src="/src/assets/icons/trash.svg" @click="deleteItem"/>
   </div>
 </template>
 

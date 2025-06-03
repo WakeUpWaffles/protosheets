@@ -2,6 +2,7 @@
 import ScoreField from './parts/ScoreField.vue';
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
+import GenericIcon from '../../../generic/GenericIcon.vue';
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
@@ -20,8 +21,8 @@ function updateBonus(event){
   <div class="scoreBox">
     <div class="row centered">
       <span class='subheader-1 noHover'>Proficiency:</span><input :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
-      <img v-if="userStore.isScoreBoxLocked" class="rowIcon" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="@/assets/icons/lock.svg">
-      <img v-else class="rowIcon" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="@/assets/icons/unlock.svg">
+      <GenericIcon v-if="userStore.isScoreBoxLocked" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="/src/assets/icons/lock.svg"/>
+      <GenericIcon v-else @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="/src/assets/icons/unlock.svg"/>
     </div>
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
       <ScoreField :title="key"></ScoreField>

@@ -13,6 +13,7 @@ import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.v
 import { useConstantStore } from '../../../../../stores/constant';
 import { computed, ref, markRaw } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
+import GenericIcon from '@/components/generic/GenericIcon.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -187,8 +188,8 @@ function deleteContainer(containerId) {
                 <span v-bind:style="playerStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ playerStore.weightInContainer(data.id) }}</span> 
                 / {{ data.capacity }} lb
               </span>
-              <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/edit.svg" @click="editContainer(data.id)">
-              <img v-if="!data.isMain" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteContainer(data.id)">
+              <GenericIcon class="selectable" style='margin-left: auto' src="/src/assets/icons/edit.svg" @click="editContainer(data.id)"/>
+              <GenericIcon v-if="!data.isMain" class="selectable" src="/src/assets/icons/trash.svg" @click="deleteContainer(data.id)"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
             <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
@@ -213,7 +214,7 @@ function deleteContainer(containerId) {
                 <span v-bind:style="userStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ userStore.weightInContainer(data.id) }}</span> 
                 / {{ data.capacity }} lb
               </span>
-              <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/edit.svg" @click="editContainer(data.id, 'shared')">
+              <GenericIcon class="selectable" style='margin-left: auto' src="/src/assets/icons/edit.svg" @click="editContainer(data.id, 'shared')"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
             <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">

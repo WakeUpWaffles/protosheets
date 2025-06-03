@@ -197,13 +197,10 @@ input:focus {
 
 .rowIcon {
     height: 1.2em;
+    width: 1.2em;
     margin: 0.2em;
     filter: var(--color-svg);
     fill: var(--color-text);
-}
-
-.proficiency {
-    /* margin: 0.5em 0.2em 0.1em 0.2em; */
 }
 
 .btnMajor {
