@@ -51,7 +51,7 @@ export const useUserStore = defineStore('user', {
                     }
                 }
             }
-            return sum;
+            return parseFloat(sum.toFixed(2));
         }
     },
     actions: {

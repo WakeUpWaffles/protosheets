@@ -80,7 +80,8 @@ export const usePlayerStore = defineStore('player', {
                     }
                 }
             }
-            return sum;
+            console.log(sum.toFixed(2))
+            return parseFloat(sum.toFixed(2));
         },
         attunedItems(state) {
             let attunedList = [];
