@@ -131,16 +131,20 @@ const currentWeight = computed(() => {
 
 const currentAC = computed(() => {
     let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
-    if(!chest){
-        return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5)
+    let acMod = 0;
+    if(Number(playerStore.armorAcMod)){
+        acMod = Number(playerStore.armorAcMod)
     }
-    let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
-    
-    let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
-    if(ac && playerStore.armorAcMod){
-        ac += Number(playerStore.armorAcMod)
+    if(chest){        
+        let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
+        
+        let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
+        if(ac){
+            ac += acMod
+        }
+        return ac ? ac : 0;
     }
-    return ac ? ac : 0;
+    return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5) + acMod
 })
 
 /**
