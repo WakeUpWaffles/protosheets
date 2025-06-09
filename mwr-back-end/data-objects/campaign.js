@@ -13,6 +13,13 @@ export function getCampaign(campaignId){
     });
 }
 
+export function getCampaignByName(campaignName){
+    let strPath = '$[?(@.name == "' + campaignName + '")]'
+    return client.json.get('campaigns', {
+        path: strPath
+    });
+}
+
 export function getUserCampaigns(userId){
     let strPath = '$[?(@.accessableBy[?(@.user == "' + userId + '")])]'
     return client.json.get('campaigns', {
@@ -74,7 +81,25 @@ export function addCampaign(userId, campaignName){
         "sheets": [],
         "accessableBy": [
             {'user': userId, 'role': 'Owner'}
-        ]
+        ],
+        "shared": {
+
+        }
     }
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
+}
+
+
+export function updateCampaignShared(campaignId, sharedState) {
+    let strPath = '$[?(@.name == "' + campaignId + '")].shared'
+
+    return client.sendCommand(['JSON.SET', 'campaigns', strPath, JSON.stringify(sharedState)]).then(res => {
+        if(res == 'OK'){
+            return true;
+        }
+        return false;
+    }).catch(err => {
+        console.log("Update Campaign Shared ERROR: ", err.message);
+        return false;
+    })
 }

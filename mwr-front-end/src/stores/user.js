@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { getNewId, getRandomInt } from '../utilities/library.js'
 
 // You can name the return value of `defineStore()` anything you want,
 // but it's best to use the name of the store and surround it with `use`
@@ -26,11 +27,32 @@ export const useUserStore = defineStore('user', {
             flags: {
                 passwordChangeSuccessful: null
             },
-            isScoreBoxLocked: true
+            isScoreBoxLocked: true,
+            currentCampaignShared: {
+                gear: []
+            }
         }
     },
     getters: {
-
+        /**
+         * Calculates the total weight of items inside a single container based on its ID.
+         * @param {*} state Local data of store. 
+         * @param {string} containerId ID of the container to calc weight.
+         * @returns {number} Sum of container's contents' weight.
+         */
+        weightInContainer: (state) => (containerId) => {
+            let sum = 0;
+            for(let container of state.currentCampaignShared.gear) {
+                if (container.id == containerId) {
+                    for(let item of container.items) {
+                        if(item.count){
+                            sum += item.count * item.weight;
+                        }
+                    }
+                }
+            }
+            return parseFloat(sum.toFixed(2));
+        }
     },
     actions: {
         /**
@@ -50,6 +72,33 @@ export const useUserStore = defineStore('user', {
                         reject("ERROR");
                     }
                 }, 100)
+            })
+        },
+        /**
+         * Edit a container with given data.
+         * No checks in place for empty values. Params required.
+         * @param {string} containerId ID of container to edit. Cannot be changed.
+         * @param {string} newName New name for the container.
+         * @param {number} newCapacity New max capacity for the container. 
+         */
+        editContainer(containerId, newName, newCapacity) {
+            let container = this.currentCampaignShared.gear.find(cont => cont.id === containerId)
+            container.name = newName;
+            container.capacity = newCapacity;
+        },
+        /**
+         * Add a new container to the player.
+         * @param {string} container Name of the container.
+         * @param {number} capacity Max weight capacity of the container.
+         */
+        addContainer(container, capacity){
+            // Add the new container to the inventory.
+            this.currentCampaignShared.gear.push({
+                id: getNewId('cont', this.Inventory, "id"),
+                name: container,
+                notes: '',
+                items: [],
+                capacity: Number(capacity)
             })
         }
     },

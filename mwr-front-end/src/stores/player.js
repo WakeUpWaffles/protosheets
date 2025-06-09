@@ -32,6 +32,8 @@ export const usePlayerStore = defineStore('player', {
             },
             weapons:[],
             armor:[],
+            armorAcMod: undefined,
+            armorApMod: undefined,
             accessableBy: []
         }
     },
@@ -72,11 +74,24 @@ export const usePlayerStore = defineStore('player', {
             for(let container of state.Inventory) {
                 if (container.id == containerId) {
                     for(let item of container.items) {
-                       sum += item.count * item.weight;
+                        if(item.count){
+                            sum += item.count * item.weight;
+                        }
                     }
                 }
             }
-            return sum;
+            return parseFloat(sum.toFixed(2));
+        },
+        attunedItems(state) {
+            let attunedList = [];
+            for(let container of state.Inventory) {
+                for(let item of container.items) {
+                    if(item.attuned){
+                        attunedList.push(item);
+                    }
+                }
+            }
+            return attunedList;
         }
     },
     actions: {
@@ -89,15 +104,30 @@ export const usePlayerStore = defineStore('player', {
          * @param {number} weight Weight of the item
          * @param {string} notes Notes for item. Defaults to blank.
          */
-        addItem(containerId, itemName, count, weight, notes='') {
-            // Push new item to the container
-            this.Inventory.find(cont => cont.id === containerId).items.push({
-                id: getNewId('item', this.Inventory.find(cont => cont.id === containerId).items, "id"),
-                name: itemName,
-                count: Number(count),
-                weight: Number(weight),
-                notes: notes
-            })
+        addItem(containerId, itemName, count, weight, notes='', isDivider=false, isAttunable=false) {
+            if(isDivider){
+                //Push new divider to the container
+                this.Inventory.find(cont => cont.id === containerId).items.push({
+                    id: getNewId('div', this.Inventory.find(cont => cont.id === containerId).items, "id"),
+                    name: itemName,
+                    isDivider: true
+                })
+            }else{
+
+                let tempObj = {
+                    id: getNewId('item', this.Inventory.find(cont => cont.id === containerId).items, "id"),
+                    name: itemName,
+                    count: Number(count),
+                    weight: Number(weight),
+                    notes: notes
+                }
+                if(isAttunable){
+                    tempObj.attuned = false;
+                }
+
+                // Push new item to the container
+                this.Inventory.find(cont => cont.id === containerId).items.push(tempObj)
+            }
         },
         /**
          * Add a new container to the player.

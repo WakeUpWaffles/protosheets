@@ -41,12 +41,12 @@ function removeArmor(){
 <style scoped>
 
 .armorRow {
-    width: 100%;
     margin-bottom: var(--colMargin);
     display: flex;
     flex-direction: column;
     border: 0px;
     padding: var(--colMargin);
+    margin: 5px;
     border-radius: var(--cornerRadius);
     background-color: var(--color-border);
 }

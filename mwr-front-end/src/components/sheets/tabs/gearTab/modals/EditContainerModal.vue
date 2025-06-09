@@ -2,15 +2,18 @@
 import { VueFinalModal } from 'vue-final-modal';
 import { reactive } from 'vue'
 import { usePlayerStore } from '@/stores/player';
+import { useUserStore } from '@/stores/user';
 
 const props = defineProps([
-    'containerId'
+    'containerId',
+    'type'
 ])
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 const containerId = props["containerId"]
 
-let inv = reactive(playerStore.Inventory);
+let inv = props.type === 'shared' ? reactive(userStore.currentCampaignShared.gear) : reactive(playerStore.Inventory);
 let name = inv.find(cont => cont.id === containerId).name;
 let capacity = inv.find(cont => cont.id === containerId).capacity;
 
@@ -23,7 +26,12 @@ const emit = defineEmits([
  * Calls playerStore.editContainer to actually assign new values.
  */
 function editContainer() {
-  playerStore.editContainer(containerId, name, capacity);
+  if(props.type === 'shared'){
+    userStore.editContainer(containerId, name, capacity);
+  }else{
+    playerStore.editContainer(containerId, name, capacity);
+  }
+  
   emit('confirm');
 }
 

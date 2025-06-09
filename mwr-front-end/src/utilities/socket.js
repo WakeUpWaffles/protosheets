@@ -43,7 +43,11 @@ socket.on("connect", () => {
             lastUpdateTime = new Date();
           }, 500)
         }
-    }) 
+    })
+
+    // userStore.currentCampaignShared.$subscribe((mutation, state) => {
+    //   socket.emit("updateCampaignShared", state, campaignId)
+    // })
     
     socket.emit("getConstants");
 
@@ -124,7 +128,9 @@ socket.on('returnSheet', (data) => {
       JSON.stringify(playerStore.Spells) !== JSON.stringify(data.Spells) ||
       JSON.stringify(playerStore.playerInfo) !== JSON.stringify(data.playerInfo) ||
       JSON.stringify(playerStore.coreInfo) !== JSON.stringify(data.coreInfo) ||
-      JSON.stringify(playerStore.armor) !== JSON.stringify(data.armor)
+      JSON.stringify(playerStore.armor) !== JSON.stringify(data.armor) ||
+      playerStore.armorAcMod !== data.armorAcMod ||
+      playerStore.armorApMod !== data.armorApMod
     )
   ){
     playerStore.$patch(data);
@@ -139,9 +145,26 @@ socket.on('appendConstant', (type, data) => {
     constantStore[type].push(data)
 })
 
+socket.on('changeConstant', (type, oldName, data) => {
+  let foundIndex = constantStore[type].findIndex(item => item.name === oldName)
+  console.log(constantStore[type][foundIndex])
+  constantStore[type][foundIndex] = data;
+})
+
 socket.on('returnCampaigns', (data) => {
   let tempData = data.map(c => ({...c, 'role': c.accessableBy.find(user => user.user === userStore.username).role}))
   userStore.$patch({
     campaigns: tempData
   })
+})
+
+socket.on('returnCampaignShared', (state) => {
+  console.log('returned camapgin shared hit')
+  if(state && (
+    JSON.stringify(userStore.currentCampaignShared) !== JSON.stringify(state)
+  )){
+    userStore.$patch({
+      currentCampaignShared: state
+    })
+  }
 })

@@ -3,6 +3,7 @@ import { useConstantStore } from '@/stores/constant';
 import { useUserStore } from '@/stores/user';
 import { ModalsContainer, useModal } from 'vue-final-modal'
 import { defineAsyncComponent } from 'vue'
+import GenericIcon from '../../../../generic/GenericIcon.vue';
 
 const constantStore = useConstantStore();
 const userStore = useUserStore();
@@ -94,13 +95,13 @@ function openSpellDetailsModal(spellName) {
         <th class="iconCol"></th> <!-- Col for trash -->
     </tr>
     <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in getSpellList()">
-        <td class="iconCol"><img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell.name)"></td>
+        <td class="iconCol"><GenericIcon class="selectable" src="search.svg" @click="openSpellDetailsModal(spell.name)"/></td>
         <td v-if="props.isPrepared"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.name }}</span></td>
         <td>{{ spell.castTime }}</td>
         <td>{{ spell.duration }}</td>
         <td>{{ spell.range }}</td>
-        <td class="iconCol"><img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeSpell(spell.name);"></td>
+        <td class="iconCol"><GenericIcon class="selectable" src="trash.svg" @click="removeSpell(spell.name);"/></td>
     </tr>
 </template>
 
@@ -121,15 +122,15 @@ function openSpellDetailsModal(spellName) {
     height: 1.2em;
 }
 .spellRow td, .spellHeaderRow th {
-    width: 20%;
+    width: 18%;
 }
 
 .spellRowNoPrepare td, .spellHeaderRowNoPrepare th {
-    width: 25%;
+    width: 23%;
 }
 
 .spellHeaderRow .iconCol, .spellRow .iconCol, .spellHeaderRowNoPrepare .iconCol, .spellRowNoPrepare .iconCol {
-    width: 1em;
+    width: 0.9em;
 }
 
 </style>

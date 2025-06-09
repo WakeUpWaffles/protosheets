@@ -13,10 +13,22 @@ import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.v
 import { useConstantStore } from '../../../../../stores/constant';
 import { computed, ref, markRaw } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
+import GenericIcon from '@/components/generic/GenericIcon.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
+
+const showAttunements = ref(false);
+
+function setPopupDisplay(display, event) {
+    showAttunements.value = display;
+    let attrBounding = event.target.getBoundingClientRect();
+    let popup = event.target.nextElementSibling;
+    
+    popup.style.top = (attrBounding.bottom + 10) + "px";
+    popup.style.left = (attrBounding.left) + "px";
+}
 
 // const addItemModalOLD = useModal({
 //   component: AddItemModal,
@@ -46,7 +58,7 @@ const addItemModal = useModal({
     title: 'Add Item',
     content: constantStore.items,
     contentName: 'name',
-    tabs: ['All', 'Goods', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Game Sets', 'Food', 'Gems', 'Collectables', 'Coins', 'Explosives', 'Horse Gear'],
+    tabs: ['All', 'Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food', 'Magical'],
     tabFilter: 'type',
     selected: selectedItem,
     hasSearch: true,
@@ -59,7 +71,7 @@ const addItemModal = useModal({
     onConfirm(val) {
       //nvm Col broke it :)
       if(!val){
-        playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight);
+        playerStore.addItem(selectedContainer.value, selectedItem.value.name, Number(selectedCount.value), selectedItem.value.weight, '', false, selectedItem.value.isAttunable);
       }
       selectedItem.value = ''
       addItemModal.close()
@@ -93,12 +105,13 @@ const addItemModal = useModal({
  * Opens editContainerModal via a function to be able to parameterize it.
  * @param {string} containerId ID of container to access edit modal for.
  */
-function editContainer(containerId){ 
+function editContainer(containerId, type){ 
   if(userStore.currentSheet.role !== 'Read'){
     const editContainerModal = useModal({
       component: EditContainerModal,
       attrs: {
         containerId: containerId,
+        type: type,
         onConfirm() {
           editContainerModal.close()
         },
@@ -152,6 +165,12 @@ function deleteContainer(containerId) {
     <div class="row">
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Add New Item</button>
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
+      <span @mouseover="setPopupDisplay(true, $event)" @mouseleave="setPopupDisplay(false, $event)">Attuned: {{ playerStore.attunedItems.length }}</span>
+      <div class="popup" v-show="showAttunements"> 
+        <div v-for="aItem in playerStore.attunedItems">
+          - {{ aItem.name }}
+        </div>
+      </div>
       <CurrencyBox></CurrencyBox>
     </div>
 
@@ -169,14 +188,39 @@ function deleteContainer(containerId) {
                 <span v-bind:style="playerStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ playerStore.weightInContainer(data.id) }}</span> 
                 / {{ data.capacity }} lb
               </span>
-              <img class="rowIcon selectable" style='margin-left: auto' src="@/assets/icons/edit.svg" @click="editContainer(data.id)">
-              <img v-if="!data.isMain" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteContainer(data.id)">
+              <GenericIcon class="selectable" style='margin-left: auto' src="edit.svg" @click="editContainer(data.id)"/>
+              <GenericIcon v-if="!data.isMain" class="selectable" src="trash.svg" @click="deleteContainer(data.id)"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
             <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
-                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" ></ItemRow>
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isDivider="item.isDivider"></ItemRow>
+              </template>
+            </VueDraggable>
+          </div>
+        </template>
+      </VueDraggable>
+      <br>Shared Containers
+      <!-- Start For-Loop of Container Wrappers -->
+      <VueDraggable v-model="userStore.currentCampaignShared.gear" handle=".handle" :animation="150" :key="userStore.currentCampaignShared.gear" :disabled="userStore.currentSheet.role === 'Read'">
+        <template v-for="data in userStore.currentCampaignShared.gear">
+          <!-- Add Container -->
+          <div class='containerWrapper containerWrapperShared'>
+            <div class='row'>
+              <img class="rowIcon handle" src="@/assets/icons/draggable.png">
+              <span class="containerName bold spaced">{{ data.name }}</span>
+              <span class="containerCapacity">
+                <span v-bind:style="userStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ userStore.weightInContainer(data.id) }}</span> 
+                / {{ data.capacity }} lb
+              </span>
+              <GenericIcon class="selectable" style='margin-left: auto' src="edit.svg" @click="editContainer(data.id, 'shared')"/>
+            </div>
+            <!-- Start For-Loop of Items in Container -->
+            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+              <template v-for="item in data.items" :key="item.id">
+                <!-- Add item -->
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isShared="true"  :isDivider="item.isDivider"></ItemRow>
               </template>
             </VueDraggable>
           </div>
@@ -210,6 +254,10 @@ function deleteContainer(containerId) {
   border-radius: var(--cornerRadius);
   margin-bottom: 1em;
   padding: 10px;
+}
+
+.containerWrapperShared {
+  background-color: darkorchid;
 }
 
 .containerCapacity {

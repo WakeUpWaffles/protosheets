@@ -1,13 +1,19 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
+import { useUserStore } from '@/stores/user';
+import GenericIcon from '../../../../generic/GenericIcon.vue';
 
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 const props = defineProps([
     'name',
     'data',
     'container',
-    'containerId'
+    'containerId',
+    'isShared',
+    'isDivider',
+    'isAttunable'
 ])
 
 const emit = defineEmits([
@@ -19,7 +25,11 @@ const emit = defineEmits([
  * @param {object} event onChange event. Target value used for update. 
  */
 function updateName(event){
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).name = event.target.value;
+  }
 }
 
 /**
@@ -28,7 +38,11 @@ function updateName(event){
  */
 function updateCount(event){
   const c = Number(event.target.value);
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).count = c;
+  }
 }
 
 /**
@@ -36,7 +50,11 @@ function updateCount(event){
  * @param {object} event onChange event. Target value used for update. 
  */
 function updateWeight(event){
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).weight = Number(event.target.value);
+  }
 }
 
 /**
@@ -44,7 +62,11 @@ function updateWeight(event){
  * @param {object} event onChange event. Target value used for update. 
  */
 function updateNotes(event){
-  playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+  if(props.isShared){
+    userStore.currentCampaignShared.gear.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+  }else{
+    playerStore.Inventory.find(cont => cont.name === props.container).items.find(item => item.id === props.data.id).notes = event.target.value;
+  }
 }
 
 /**
@@ -56,13 +78,19 @@ function deleteItem() {
 </script>
 
 <template>
-  <div class="item">
+  <div v-if="props.isDivider" class="item divider">
+    <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
+    {{ props.name }}
+    <GenericIcon class="selectable" style='margin-left: auto' src="trash.svg" @click="deleteItem"/>
+  </div>
+  <div v-else class="item">
     <img class="rowIcon handle prevent-highlight" src="@/assets/icons/draggable.png">
      <input class="itemName" type="text" :value="data.name" @change="updateName">
     #<input class="itemNumber itemCount" type="text" :value="data.count" @change="updateCount">
      <input class="itemNumber itemWeight" type="text" :value="data.weight" @change="updateWeight">lbs
      <input class="itemNotes" type="text" :value="data.notes" @change="updateNotes">
-     <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="deleteItem">
+     <input v-if="data.attuned !== undefined" type="checkbox" title="Is Attuned?" v-model="data.attuned">&nbsp;
+     <GenericIcon class="selectable" src="trash.svg" @click="deleteItem"/>
   </div>
 </template>
 
@@ -108,6 +136,10 @@ function deleteItem() {
 
 .itemWeight{
   margin-left: 10px;
+}
+
+.divider{
+  border-bottom: 4px solid var(--color-background);
 }
 
 </style>

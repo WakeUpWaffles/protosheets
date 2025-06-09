@@ -3,13 +3,15 @@ import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
 import WeaponAttributeItem from './WeaponAttributeItem.vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
 import { useModal } from 'vue-final-modal'
 
 const playerStore = usePlayerStore()
 const userStore = useUserStore()
 const constantStore = useConstantStore()
+
+
 
 const props = defineProps({
     weapon: Object,
@@ -25,6 +27,63 @@ const editWeaponModal = useModal({
         },
     }
 })
+
+/**
+ * Changes Weapon Attributes to be enabled or disabled
+ * @param enabled {boolean} If true add, if false remove
+ * @param val {String} Value to add or remove from array
+ */
+function updateVals(enabled, val){
+    let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes
+    if(attrList === undefined){
+        playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes = [];
+        attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
+    }
+    if(enabled){
+        attrList.push(val);
+    }else{
+        playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes = attrList.filter(v => v !== val);
+    }
+}
+
+/**
+ * Checks if Weapon Attribute is enabled/disabled on load
+ * @param name {String} Attribute to check
+ */
+function loadVals(name){
+    if(!props.weapon.id){
+        return false;
+    }
+    let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
+    
+    if(attrList && attrList.includes(name)){
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Used to check if a weapon attribute is Versatile
+ * @param name {String} Attribute to check
+ */
+function isVersatile(name){
+    return name.startsWith('Versatile');
+}
+
+/**
+ * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
+ */
+function hasVersatileEnabled() {
+    if(!props.weapon.id){
+        return false;
+    }
+    let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
+    if(attrList && attrList.some(a => a.startsWith('Versatile'))){
+        return true;
+    }
+    return false;
+}
+
 
 /**
  * If not read-only permissions, sets the equipped status of the weapon row to val
@@ -163,7 +222,12 @@ const attackCalc = computed(() => {
 
 const damageDie = computed(() => {
     //dice type to roll
-    return constantStore.getWeapon(props.weapon.baseWeapon).baseDieRoll
+    let val = 0;
+    val += constantStore.getWeapon(props.weapon.baseWeapon).baseDieRoll;
+    if(hasVersatileEnabled()){
+        val += 2;
+    }
+    return val;
 })
 
 const damageCount = computed(() => {
@@ -249,8 +313,8 @@ const equipped = computed(() => {
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
-            <div class="wepAttrBox selectable itemUnequipped" v-if="!equipped && !props.disabled" @click="setEquipped(true)">Unequipped</div>
+            <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
+            <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!equipped && !props.disabled" @click="setEquipped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>
@@ -258,7 +322,7 @@ const equipped = computed(() => {
                 <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
             </template>
             <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
-                <WeaponAttributeItem :name="property"></WeaponAttributeItem>
+                <WeaponAttributeItem :name="property" :selectable="isVersatile(property)" @update="updateVals" :enabled="loadVals(property)"></WeaponAttributeItem>
             </template>
             <WeaponAttributeItem v-if="critValue !== 20" :name="getCritName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem>

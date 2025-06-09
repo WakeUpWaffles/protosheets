@@ -183,7 +183,7 @@ function changePrepCount(val, level) {
     display: flex;
     border: 1px solid var(--color-border);
     margin: var(--colMargin) 0;
-    max-height: 8em;
+    max-height: 15em;
     overflow-y: auto;
     overflow-x: hidden;
 }

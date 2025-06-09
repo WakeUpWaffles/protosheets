@@ -1,10 +1,17 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, getCurrentInstance } from 'vue'
+
+
+const thisInstance = getCurrentInstance();
 
 const props = defineProps({
     name: String,
-    desc: String
+    desc: String,
+    selectable: Boolean,
+    enabled: Boolean
 })
+
+const emit = defineEmits(['update'])
 
 let displayDesc = ref(false);
 
@@ -27,25 +34,25 @@ function setPopupDisplay(display, event) {
     popup.style.left = (attrBounding.left) + "px";
 }
 
+let versatileEnabled = ref(props.enabled);
+function versatileClick(){
+    //LH- The statement below is vue voodoo magic to me. Basically it is used to see if the update emit above has been declared. Link to SO: https://stackoverflow.com/a/78111774
+    if(thisInstance?.vnode?.props?.onUpdate){
+        versatileEnabled.value = !versatileEnabled.value;
+        emit('update', versatileEnabled.value, props.name);
+    }
+    
+}
+
 </script>
 
 <template>
-    <div class="wepAttrBox" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
-        {{ name }}
+    <div :class="{'wepAttrBox': true, 'wepAttrBoxHover': props.selectable, 'attrEnabled': versatileEnabled}" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false" @click="versatileClick()">
+        {{ props.name }}
     </div>
     <div class="popup" v-show="showDesc"> {{ desc }}</div>
 </template>
 
 <style scoped>
-.popup {
-    position: absolute;
-    top: 50%;
-    z-index: 100;
-    background-color: var(--color-border);
-    border: 2px solid var(--color-contrast);
-    border-radius: 5px;
-    padding: 15px;
-    max-width: 400px;
-    max-height: 200px;
-}
+
 </style>

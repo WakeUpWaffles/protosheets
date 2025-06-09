@@ -1,8 +1,9 @@
+/* @import 'https://fonts.googleapis.com/css2?family=Audiowide&display=swap'; */
 @import './base.css';
 @import 'quill/dist/quill.snow.css';
-@import url("https://css.gg/css");
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&display=swap');
 @import 'vue-toast-notification/dist/theme-default.css';
+@import 'tailwindcss';
+
 
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;
@@ -25,6 +26,12 @@
 
 /* Global CSS */
 
+select {
+    background-color: var(--color-border);
+    border-radius: var(--cornerRadius);
+    padding: 5px;
+}
+
 button {
     font-size: var(--button-font-size);
     color: var(--color-text);
@@ -45,6 +52,7 @@ button:hover {
     padding: 10px;
     margin-bottom: var(--colMargin);
     margin-right: var(--colMargin);
+    margin-top: var(--colMargin);
 }
 
 input {
@@ -53,6 +61,7 @@ input {
     background-color: var(--color-input-background);
     border-radius: var(--cornerRadius);
     padding: 5px;
+    margin: 0;
 }
 
 input:hover:enabled {
@@ -151,7 +160,7 @@ input:focus {
     text-transform: capitalize;
 }
 
-.wepAttrBox:hover {
+.wepAttrBoxHover:hover {
     border: 2px solid var(--color-contrast);
     transition: 0.2s;
 }
@@ -169,6 +178,10 @@ input:focus {
     color: var(--color-contrast);
 }
 
+.attrEnabled {
+    border: 2px solid var(--color-contrast);
+}
+
 .row {
     display: flex;
     flex-direction: row;
@@ -184,13 +197,10 @@ input:focus {
 
 .rowIcon {
     height: 1.2em;
+    width: 1.2em;
     margin: 0.2em;
     filter: var(--color-svg);
     fill: var(--color-text);
-}
-
-.proficiency {
-    margin: 0.5em 0.2em 0.1em 0.2em;
 }
 
 .btnMajor {
@@ -272,6 +282,19 @@ input:focus {
 }
 
 
+.popup {
+    position: absolute;
+    top: 50%;
+    z-index: 100;
+    background-color: var(--color-border);
+    border: 2px solid var(--color-contrast);
+    border-radius: 5px;
+    padding: 15px;
+    max-width: 400px;
+    max-height: 200px;
+}
+
+
 
 /* Text content classes */
 
@@ -287,5 +310,5 @@ input:focus {
 .subheader-1 { font-size: 0.9em; }
 .subheader-2 { font-size: 0.8em; }
 .subheader-3 { font-size: 0.7em; }
-.subheader-4 { font-size: 0.6em; }
+.subheader-4 { font-size: 0.55em; }
 .subheader-5 { font-size: 0.5em; }

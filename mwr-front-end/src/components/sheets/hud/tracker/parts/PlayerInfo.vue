@@ -108,6 +108,7 @@ function deleteInfo(id){
 
 .trackerInput {
     background-color: var(--color-background);
+    padding: 0px;
 }
 
 .addButtons{
