@@ -76,9 +76,9 @@ function proficiencyChange(){
   <div class="attrField">
     <input type="text" class="score subheader-3" disabled :value="attrCalc()">
     <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
-      <GenericIcon v-if="proficiencyDisplay() === 'P'" src="/src/assets/icons/proficient.svg"/>
-      <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="/src/assets/icons/expert.svg"/>
-      <GenericIcon v-else src="/src/assets/icons/circle.svg"/>
+      <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
+      <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="expert.svg"/>
+      <GenericIcon v-else src="circle.svg"/>
     </div>
     <b class="type subheader-4">{{ type }}</b>
   </div>

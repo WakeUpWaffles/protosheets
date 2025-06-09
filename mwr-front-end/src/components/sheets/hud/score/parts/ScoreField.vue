@@ -101,8 +101,8 @@ function proficiencyChange(){
       <input type="text" class="coreStatMod header-3" disabled :value="modCalc(playerStore.scores[title].score)">
       <input type="text" class="coreStatSave subheader-2 bold" disabled :value="saveCalc(playerStore.scores[title].score)">
       <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
-        <GenericIcon v-if="proficiencyDisplay() === 'P'" src="/src/assets/icons/proficient.svg"/>
-        <GenericIcon v-else src="/src/assets/icons/circle.svg"/>
+        <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
+        <GenericIcon v-else src="circle.svg"/>
       </div>
     </div>
     <div class="addAttr">

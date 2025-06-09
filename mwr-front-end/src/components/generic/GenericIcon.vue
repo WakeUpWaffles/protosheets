@@ -2,7 +2,7 @@
   <div class="flex items-center justify-center">
     <img
       v-show="loaded"
-      :src="src"
+      :src="iconSrc"
       class="rowIcon"
       @load="onLoad"
     />
@@ -11,17 +11,35 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watchEffect } from 'vue';
 
 const props = defineProps({
-  src: String
+  src: String //example: circle.svg
 });
 
 const loaded = ref(false);
+const iconSrc = ref(null);
+
+// Static import of all icons in the directory
+const icons = import.meta.glob('@/assets/icons/*', {
+  import: 'default',
+  eager: true
+});
 
 // Reset loader if src changes
-watch(() => props.src, () => {
+// watch(() => props.src, () => {
+//   loaded.value = false;
+// });
+
+// Watch for changes in props.src and update the icon path
+watchEffect(() => {
   loaded.value = false;
+  if (props.src && icons[`/src/assets/icons/${props.src}`]) {
+    iconSrc.value = icons[`/src/assets/icons/${props.src}`];
+  } else {
+    iconSrc.value = null;
+    console.warn(`Icon not found: ${props.src}`);
+  }
 });
 
 const onLoad = () => {

@@ -21,8 +21,8 @@ function updateBonus(event){
   <div class="scoreBox">
     <div class="row centered">
       <span class='subheader-1 noHover'>Proficiency:</span><input :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" type="text" class="profBonusInput subheader-2 bold" :value="playerStore.proficiencyBonus" @change="updateBonus">
-      <GenericIcon v-if="userStore.isScoreBoxLocked" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="/src/assets/icons/lock.svg"/>
-      <GenericIcon v-else @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="/src/assets/icons/unlock.svg"/>
+      <GenericIcon v-if="userStore.isScoreBoxLocked" @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="lock.svg"/>
+      <GenericIcon v-else @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="unlock.svg"/>
     </div>
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
       <ScoreField :title="key"></ScoreField>
