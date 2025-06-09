@@ -349,7 +349,7 @@ TextEditor {
 
 .loginInput {
   width: 10rem;
-  height: 1.5rem;
+  height: 2rem;
 }
 
 .logoutButton {
