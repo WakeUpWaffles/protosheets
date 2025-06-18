@@ -2,12 +2,14 @@
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
+import { useParserStore } from '@/stores/parser';
 import WeaponAttributeItem from './WeaponAttributeItem.vue';
 import { computed, ref } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
 import { useModal } from 'vue-final-modal'
 
 const playerStore = usePlayerStore()
+const parserStore = useParserStore();
 const userStore = useUserStore()
 const constantStore = useConstantStore()
 
@@ -70,20 +72,6 @@ function isVersatile(name){
     return name.startsWith('Versatile');
 }
 
-/**
- * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
- */
-function hasVersatileEnabled() {
-    if(!props.weapon.id){
-        return false;
-    }
-    let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
-    if(attrList && attrList.some(a => a.startsWith('Versatile'))){
-        return true;
-    }
-    return false;
-}
-
 
 /**
  * If not read-only permissions, sets the equipped status of the weapon row to val
@@ -124,32 +112,6 @@ function getUpgradeDesc(wu){
 }
 
 /**
- * Gets the formatted description of the weapon's metal/material from the constantStore. 
- * No param since there can only be 1 metal/material type per weapon.
- * @return {string} Formatted description of the weapon's metal/material.
- */
-function getMetalDesc(){
-    if(!props.weapon.metal){
-        return ''
-    }
-    let metalInfo = constantStore.getMetal(props.weapon.metal)
-    let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
-    return val
-}
-
-/**
- * Used to take full ability name and convert to shorthand
- */
-const abilityMap = {
-    'Strength': 'STR',
-    'Dexterity': 'DEX',
-    'Constitution': 'CON',
-    'Intelligence': 'INT',
-    'Wisdom': 'WIS',
-    'Charisma': 'CHA'
-}
-
-/**
  * Gets the name of the attack type if it is not default
  * @return {string} Shorthand ability + Attack
  */
@@ -161,17 +123,7 @@ function getAttackTypeName(){
     }
 }
 
-/**
- * Gets the name of the damage type if it is not default
- * @return {string} Shorthand ability + Damage
- */
-function getDamageTypeName(){
-    if(props.weapon.damageAbility){
-        return abilityMap[props.weapon.damageAbility] + ' Damage'
-    }else{
-        return ''
-    }
-}
+
 
 /**
  * Retrieves the crit value of the weapon
@@ -191,92 +143,8 @@ function setCount(val){
     props.weapon.count = Math.max(val, 0);
 }
 
-const attackCalc = computed(() => {
-    //attack bonus
-    let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
-    let modVal = 0;
 
-    if(!props.weapon.attackAbility){
-        if(baseWeapon.attackType === 'Melee'){
-            // str/dex added to attack
-            if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
-                modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-            }else{
-                modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
-            }
-        }else if(baseWeapon.attackType === 'Ranged'){
-            // dex added to attack
-            modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-        }
-    }else{
-        modVal += Math.floor((playerStore.scores[props.weapon.attackAbility].score/2) - 5)
-    }
-    // proficiency add
-    if(props.weapon.proficient){
-        modVal += playerStore.proficiencyBonus;
-    }
-    modVal += props.weapon.bonusAttack;
 
-    return modVal >= 0 ? '+' + modVal : modVal;
-})
-
-const damageDie = computed(() => {
-    //dice type to roll
-    let val = 0;
-    val += constantStore.getWeapon(props.weapon.baseWeapon).baseDieRoll;
-    if(hasVersatileEnabled()){
-        val += 2;
-    }
-    return val;
-})
-
-const damageCount = computed(() => {
-    //number of dice to roll
-    let val = 0;
-    val += constantStore.getWeapon(props.weapon.baseWeapon).baseDieCount
-    if(props.weapon.attackType !== 'Ranged'){
-        if(props.weapon.metal){
-            val += constantStore.getMetal(props.weapon.metal).dieIncrease
-        }
-    }
-    return val;
-})
-
-const staticDamage = computed(() => {
-    //additional damage added to roll
-    let baseWeapon = constantStore.getWeapon(props.weapon.baseWeapon)
-    let modVal = 0;
-
-    if(!props.weapon.damageAbility){
-        if(baseWeapon.attackType === 'Melee'){
-            // str/dex added to damage
-            if(baseWeapon.properties.includes('Finesse') && playerStore.scores.Dexterity.score > playerStore.scores.Strength.score){
-                modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-            }else{
-                modVal += Math.floor((playerStore.scores.Strength.score/2) - 5);
-            }
-        }else if (baseWeapon.attackType === 'Ranged'){
-            // dex added to damage
-            modVal += Math.floor((playerStore.scores.Dexterity.score/2) - 5);
-            // metal add
-            //modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-        }
-    }else{
-        modVal += Math.floor((playerStore.scores[props.weapon.damageAbility].score/2) - 5)
-    }
-    // metal add
-    if(props.weapon.metal){
-        modVal += constantStore.getMetal(props.weapon.metal).damageBonus
-    }
-    //additional damage manually added
-    modVal += props.weapon.bonusDamage;
-
-    return modVal >= 0 ? '+' + modVal : modVal;
-})
-
-const damageType = computed(() => {
-    return constantStore.getWeapon(props.weapon.baseWeapon).damageType
-})
 const critValue = computed(() => {
     return constantStore.getWeaponCrit(props.weapon.WeaponUpgrades);
 })
@@ -296,6 +164,18 @@ const equipped = computed(() => {
     return props.weapon.equipped
 })
 
+/**
+ * Gets the name of the damage type if it is not default
+ * @return {string} Shorthand ability + Damage
+ */
+function getDamageTypeName(weapon){
+    if(props.weapon.damageAbility){
+        return abilityMap[weapon.damageAbility] + ' Damage'
+    }else{
+        return ''
+    }
+}
+
 </script>
 
 <template>
@@ -304,8 +184,8 @@ const equipped = computed(() => {
             <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
             <!-- TODO: Add a hover-popup similar to attributes to explain calc if weapon has damage from arbitrary bonus -->
-            <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ attackCalc }}</span>
-            <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ damageCount }}d{{ damageDie }}{{ staticDamage }}</span><span class="damType"><sup>[{{damageType}}]</sup></span>
+            <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ weapon.attackVal }}</span>
+            <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ weapon.damageCountVal }}d{{ weapon.damageDieVal }}{{ weapon.staticDamageVal }}</span><span class="damType"><sup>[{{weapon.damageTypeVal}}]</sup></span>
             <span v-if="bonusDamage"> + </span><span class="statText bold spaced" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
             <span v-if="attackBonusDamage">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
             <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count-1)">-</button><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count+1)">+</button></span>
@@ -315,7 +195,7 @@ const equipped = computed(() => {
         <div class="row prevent-highlight">
             <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
             <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!equipped && !props.disabled" @click="setEquipped(true)">Unequipped</div>
-            <WeaponAttributeItem :name="weapon.metal" :desc="getMetalDesc()"></WeaponAttributeItem>
+            <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">

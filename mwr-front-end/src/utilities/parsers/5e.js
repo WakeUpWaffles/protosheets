@@ -1,0 +1,217 @@
+
+
+let constantStore = null;
+const abilityMap = {
+    'Strength': 'STR',
+    'Dexterity': 'DEX',
+    'Constitution': 'CON',
+    'Intelligence': 'INT',
+    'Wisdom': 'WIS',
+    'Charisma': 'CHA'
+}
+
+/**
+ * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
+ */
+function hasVersatileEnabled(state, weapon) {
+    if(!weapon.id){
+        return false;
+    }
+    let attrList = state.weapons.find(w => w.id === weapon.id).enabledAttributes;
+    if(attrList && attrList.some(a => a.startsWith('Versatile'))){
+        return true;
+    }
+    return false;
+}
+
+
+function attackCalc(state, weapon){
+    //attack bonus
+    let baseWeapon = constantStore.getWeapon(weapon.baseWeapon)
+    
+    let modVal = 0;
+
+    if(!weapon.attackAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to attack
+            if(baseWeapon.properties.includes('Finesse') && state.scores.Dexterity.score > state.scores.Strength.score){
+                modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((state.scores.Strength.score/2) - 5);
+            }
+        }else if(baseWeapon.attackType === 'Ranged'){
+            // dex added to attack
+            modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+        }
+    }else{
+        modVal += Math.floor((state.scores[weapon.attackAbility].score/2) - 5)
+    }
+    // proficiency add
+    if(weapon.proficient){
+        modVal += state.proficiencyBonus;
+    }
+    modVal += weapon.bonusAttack;
+
+    return modVal >= 0 ? '+' + modVal : modVal;
+}
+
+function damageDieCalc(state, weapon){
+    //dice type to roll
+    let val = 0;
+    val += constantStore.getWeapon(weapon.baseWeapon).baseDieRoll;
+    if(hasVersatileEnabled(state, weapon)){
+        val += 2;
+    }
+    return val;
+}
+
+function damageCountCalc(weapon){
+    //number of dice to roll
+    let val = 0;
+    val += constantStore.getWeapon(weapon.baseWeapon).baseDieCount
+    if(weapon.attackType !== 'Ranged'){
+        if(weapon.metal){
+            val += constantStore.getMetal(weapon.metal).dieIncrease
+        }
+    }
+    return val;
+}
+
+function damageStaticCalc(state, weapon){
+    //additional damage added to roll
+    let baseWeapon = constantStore.getWeapon(weapon.baseWeapon)
+    let modVal = 0;
+
+    if(!weapon.damageAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to damage
+            if(baseWeapon.properties.includes('Finesse') && state.scores.Dexterity.score > state.scores.Strength.score){
+                modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((state.scores.Strength.score/2) - 5);
+            }
+        }else if (baseWeapon.attackType === 'Ranged'){
+            // dex added to damage
+            modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+            // metal add
+            //modVal += constantStore.getMetal(weapon.metal).damageBonus
+        }
+    }else{
+        modVal += Math.floor((state.scores[weapon.damageAbility].score/2) - 5)
+    }
+    // metal add
+    if(weapon.metal){
+        modVal += constantStore.getMetal(weapon.metal).damageBonus
+    }
+    //additional damage manually added
+    modVal += weapon.bonusDamage;
+
+    return modVal >= 0 ? '+' + modVal : modVal;
+}
+
+/**
+ * Gets the name of the damage type if it is not default
+ * @return {string} Shorthand ability + Damage
+ */
+function damageTypeNameCalc(weapon){
+    if(weapon.damageAbility){
+        return abilityMap[weapon.damageAbility] + ' Damage'
+    }else{
+        return ''
+    }
+}
+
+function damageTypeCalc(weapon){
+    return constantStore.getWeapon(weapon.baseWeapon).damageType
+}
+
+function metalDescCalc(weapon){
+    if(!weapon.metal){
+        return ''
+    }
+    let metalInfo = constantStore.getMetal(weapon.metal)
+    let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
+    return val
+}
+
+/**
+ * Creates the formatted description of a weapon upgrade from the constantStore. 
+ * @param {object} wu Weapon upgrade to retrieve from the constantStore.
+ * @return {string} Formatted description of the weapon upgrade.
+ */
+function upgradeDescCalc(wu){
+    return "Tier " + wu.tier + ": " + constantStore.getWeaponUpgrade(wu.name).desc
+}
+
+
+export default {
+    /**
+     * Format raw state into something more UI-friendly
+     * e.g., convert numbers to strings, add labels, sort entries
+     */
+    render(state, constants) {
+        constantStore = constants;
+        let obj = {};
+        
+
+        // GLOBAL CONSTANTS
+        obj['abilityMap'] = abilityMap
+
+        //WEAPONS
+        obj['weapons'] = []
+        for(let weapon of state.weapons){
+            let tempWeapon = {...weapon}
+            //     "id": weapon.id,
+            //     "displayName": weapon.displayName,
+            //     "metal": weapon.metal
+            // }
+            tempWeapon['attackVal'] = attackCalc(state, weapon)
+            tempWeapon['damageDieVal'] = damageDieCalc(state, weapon)
+            tempWeapon['damageCountVal'] = damageCountCalc(weapon)
+            tempWeapon['damageStaticVal'] = damageStaticCalc(state, weapon)
+            tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
+            //tempWeapon['damageTypeNameVal'] = damageTypeNameCalc(weapon)
+            tempWeapon['metalDescVal'] = metalDescCalc(weapon)
+
+            obj['weapons'].push(tempWeapon);
+        }
+
+
+        console.log(obj);
+        return obj;
+    },
+  
+    /**
+     * Validate whether a change from the UI is allowed
+     * e.g., only allow known fields, numeric bounds, etc.
+     */
+    validate(update) {
+      const allowedFields = ['hp', 'ac', 'initiative', 'status'];
+      if (!update.character || typeof update.changes !== 'object') return false;
+  
+      for (const key of Object.keys(update.changes)) {
+        if (!allowedFields.includes(key)) return false;
+        if (['hp', 'ac', 'initiative'].includes(key) && isNaN(update.changes[key])) return false;
+      }
+  
+      return true;
+    },
+  
+    /**
+     * Apply an update to a local game state (client-side only)
+     * Does not persist to server — useful for optimistic rendering
+     */
+    applyChange(state, update) {
+      const { character, changes } = update;
+      if (!state.characters[character]) return state;
+  
+      const newState = { ...state };
+      newState.characters[character] = {
+        ...newState.characters[character],
+        ...changes,
+      };
+  
+      return newState;
+    }
+  };
+  
