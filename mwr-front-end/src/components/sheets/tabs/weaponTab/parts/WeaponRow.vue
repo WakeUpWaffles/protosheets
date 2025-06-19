@@ -102,37 +102,18 @@ function removeWeapon(){
     }
 }
 
-/**
- * Creates the formatted description of a weapon upgrade from the constantStore. 
- * @param {object} wu Weapon upgrade to retrieve from the constantStore.
- * @return {string} Formatted description of the weapon upgrade.
- */
-function getUpgradeDesc(wu){
-    return "Tier " + wu.tier + ": " + constantStore.getWeaponUpgrade(wu.name).desc
-}
-
-/**
- * Gets the name of the attack type if it is not default
- * @return {string} Shorthand ability + Attack
- */
-function getAttackTypeName(){
-    if(props.weapon.attackAbility){
-        return abilityMap[props.weapon.attackAbility] + ' Attack'
-    }else{
-        return ''
-    }
-}
 
 
 
-/**
- * Retrieves the crit value of the weapon
- * critValue defined below as constant.
- * @return {string} Formatted output of crit.
- */
-function getCritName(){
-    return "Crit on " + props.weapon.critVal;
-}
+
+// /**
+//  * Retrieves the crit value of the weapon
+//  * critValue defined below as constant.
+//  * @return {string} Formatted output of crit.
+//  */
+// function getCritName(){
+//     return "Crit on " + props.weapon.critVal;
+// }
 
 /**
  * Update the count of the weapon if enabled.
@@ -140,24 +121,14 @@ function getCritName(){
  * @param val Value to set the count equal to. Minimum 0.
  */
 function setCount(val){
-    props.weapon.count = Math.max(val, 0);
+    playerStore.weapon.count = Math.max(val, 0);
 }
 
 
 
 
 
-/**
- * Gets the name of the damage type if it is not default
- * @return {string} Shorthand ability + Damage
- */
-function getDamageTypeName(weapon){
-    if(props.weapon.damageAbility){
-        return abilityMap[weapon.damageAbility] + ' Damage'
-    }else{
-        return ''
-    }
-}
+
 
 </script>
 
@@ -178,7 +149,12 @@ function getDamageTypeName(weapon){
         <div class="row prevent-highlight">
             <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="weapon.equipped" @click="setEquipped(false)">Equipped</div>
             <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!weapon.equipped && !weapon.disabled" @click="setEquipped(true)">Unequipped</div>
-            <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>
+            <template v-for="property in weapon.propertiesVal">
+                <template v-if="property.nameVal">
+                    <WeaponAttributeItem :name="property.nameVal" :desc="property.descVal"></WeaponAttributeItem>
+                </template>
+            </template>
+            <!-- <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>
             <template v-for="upgrade in weapon.WeaponUpgrades">
@@ -188,7 +164,7 @@ function getDamageTypeName(weapon){
                 <WeaponAttributeItem :name="property" :selectable="isVersatile(property)" @update="updateVals" :enabled="loadVals(property)"></WeaponAttributeItem>
             </template>
             <WeaponAttributeItem v-if="weapon.critVal !== 20" :name="getCritName()"></WeaponAttributeItem>
-            <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem>
+            <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem> -->
         </div>
     </div>
 </template>

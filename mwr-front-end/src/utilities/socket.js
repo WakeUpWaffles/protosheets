@@ -34,8 +34,8 @@ socket.on("connect", () => {
         // Check if there has been a change in the last 250 ms
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet
-          //socket.emit("updateSheet", state, userStore.username);  
           parserStore.$patch(parser.render(state, constantStore));
+          socket.emit("updateSheet", state, userStore.username);  
           // Reset time for update
           lastUpdateTime = new Date();
           // Clear active timeout if present
@@ -47,7 +47,7 @@ socket.on("connect", () => {
           lastUpdateTimeout = setTimeout(function() {
             // Update sheet & reset time after 3 sec
             parserStore.$patch(parser.render(state, constantStore));
-            //socket.emit("updateSheet", state, userStore.username);
+            socket.emit("updateSheet", state, userStore.username);
             lastUpdateTime = new Date();
           }, 500)
         }

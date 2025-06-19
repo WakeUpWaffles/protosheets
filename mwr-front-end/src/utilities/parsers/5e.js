@@ -109,18 +109,6 @@ function damageStaticCalc(state, weapon){
     return modVal >= 0 ? '+' + modVal : modVal;
 }
 
-/**
- * Gets the name of the damage type if it is not default
- * @return {string} Shorthand ability + Damage
- */
-function damageTypeNameCalc(weapon){
-    if(weapon.damageAbility){
-        return abilityMap[weapon.damageAbility] + ' Damage'
-    }else{
-        return ''
-    }
-}
-
 function damageTypeCalc(weapon){
     return constantStore.getWeapon(weapon.baseWeapon).damageType
 }
@@ -163,6 +151,31 @@ function upgradeDescCalc(wu){
 }
 
 
+/**
+ * Gets the name of the attack type if it is not default
+ * @return {string} Shorthand ability + Attack
+ */
+function attackTypeNameCalc(weapon){
+    if(weapon.attackAbility){
+        return abilityMap[weapon.attackAbility] + ' Attack'
+    }else{
+        return ''
+    }
+}
+
+/**
+ * Gets the name of the damage type if it is not default
+ * @return {string} Shorthand ability + Damage
+ */
+function damageTypeNameCalc(weapon){
+    if(weapon.damageAbility){
+        return abilityMap[weapon.damageAbility] + ' Damage'
+    }else{
+        return ''
+    }
+}
+
+
 export default {
     /**
      * Format raw state into something more UI-friendly
@@ -190,10 +203,50 @@ export default {
             tempWeapon['damageStaticVal'] = damageStaticCalc(state, weapon)
             tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
             //tempWeapon['damageTypeNameVal'] = damageTypeNameCalc(weapon)
-            tempWeapon['metalDescVal'] = metalDescCalc(weapon)
-            tempWeapon['critVal'] = critCalc(weapon)
             tempWeapon['attackBonusDamageVal'] = attackBonusDamageCalc(weapon)
             tempWeapon['bonusDamageVal'] = bonusDamageCalc(weapon)
+            tempWeapon['propertiesVal'] = []
+            tempWeapon['propertiesVal'].push({
+                'nameVal': weapon.metal,
+                'descVal': metalDescCalc(weapon)
+            });
+            tempWeapon['propertiesVal'].push({
+                'nameVal': attackTypeNameCalc(weapon),
+                'descVal': ''
+            })
+            tempWeapon['propertiesVal'].push({
+                'nameVal': damageTypeNameCalc(weapon),
+                'descVal': ''
+            })
+
+            for(let upgrade of weapon.WeaponUpgrades){
+                let tempUpgrade = {
+                    'nameVal': upgrade.name,
+                    'descVal': upgradeDescCalc(upgrade)
+                }
+                tempWeapon['propertiesVal'].push(tempUpgrade)
+            }
+            for(let property of constantStore.getWeapon(weapon.baseWeapon).properties){
+                let tempUpgrade = {
+                    'nameVal': property,
+                    'descVal': ''
+                }
+                tempWeapon['propertiesVal'].push(tempUpgrade)
+            }
+            let tempCrit = critCalc(weapon);
+            if(tempCrit != 20){
+                tempWeapon['propertiesVal'].push({
+                    'nameVal': String(tempCrit),
+                    'desc': ''
+                })
+            }
+            if(weapon.proficient){
+                tempWeapon['propertiesVal'].push({
+                    'nameVal': 'Proficient',
+                    'desc': ''
+                })
+            }
+
 
             obj['weapons'].push(tempWeapon);
         }
