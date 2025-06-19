@@ -134,6 +134,25 @@ function metalDescCalc(weapon){
     return val
 }
 
+function critCalc(weapon) {
+    return constantStore.getWeaponCrit(weapon.WeaponUpgrades);
+}
+
+function bonusDamageCalc(weapon) {
+    if(!weapon.WeaponUpgrades){
+        return 0
+    }
+    return constantStore.getWeaponBonusDamage(weapon.WeaponUpgrades);
+}
+
+function attackBonusDamageCalc(weapon) {
+    if(!weapon.WeaponUpgrades){
+        return 0
+    }
+    return constantStore.getWeaponAttackBonusDamage(weapon.WeaponUpgrades);
+}
+
+
 /**
  * Creates the formatted description of a weapon upgrade from the constantStore. 
  * @param {object} wu Weapon upgrade to retrieve from the constantStore.
@@ -172,6 +191,9 @@ export default {
             tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
             //tempWeapon['damageTypeNameVal'] = damageTypeNameCalc(weapon)
             tempWeapon['metalDescVal'] = metalDescCalc(weapon)
+            tempWeapon['critVal'] = critCalc(weapon)
+            tempWeapon['attackBonusDamageVal'] = attackBonusDamageCalc(weapon)
+            tempWeapon['bonusDamageVal'] = bonusDamageCalc(weapon)
 
             obj['weapons'].push(tempWeapon);
         }

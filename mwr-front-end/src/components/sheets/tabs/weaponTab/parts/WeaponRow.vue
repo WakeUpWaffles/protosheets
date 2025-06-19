@@ -131,7 +131,7 @@ function getAttackTypeName(){
  * @return {string} Formatted output of crit.
  */
 function getCritName(){
-    return "Crit on " + critValue.value;
+    return "Crit on " + props.weapon.critVal;
 }
 
 /**
@@ -145,24 +145,7 @@ function setCount(val){
 
 
 
-const critValue = computed(() => {
-    return constantStore.getWeaponCrit(props.weapon.WeaponUpgrades);
-})
-const bonusDamage = computed(() => {
-    if(!props.weapon.WeaponUpgrades){
-        return 0
-    }
-    return constantStore.getWeaponBonusDamage(props.weapon.WeaponUpgrades);
-})
-const attackBonusDamage = computed(() => {
-    if(!props.weapon.WeaponUpgrades){
-        return 0
-    }
-    return constantStore.getWeaponAttackBonusDamage(props.weapon.WeaponUpgrades);
-})
-const equipped = computed(() => {
-    return props.weapon.equipped
-})
+
 
 /**
  * Gets the name of the damage type if it is not default
@@ -186,15 +169,15 @@ function getDamageTypeName(weapon){
             <!-- TODO: Add a hover-popup similar to attributes to explain calc if weapon has damage from arbitrary bonus -->
             <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ weapon.attackVal }}</span>
             <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ weapon.damageCountVal }}d{{ weapon.damageDieVal }}{{ weapon.staticDamageVal }}</span><span class="damType"><sup>[{{weapon.damageTypeVal}}]</sup></span>
-            <span v-if="bonusDamage"> + </span><span class="statText bold spaced" v-if="bonusDamage">{{ bonusDamage.bonusDieCount }}d{{ bonusDamage.bonusDieRoll }}</span><span class="damType" v-if="bonusDamage"><sup>[{{ bonusDamage.type }}]</sup></span>
-            <span v-if="attackBonusDamage">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="attackBonusDamage">{{ attackBonusDamage.bonusDieCount }}d{{ attackBonusDamage.bonusDieRoll }}</span><span class="damType" v-if="attackBonusDamage"><sup>[{{ attackBonusDamage.type }}]</sup></span>
+            <span v-if="weapon.bonusDamageVal"> + </span><span class="statText bold spaced" v-if="weapon.bonusDamageVal">{{ weapon.bonusDamageVal.bonusDieCount }}d{{ weapon.bonusDamageVal.bonusDieRoll }}</span><span class="damType" v-if="weapon.bonusDamageVal"><sup>[{{ weapon.bonusDamageVal.type }}]</sup></span>
+            <span v-if="weapon.attackBonusDamageVal">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="weapon.attackBonusDamageVal">{{ weapon.attackBonusDamageVal.bonusDieCount }}d{{ weapon.attackBonusDamageVal.bonusDieRoll }}</span><span class="damType" v-if="weapon.attackBonusDamageVal"><sup>[{{ weapon.attackBonusDamageVal.type }}]</sup></span>
             <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count-1)">-</button><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count+1)">+</button></span>
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openWeaponEdit()" v-bind:style="weapon.count == undefined ? 'margin-left: auto' : ''">
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="equipped" @click="setEquipped(false)">Equipped</div>
-            <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!equipped && !props.disabled" @click="setEquipped(true)">Unequipped</div>
+            <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="weapon.equipped" @click="setEquipped(false)">Equipped</div>
+            <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!weapon.equipped && !weapon.disabled" @click="setEquipped(true)">Unequipped</div>
             <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>
@@ -204,7 +187,7 @@ function getDamageTypeName(weapon){
             <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
                 <WeaponAttributeItem :name="property" :selectable="isVersatile(property)" @update="updateVals" :enabled="loadVals(property)"></WeaponAttributeItem>
             </template>
-            <WeaponAttributeItem v-if="critValue !== 20" :name="getCritName()"></WeaponAttributeItem>
+            <WeaponAttributeItem v-if="weapon.critVal !== 20" :name="getCritName()"></WeaponAttributeItem>
             <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem>
         </div>
     </div>
