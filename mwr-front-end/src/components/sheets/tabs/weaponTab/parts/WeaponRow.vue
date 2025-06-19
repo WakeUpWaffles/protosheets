@@ -48,21 +48,7 @@ function updateVals(enabled, val){
     }
 }
 
-/**
- * Checks if Weapon Attribute is enabled/disabled on load
- * @param name {String} Attribute to check
- */
-function loadVals(name){
-    if(!props.weapon.id){
-        return false;
-    }
-    let attrList = playerStore.weapons.find(w => w.id === props.weapon.id).enabledAttributes;
-    
-    if(attrList && attrList.includes(name)){
-        return true;
-    }
-    return false;
-}
+
 
 /**
  * Used to check if a weapon attribute is Versatile
@@ -121,7 +107,7 @@ function removeWeapon(){
  * @param val Value to set the count equal to. Minimum 0.
  */
 function setCount(val){
-    playerStore.weapon.count = Math.max(val, 0);
+    playerStore.weapons.find(w => w.id === props.weapon.id).count = Math.max(val, 0);
 }
 
 
@@ -139,7 +125,7 @@ function setCount(val){
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
             <!-- TODO: Add a hover-popup similar to attributes to explain calc if weapon has damage from arbitrary bonus -->
             <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ weapon.attackVal }}</span>
-            <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ weapon.damageCountVal }}d{{ weapon.damageDieVal }}{{ weapon.staticDamageVal }}</span><span class="damType"><sup>[{{weapon.damageTypeVal}}]</sup></span>
+            <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ weapon.damageCountVal }}d{{ weapon.damageDieVal }}{{ weapon.damageStaticVal }}</span><span class="damType"><sup>[{{weapon.damageTypeVal}}]</sup></span>
             <span v-if="weapon.bonusDamageVal"> + </span><span class="statText bold spaced" v-if="weapon.bonusDamageVal">{{ weapon.bonusDamageVal.bonusDieCount }}d{{ weapon.bonusDamageVal.bonusDieRoll }}</span><span class="damType" v-if="weapon.bonusDamageVal"><sup>[{{ weapon.bonusDamageVal.type }}]</sup></span>
             <span v-if="weapon.attackBonusDamageVal">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="weapon.attackBonusDamageVal">{{ weapon.attackBonusDamageVal.bonusDieCount }}d{{ weapon.attackBonusDamageVal.bonusDieRoll }}</span><span class="damType" v-if="weapon.attackBonusDamageVal"><sup>[{{ weapon.attackBonusDamageVal.type }}]</sup></span>
             <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count-1)">-</button><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count+1)">+</button></span>
@@ -151,7 +137,7 @@ function setCount(val){
             <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!weapon.equipped && !weapon.disabled" @click="setEquipped(true)">Unequipped</div>
             <template v-for="property in weapon.propertiesVal">
                 <template v-if="property.nameVal">
-                    <WeaponAttributeItem :name="property.nameVal" :desc="property.descVal"></WeaponAttributeItem>
+                    <WeaponAttributeItem :name="property.nameVal" :desc="property.descVal" :selectable="property.selectableVal" :enabled="property.selectedVal" @update="updateVals"></WeaponAttributeItem>
                 </template>
             </template>
             <!-- <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>

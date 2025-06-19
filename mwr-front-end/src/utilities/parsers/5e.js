@@ -231,12 +231,22 @@ export default {
                     'nameVal': property,
                     'descVal': ''
                 }
+                if(property.startsWith('Versatile')){
+                    tempUpgrade['selectableVal'] = true;
+                    if(weapon.enabledAttributes && weapon.enabledAttributes.includes(property)){
+                        tempUpgrade['selectedVal'] = true;
+                    }else{
+                        tempUpgrade['selectedVal'] = false;
+                    }
+                    
+                }
+
                 tempWeapon['propertiesVal'].push(tempUpgrade)
             }
             let tempCrit = critCalc(weapon);
             if(tempCrit != 20){
                 tempWeapon['propertiesVal'].push({
-                    'nameVal': String(tempCrit),
+                    'nameVal': 'Crit on ' + tempCrit,
                     'desc': ''
                 })
             }

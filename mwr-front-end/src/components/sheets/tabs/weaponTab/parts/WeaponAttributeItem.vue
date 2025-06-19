@@ -37,7 +37,8 @@ function setPopupDisplay(display, event) {
 let versatileEnabled = ref(props.enabled);
 function versatileClick(){
     //LH- The statement below is vue voodoo magic to me. Basically it is used to see if the update emit above has been declared. Link to SO: https://stackoverflow.com/a/78111774
-    if(thisInstance?.vnode?.props?.onUpdate){
+    //thisInstance?.vnode?.props?.onUpdate
+    if(props.selectable){
         versatileEnabled.value = !versatileEnabled.value;
         emit('update', versatileEnabled.value, props.name);
     }
