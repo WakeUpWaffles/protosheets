@@ -10,6 +10,8 @@ const abilityMap = {
     'Charisma': 'CHA'
 }
 
+
+// // // BEGIN WEAPONS // // //
 /**
  * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
  */
@@ -174,6 +176,76 @@ function damageTypeNameCalc(weapon){
         return ''
     }
 }
+// // // END WEAPONS // // //
+
+// // // BEGIN ARMOR // // //
+function currentAP(state, armors) {
+    let val = 0;
+    let pieces = []
+    for(let armorItem of armors){
+        if(armorItem.equipped){
+            val += armorItem.apVal;
+            pieces.push(armorItem.baseArmor + armorItem.material)
+        }
+    }
+    if(pieces.every(p => p === pieces[0])){
+        val += Math.ceil(val * .1);
+    }
+
+    if(state.armorApMod){
+        val += Number(state.armorApMod)
+    }
+
+
+    return val;
+}
+
+function currentAC(state, armors) {
+    let chest = armors.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    let acMod = 0;
+    if(Number(state.armorAcMod)){
+        acMod = Number(state.armorAcMod)
+    }
+    if(chest){        
+        console.log(chest)
+        let ac = chest.acVal + Math.min(chest.armorMaxDexModVal === -1 ? 5000 : chest.armorMaxDexModVal, Math.floor((state.scores.Dexterity.score/2) - 5))
+        if(ac){
+            ac += acMod
+        }
+        return ac ? ac : 0;
+    }
+    return 10 + Math.floor((state.scores.Dexterity.score/2) - 5) + acMod
+}
+
+
+function currentWeight(armors) {
+    let names = {
+        'Light': 0,
+        'Medium': 0,
+        'Heavy': 0
+    }
+    for(let armorItem of armors){
+        if(armorItem.equipped){
+            //let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
+            names[armorItem.armorCatVal] = 1;
+        }
+    }
+    
+    if(names['Heavy'] === 1){
+        return 'Heavy'
+    }else if(names['Medium'] === 1) {
+        return 'Medium'
+    }else if (names['Light'] === 1){
+        return 'Light'
+    }else {
+        return 'None'
+    }
+}
+
+
+
+// // // END ARMOR // // //
+
 
 
 export default {
@@ -189,7 +261,7 @@ export default {
         // GLOBAL CONSTANTS
         obj['abilityMap'] = abilityMap
 
-        //WEAPONS
+        // WEAPONS
         obj['weapons'] = []
         for(let weapon of state.weapons){
             let tempWeapon = {...weapon}
@@ -260,6 +332,26 @@ export default {
 
             obj['weapons'].push(tempWeapon);
         }
+
+        // ARMOR
+        obj['armors'] = []
+        for(let armor of state.armor){
+            let tempArmor = {...armor}
+            let armorStats = constantStore.getArmor(armor.baseArmor, armor.pieceType, armor.material)
+
+            tempArmor['apVal'] = armorStats.ap
+            obj['armorsApVal'] += armorStats.ap
+            tempArmor['acVal'] = armorStats.ac
+            tempArmor['armorCatVal'] = armorStats.armorCategory
+            tempArmor['armorMaxDexModVal'] = armorStats.maxDexMod
+
+            obj['armors'].push(tempArmor);
+        }
+        obj['armorsApVal'] = currentAP(state, obj['armors'])
+        obj['armorsAcVal'] = currentAC(state, obj['armors'])
+        obj['armorsWeightVal'] = currentWeight(obj['armors'])
+        
+
 
 
         console.log(obj);
