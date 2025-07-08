@@ -246,7 +246,11 @@ function currentWeight(armors) {
 
 // // // END ARMOR // // //
 
+// // // BEGIN SPELLS // // //
 
+
+
+// // // END SPELLS // // //
 
 export default {
     /**
@@ -351,6 +355,41 @@ export default {
         obj['armorsAcVal'] = currentAC(state, obj['armors'])
         obj['armorsWeightVal'] = currentWeight(obj['armors'])
         
+
+        // Spells
+        obj['spells'] = {...state.Spells}
+        // {
+        //     isCaster: state.spells.isCaster,
+        //     abilityMod: state.spells.abilityMod,
+        //     attackMod: state.spells.attackMod,
+        //     saveDC: state.spells.saveDC,
+        //     knownSpells: [],
+        //     isPrepared: state.spells.isPrepared
+        // }
+        console.log(state.Spells)
+        for(let lvl of obj['spells'].knownSpells){
+            for(let idx in lvl.spells){
+                lvl.spells[idx] = {...lvl.spells[idx], ...constantStore.spells.find(s => s.Name === lvl.spells[idx].name)};
+            }
+        }
+
+        //Gear
+        obj['Inventory'] = [...state.Inventory]
+        obj['attunedItems'] = [];
+        
+        for(let containerIdx in obj['Inventory']){
+            let sum = 0;
+            for(let item of obj['Inventory'][containerIdx].items) {
+                if(item.count){
+                    sum += item.count * item.weight;
+                }
+                if(item.attuned){
+                    obj['attunedItems'].push(item);
+                }
+            }
+            obj['Inventory'][containerIdx]['weightVal'] = parseFloat(sum.toFixed(2));
+        }
+
 
 
 

@@ -1,11 +1,13 @@
 <script setup>
 import { useConstantStore } from '@/stores/constant';
+import { useParserStore } from '@/stores/parser';
 import { useUserStore } from '@/stores/user';
 import { ModalsContainer, useModal } from 'vue-final-modal'
 import { defineAsyncComponent } from 'vue'
 import GenericIcon from '../../../../generic/GenericIcon.vue';
 
 const constantStore = useConstantStore();
+const parserStore = useParserStore();
 const userStore = useUserStore();
 
 const props = defineProps({
@@ -34,22 +36,22 @@ function updateSpellPrep(event, spellName) {
  * Grabs the list of all spells from the constantStore.
  * @return {array} List of spells with their details from the database in constantStore.
  */
-function getSpellList() {
-    let list = []
+// function getSpellList() {
+//     let list = []
 
-    for(var x = 0; x < props.spellList.length; x++) {
-        let spellFromStore = constantStore.spells.find(s => s.Name === props.spellList[x]["name"]);
-        list.push({
-            prepared : props.spellList[x]['prepared'],
-            name : props.spellList[x]["name"],
-            castTime: spellFromStore['Casting Time'],
-            duration : spellFromStore['Duration'],
-            range : spellFromStore['Range']
-        })
-    }
+//     for(var x = 0; x < props.spellList.length; x++) {
+//         let spellFromStore = constantStore.spells.find(s => s.Name === props.spellList[x]["name"]);
+//         list.push({
+//             prepared : props.spellList[x]['prepared'],
+//             name : props.spellList[x]["name"],
+//             castTime: spellFromStore['Casting Time'],
+//             duration : spellFromStore['Duration'],
+//             range : spellFromStore['Range']
+//         })
+//     }
 
-    return list;
-}
+//     return list;
+// }
 
 /**
  * Removes a given spell from the userStore list of spells by name.
@@ -94,13 +96,13 @@ function openSpellDetailsModal(spellName) {
         <th>Range</th>
         <th class="iconCol"></th> <!-- Col for trash -->
     </tr>
-    <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in getSpellList()">
+    <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in parserStore.spells.knownSpells.find(s => s.level == props.level).spells">
         <td class="iconCol"><GenericIcon class="selectable" src="search.svg" @click="openSpellDetailsModal(spell.name)"/></td>
         <td v-if="props.isPrepared"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
-        <td><span class="spellName">{{ spell.name }}</span></td>
-        <td>{{ spell.castTime }}</td>
-        <td>{{ spell.duration }}</td>
-        <td>{{ spell.range }}</td>
+        <td><span class="spellName">{{ spell.Name }}</span></td>
+        <td>{{ spell['Casting Time'] }}</td>
+        <td>{{ spell.Duration }}</td>
+        <td>{{ spell.Range }}</td>
         <td class="iconCol"><GenericIcon class="selectable" src="trash.svg" @click="removeSpell(spell.name);"/></td>
     </tr>
 </template>

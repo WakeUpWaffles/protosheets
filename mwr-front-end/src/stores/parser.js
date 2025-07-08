@@ -21,14 +21,15 @@ export const useParserStore = defineStore('parser', {
                 
             },
             Inventory: [],
+            attunedItems: [],
             Backstory: {
                 
             },
             Currencies: {
                 
             },
-            Spells: {
-                
+            spells: {
+
             },
             weapons:[],
             armors:[],
