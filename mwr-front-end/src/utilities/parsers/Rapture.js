@@ -1,0 +1,433 @@
+
+
+let constantStore = null;
+const abilityMap = {
+    'Strength': 'STR',
+    'Dexterity': 'DEX',
+    'Constitution': 'CON',
+    'Intelligence': 'INT',
+    'Wisdom': 'WIS',
+    'Charisma': 'CHA'
+}
+
+
+// // // BEGIN WEAPONS // // //
+/**
+ * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
+ */
+function hasVersatileEnabled(state, weapon) {
+    if(!weapon.id){
+        return false;
+    }
+    let attrList = state.weapons.find(w => w.id === weapon.id).enabledAttributes;
+    if(attrList && attrList.some(a => a.startsWith('Versatile'))){
+        return true;
+    }
+    return false;
+}
+
+
+function attackCalc(state, weapon){
+    //attack bonus
+    let baseWeapon = constantStore.getWeapon(weapon.baseWeapon)
+    
+    let modVal = 0;
+
+    if(!weapon.attackAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to attack
+            if(baseWeapon.properties.includes('Finesse') && state.scores.Dexterity.score > state.scores.Strength.score){
+                modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((state.scores.Strength.score/2) - 5);
+            }
+        }else if(baseWeapon.attackType === 'Ranged'){
+            // dex added to attack
+            modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+        }
+    }else{
+        modVal += Math.floor((state.scores[weapon.attackAbility].score/2) - 5)
+    }
+    // proficiency add
+    if(weapon.proficient){
+        modVal += state.proficiencyBonus;
+    }
+    modVal += weapon.bonusAttack;
+
+    return modVal >= 0 ? '+' + modVal : modVal;
+}
+
+function damageDieCalc(state, weapon){
+    //dice type to roll
+    let val = 0;
+    val += constantStore.getWeapon(weapon.baseWeapon).baseDieRoll;
+    if(hasVersatileEnabled(state, weapon)){
+        val += 2;
+    }
+    return val;
+}
+
+function damageCountCalc(weapon){
+    //number of dice to roll
+    let val = 0;
+    val += constantStore.getWeapon(weapon.baseWeapon).baseDieCount
+    if(weapon.attackType !== 'Ranged'){
+        if(weapon.metal){
+            val += constantStore.getMetal(weapon.metal).dieIncrease
+        }
+    }
+    return val;
+}
+
+function damageStaticCalc(state, weapon){
+    //additional damage added to roll
+    let baseWeapon = constantStore.getWeapon(weapon.baseWeapon)
+    let modVal = 0;
+
+    if(!weapon.damageAbility){
+        if(baseWeapon.attackType === 'Melee'){
+            // str/dex added to damage
+            if(baseWeapon.properties.includes('Finesse') && state.scores.Dexterity.score > state.scores.Strength.score){
+                modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+            }else{
+                modVal += Math.floor((state.scores.Strength.score/2) - 5);
+            }
+        }else if (baseWeapon.attackType === 'Ranged'){
+            // dex added to damage
+            modVal += Math.floor((state.scores.Dexterity.score/2) - 5);
+            // metal add
+            //modVal += constantStore.getMetal(weapon.metal).damageBonus
+        }
+    }else{
+        modVal += Math.floor((state.scores[weapon.damageAbility].score/2) - 5)
+    }
+    // metal add
+    if(weapon.metal){
+        modVal += constantStore.getMetal(weapon.metal).damageBonus
+    }
+    //additional damage manually added
+    modVal += weapon.bonusDamage;
+
+    return modVal >= 0 ? '+' + modVal : modVal;
+}
+
+function damageTypeCalc(weapon){
+    return constantStore.getWeapon(weapon.baseWeapon).damageType
+}
+
+function metalDescCalc(weapon){
+    if(!weapon.metal){
+        return ''
+    }
+    let metalInfo = constantStore.getMetal(weapon.metal)
+    let val = 'Tier ' + metalInfo.tier + ': ' + 'Bonus Die +' + metalInfo.dieIncrease + ', Damage Bonus ' + (metalInfo.damageBonus > 0 ? '+' + metalInfo.damageBonus : metalInfo.damageBonus)
+    return val
+}
+
+function critCalc(weapon) {
+    return constantStore.getWeaponCrit(weapon.WeaponUpgrades);
+}
+
+function bonusDamageCalc(weapon) {
+    if(!weapon.WeaponUpgrades){
+        return 0
+    }
+    return constantStore.getWeaponBonusDamage(weapon.WeaponUpgrades);
+}
+
+function attackBonusDamageCalc(weapon) {
+    if(!weapon.WeaponUpgrades){
+        return 0
+    }
+    return constantStore.getWeaponAttackBonusDamage(weapon.WeaponUpgrades);
+}
+
+
+/**
+ * Creates the formatted description of a weapon upgrade from the constantStore. 
+ * @param {object} wu Weapon upgrade to retrieve from the constantStore.
+ * @return {string} Formatted description of the weapon upgrade.
+ */
+function upgradeDescCalc(wu){
+    return "Tier " + wu.tier + ": " + constantStore.getWeaponUpgrade(wu.name).desc
+}
+
+
+/**
+ * Gets the name of the attack type if it is not default
+ * @return {string} Shorthand ability + Attack
+ */
+function attackTypeNameCalc(weapon){
+    if(weapon.attackAbility){
+        return abilityMap[weapon.attackAbility] + ' Attack'
+    }else{
+        return ''
+    }
+}
+
+/**
+ * Gets the name of the damage type if it is not default
+ * @return {string} Shorthand ability + Damage
+ */
+function damageTypeNameCalc(weapon){
+    if(weapon.damageAbility){
+        return abilityMap[weapon.damageAbility] + ' Damage'
+    }else{
+        return ''
+    }
+}
+// // // END WEAPONS // // //
+
+// // // BEGIN ARMOR // // //
+function currentAP(state, armors) {
+    let val = 0;
+    let pieces = []
+    for(let armorItem of armors){
+        if(armorItem.equipped){
+            val += armorItem.apVal;
+            pieces.push(armorItem.baseArmor + armorItem.material)
+        }
+    }
+    if(pieces.every(p => p === pieces[0])){
+        val += Math.ceil(val * .1);
+    }
+
+    if(state.armorApMod){
+        val += Number(state.armorApMod)
+    }
+
+
+    return val;
+}
+
+function currentAC(state, armors) {
+    let chest = armors.find(al => al.pieceType === 'Chest' && al.equipped === true);
+    let acMod = 0;
+    if(Number(state.armorAcMod)){
+        acMod = Number(state.armorAcMod)
+    }
+    if(chest){        
+        console.log(chest)
+        let ac = chest.acVal + Math.min(chest.armorMaxDexModVal === -1 ? 5000 : chest.armorMaxDexModVal, Math.floor((state.scores.Dexterity.score/2) - 5))
+        if(ac){
+            ac += acMod
+        }
+        return ac ? ac : 0;
+    }
+    return 10 + Math.floor((state.scores.Dexterity.score/2) - 5) + acMod
+}
+
+
+function currentWeight(armors) {
+    let names = {
+        'Light': 0,
+        'Medium': 0,
+        'Heavy': 0
+    }
+    for(let armorItem of armors){
+        if(armorItem.equipped){
+            //let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
+            names[armorItem.armorCatVal] = 1;
+        }
+    }
+    
+    if(names['Heavy'] === 1){
+        return 'Heavy'
+    }else if(names['Medium'] === 1) {
+        return 'Medium'
+    }else if (names['Light'] === 1){
+        return 'Light'
+    }else {
+        return 'None'
+    }
+}
+
+
+
+// // // END ARMOR // // //
+
+// // // BEGIN SPELLS // // //
+
+
+
+// // // END SPELLS // // //
+
+export default {
+    /**
+     * Format raw state into something more UI-friendly
+     * e.g., convert numbers to strings, add labels, sort entries
+     */
+    render(state, constants) {
+        constantStore = constants;
+        let obj = {};
+        
+
+        // GLOBAL CONSTANTS
+        obj['abilityMap'] = abilityMap
+
+        // WEAPONS
+        obj['weapons'] = []
+        for(let weapon of state.weapons){
+            let tempWeapon = {...weapon}
+            //     "id": weapon.id,
+            //     "displayName": weapon.displayName,
+            //     "metal": weapon.metal
+            // }
+            tempWeapon['attackVal'] = attackCalc(state, weapon)
+            tempWeapon['damageDieVal'] = damageDieCalc(state, weapon)
+            tempWeapon['damageCountVal'] = damageCountCalc(weapon)
+            tempWeapon['damageStaticVal'] = damageStaticCalc(state, weapon)
+            tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
+            //tempWeapon['damageTypeNameVal'] = damageTypeNameCalc(weapon)
+            tempWeapon['attackBonusDamageVal'] = attackBonusDamageCalc(weapon)
+            tempWeapon['bonusDamageVal'] = bonusDamageCalc(weapon)
+            tempWeapon['propertiesVal'] = []
+            tempWeapon['propertiesVal'].push({
+                'nameVal': weapon.metal,
+                'descVal': metalDescCalc(weapon)
+            });
+            tempWeapon['propertiesVal'].push({
+                'nameVal': attackTypeNameCalc(weapon),
+                'descVal': ''
+            })
+            tempWeapon['propertiesVal'].push({
+                'nameVal': damageTypeNameCalc(weapon),
+                'descVal': ''
+            })
+
+            for(let upgrade of weapon.WeaponUpgrades){
+                let tempUpgrade = {
+                    'nameVal': upgrade.name,
+                    'descVal': upgradeDescCalc(upgrade)
+                }
+                tempWeapon['propertiesVal'].push(tempUpgrade)
+            }
+            for(let property of constantStore.getWeapon(weapon.baseWeapon).properties){
+                let tempUpgrade = {
+                    'nameVal': property,
+                    'descVal': ''
+                }
+                if(property.startsWith('Versatile')){
+                    tempUpgrade['selectableVal'] = true;
+                    if(weapon.enabledAttributes && weapon.enabledAttributes.includes(property)){
+                        tempUpgrade['selectedVal'] = true;
+                    }else{
+                        tempUpgrade['selectedVal'] = false;
+                    }
+                    
+                }
+
+                tempWeapon['propertiesVal'].push(tempUpgrade)
+            }
+            let tempCrit = critCalc(weapon);
+            if(tempCrit != 20){
+                tempWeapon['propertiesVal'].push({
+                    'nameVal': 'Crit on ' + tempCrit,
+                    'desc': ''
+                })
+            }
+            if(weapon.proficient){
+                tempWeapon['propertiesVal'].push({
+                    'nameVal': 'Proficient',
+                    'desc': ''
+                })
+            }
+
+
+            obj['weapons'].push(tempWeapon);
+        }
+
+        // ARMOR
+        obj['armors'] = []
+        for(let armor of state.armor){
+            let tempArmor = {...armor}
+            let armorStats = constantStore.getArmor(armor.baseArmor, armor.pieceType, armor.material)
+
+            tempArmor['apVal'] = armorStats.ap
+            obj['armorsApVal'] += armorStats.ap
+            tempArmor['acVal'] = armorStats.ac
+            tempArmor['armorCatVal'] = armorStats.armorCategory
+            tempArmor['armorMaxDexModVal'] = armorStats.maxDexMod
+
+            obj['armors'].push(tempArmor);
+        }
+        obj['armorsApVal'] = currentAP(state, obj['armors'])
+        obj['armorsAcVal'] = currentAC(state, obj['armors'])
+        obj['armorsWeightVal'] = currentWeight(obj['armors'])
+        
+
+        // Spells
+        obj['spells'] = {...state.Spells}
+        // {
+        //     isCaster: state.spells.isCaster,
+        //     abilityMod: state.spells.abilityMod,
+        //     attackMod: state.spells.attackMod,
+        //     saveDC: state.spells.saveDC,
+        //     knownSpells: [],
+        //     isPrepared: state.spells.isPrepared
+        // }
+        console.log(state.Spells)
+        for(let lvl of obj['spells'].knownSpells){
+            for(let idx in lvl.spells){
+                lvl.spells[idx] = {...lvl.spells[idx], ...constantStore.spells.find(s => s.Name === lvl.spells[idx].name)};
+            }
+        }
+
+        //Gear
+        obj['Inventory'] = [...state.Inventory]
+        obj['attunedItems'] = [];
+        
+        for(let containerIdx in obj['Inventory']){
+            let sum = 0;
+            for(let item of obj['Inventory'][containerIdx].items) {
+                if(item.count){
+                    sum += item.count * item.weight;
+                }
+                if(item.attuned){
+                    obj['attunedItems'].push(item);
+                }
+            }
+            obj['Inventory'][containerIdx]['weightVal'] = parseFloat(sum.toFixed(2));
+        }
+
+
+
+
+        console.log(obj);
+        return obj;
+    },
+  
+    /**
+     * Validate whether a change from the UI is allowed
+     * e.g., only allow known fields, numeric bounds, etc.
+     */
+    validate(update) {
+      const allowedFields = ['hp', 'ac', 'initiative', 'status'];
+      if (!update.character || typeof update.changes !== 'object') return false;
+  
+      for (const key of Object.keys(update.changes)) {
+        if (!allowedFields.includes(key)) return false;
+        if (['hp', 'ac', 'initiative'].includes(key) && isNaN(update.changes[key])) return false;
+      }
+  
+      return true;
+    },
+  
+    /**
+     * Apply an update to a local game state (client-side only)
+     * Does not persist to server — useful for optimistic rendering
+     */
+    applyChange(state, update) {
+      const { character, changes } = update;
+      if (!state.characters[character]) return state;
+  
+      const newState = { ...state };
+      newState.characters[character] = {
+        ...newState.characters[character],
+        ...changes,
+      };
+  
+      return newState;
+    }
+  };
+  

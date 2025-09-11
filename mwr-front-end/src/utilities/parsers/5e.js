@@ -252,6 +252,48 @@ function currentWeight(armors) {
 
 // // // END SPELLS // // //
 
+// // // BEGIN SCORES // // //
+/**
+ * Calculates the attribute bonus based on core stat score, proficiency bonus, and proficiency level (-, P, E)
+ * @return {number} Total attribute bonus 
+ */
+function attrCalc(state, title, type){
+  // Calculate the core stat modifier
+  let modVal = Math.floor((state.scores[title].score/2) - 5);
+  // Init the proficiency value
+  let profVal = 0;
+  // Get current level of proficiency (-, P, E)
+  let currentVal = state.scores[title].proficiencies[type]
+  // If proficiency P, prof = value
+  if(currentVal === true || currentVal === 'P') {
+    profVal = state.proficiencyBonus;
+  // Expertise gets double prof value.
+  } else if(currentVal === 'E') {
+    profVal = state.proficiencyBonus * 2;
+  }
+  return modVal + profVal;
+}
+
+/**
+ * Displays the level of proficiency/expertise the attribute has.
+ * @return {String} Level of proficiency/expertise to display
+ */
+function proficiencyDisplay(rawVal){
+  // If-else fallback check to override false/true values.
+  // Expertise is logged as 'E' and doesn't need fallback
+  let val = rawVal;
+  if(rawVal === false){
+    val = '-'
+  }else if(rawVal === true){
+    val = 'P'
+  }
+  return val
+}
+
+
+
+// // // END SCORES // // //
+
 export default {
     /**
      * Format raw state into something more UI-friendly
@@ -389,6 +431,22 @@ export default {
             }
             obj['Inventory'][containerIdx]['weightVal'] = parseFloat(sum.toFixed(2));
         }
+
+        //Scores
+        obj['scores'] = {...state.scores}
+        for(let score in obj['scores']){
+            
+            obj['scores'][score].ability = {}
+            for(let ability in obj['scores'][score].proficiencies){
+                let val = attrCalc(state, score, ability)
+                obj['scores'][score].ability[ability] = {
+                    'rawVal': proficiencyDisplay(obj['scores'][score].proficiencies[ability]),
+                    'displayVal': val
+                };
+            }
+        }
+
+
 
 
 

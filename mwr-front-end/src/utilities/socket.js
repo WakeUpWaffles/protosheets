@@ -17,8 +17,9 @@ const URL = process.env.NODE_ENV === "production" ? "http://api.protosheets.com"
 
 export const socket = io(URL);
 
-var lastUpdateTime = new Date();
+let parserVal = '5e'
 
+var lastUpdateTime = new Date();
 let lastUpdateTimeout = null;
 
 socket.on("connect", () => {
@@ -27,7 +28,7 @@ socket.on("connect", () => {
     parserStore = useParserStore();
     constantStore = useConstantStore();
 
-    const parser = getParser('5e') // e.g., '5e'
+    const parser = getParser(parserVal) // e.g., '5e'
 
     // Detect if changes occurring 
     playerStore.$subscribe((mutation, state) => {
@@ -141,6 +142,8 @@ socket.on('returnSheet', (data) => {
       playerStore.armorApMod !== data.armorApMod
     )
   ){
+    parserVal = data.parser ? data.parser : '5e';
+    console.log(parserVal)
     playerStore.$patch(data);
   }
 })

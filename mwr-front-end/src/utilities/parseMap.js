@@ -1,9 +1,12 @@
 // Import all your game-specific parsers
 import fiveE from './parsers/5e';
+import Rapture from './parsers/Rapture';
+
 
 // Map game types to their corresponding parser module
 const parserMap = {
-  '5e': fiveE
+  '5e': fiveE,
+  '5u': Rapture
 };
 
 /**
