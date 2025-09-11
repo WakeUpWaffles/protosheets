@@ -165,7 +165,7 @@ function addFail(){
                 <span class="mr-auto text-sm">Success</span>
                 <div class="flex gap-1">
                 <span v-for="s in 3" :key="'success-' + s" @click="addSuccess()" class="cursor-pointer">
-                    <img :src="`/src/assets/icons/saved.png`"
+                    <img src="@/assets/icons/saved.png"
                     :class="playerStore.coreInfo.success >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
                 </span>
                 </div>
@@ -174,7 +174,7 @@ function addFail(){
                 <span class="mr-auto text-sm">Fail</span>
                 <div class="flex gap-1">
                 <span v-for="s in 3" :key="'fail-' + s" @click="addFail()" class="cursor-pointer">
-                    <img :src="`/src/assets/icons/skull.png`"
+                    <img src="@/assets/icons/skull.png"
                     :class="playerStore.coreInfo.fail >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
                 </span>
                 </div>
