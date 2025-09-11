@@ -34,21 +34,21 @@ const currentAP = computed(() => {
 })
 
 const currentAC = computed(() => {
-    // AC is based on chest piece alone
     let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
-    // Unarmored AC calculation
-    if(!chest){
-        // End calc and return unarmored AC
-        return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5)
+    let acMod = 0;
+    if(Number(playerStore.armorAcMod)){
+        acMod = Number(playerStore.armorAcMod)
     }
-    // Get armor stats about equipped chest armor
-    let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
-    
-    let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5));
-    if(ac && playerStore.armorAcMod){
-        ac += Number(playerStore.armorAcMod)
+    if(chest){        
+        let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
+        
+        let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
+        if(ac){
+            ac += acMod
+        }
+        return ac ? ac : 0;
     }
-    return ac ? ac : 0;
+    return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5) + acMod
 })
 
 /**
@@ -82,81 +82,111 @@ function addFail(){
 </script>
 
 <template>
-    <div v-if="playerStore.coreInfo.hp !== undefined" id="mainTrackers" class='row'>
-        <div class='row centered'>
-            <div class="tabCol critCol">
-                <span class="crit">HP</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.hp" @change="updateTracker('hp', $event)">
+  <div v-if="playerStore.coreInfo.hp !== undefined" id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
+    <div class="h-full w-full flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
+        <!-- HP -->
+        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
+            <span class="font-bold text-contrast">HP</span>
+            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="playerStore.coreInfo.hp" 
+                @change="updateTracker('hp', $event)" />
+        </div>
+        <!-- AC -->
+        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
+            <span class="font-bold text-contrast">AC</span>
+            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                disabled 
+                v-model="currentAC" />
+        </div>
+        <!-- AP -->
+        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
+            <span class="font-bold text-contrast">AP</span>
+            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="playerStore.coreInfo.ap" 
+                @change="updateTracker('ap', $event)" />
+        </div>
+        <!-- Max HP / Temp HP -->
+        <div class="flex flex-col justify-end flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+                <span>Max HP</span>
+                <input class="w-16 h-7 text-center bg-background rounded"
+                    :disabled="userStore.currentSheet.role === 'Read'" 
+                    :value="playerStore.coreInfo.maxHP" 
+                    @change="updateTracker('maxHP', $event)" />
             </div>
-            <div class="tabCol critCol">
-                <span class="crit">AC</span><input class="crit" disabled v-model="currentAC">
-            </div>
-            <div class="tabCol critCol">
-                <span class="crit">AP</span><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.ap" @change="updateTracker('ap', $event)">
-            </div>
-            <div class="tabCol flexCol">
-                <div class="tabSubRow">
-                    <span>Max HP</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.maxHP" @change="updateTracker('maxHP', $event)">
-                </div>
-                <div class="tabSubRow">
-                    <span>Temp HP</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.tempHP" @change="updateTracker('tempHP', $event)">
-                </div>
-            </div>
-            <div class="tabCol flexCol">
-                <div class="tabSubRow">
-                    <span>Max AP</span><input v-model="currentAP" disabled>
-                    
-                </div>
-                <div class="tabSubRow">
-                    <span>Initiative</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.initiative" @change="updateTracker('initiative', $event)">
-                </div>
-            </div>
-            <div class="tabCol flexCol ">
-                <div class="tabSubRow">
-                    <span>Speed</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.speed" @change="updateTracker('speed', $event)">
-                </div>
-                <div class="tabSubRow">
-                    <span>Passive Perception</span><input :disabled="userStore.currentSheet.role === 'Read'" :value="playerStore.coreInfo.passivePerception" @change="updateTracker('passivePerception', $event)">
-                </div>
-            </div>
-            <!-- Death save values are hidden for everyone except Owner and DM role -->
-            <div v-if="['Owner', 'DM'].includes(userStore.currentSheet.role)" class="tabCol flexCol deathSaves">
-                <div class="tabSubRow">
-                    <div class="tabCol saveThrowCol prevent-highlight">
-                        <span class="saveThrowText">Success</span>
-                    </div>
-                    <div class="tabCol saveThrowCol prevent-highlight">
-                        <span v-for="s in 3" @click="addSuccess()" class="selectable">
-                            <span class='deathSave'  v-if="playerStore.coreInfo.success >= s">
-                                <img class="deathIconActive" src="@/assets/icons/saved.png">
-                            </span>
-                            <span v-else>
-                                <img class="deathIcon" src="@/assets/icons/saved.png">
-                            </span>
-                        </span>
-                    </div>
-                </div>
-                <div class="tabSubRow">
-                    <div class="tabCol saveThrowCol prevent-highlight">
-                        <span class="saveThrowText">Fail</span>
-                    </div>
-                    <div class="tabCol saveThrowCol prevent-highlight">
-                        <span v-for="s in 3" @click="addFail()" class="selectable">
-                            <span class='deathSave' v-if="playerStore.coreInfo.fail >= s">
-                                <img class="deathIconActive" src="@/assets/icons/skull.png">
-                            </span>
-                            <span v-else>
-                                <img class="deathIcon" src="@/assets/icons/skull.png">
-                            </span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="tabCol flexCol deathSaves">
-                NO LOOKY <!-- TODO: Come up with some filler content instead of this lol -->
+            <div class="flex justify-end items-center">
+                <span>Temp HP</span>
+                <input class="w-16 h-7 text-center bg-background rounded"
+                    :disabled="userStore.currentSheet.role === 'Read'" 
+                    :value="playerStore.coreInfo.tempHP" 
+                    @change="updateTracker('tempHP', $event)" />
             </div>
         </div>
+        <!-- Max AP / Initiative -->
+        <div class="flex flex-col flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+            <span>Max AP</span>
+            <input class="w-16 h-7 text-center bg-background rounded" v-model="currentAP" disabled />
+            </div>
+            <div class="flex justify-end items-center">
+            <span>Initiative</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="playerStore.coreInfo.initiative" 
+                @change="updateTracker('initiative', $event)" />
+            </div>
+        </div>
+        <!-- Speed / Passive Perception -->
+        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+            <span>Speed</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="playerStore.coreInfo.speed" 
+                @change="updateTracker('speed', $event)" />
+            </div>
+            <div class="flex justify-end items-center">
+            <span>PasPer</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="playerStore.coreInfo.passivePerception" 
+                @change="updateTracker('passivePerception', $event)" />
+            </div>
+        </div>
+
+        <!-- Death Saves -->
+        <div
+        v-if="['Owner', 'DM'].includes(userStore.currentSheet.role)"
+        class="flex flex-col item-center gap-2 p-2 border-2 border-contrast rounded ml-auto shrink-0"
+        >
+            <div class="flex items-center gap-2">
+                <span class="mr-auto text-sm">Success</span>
+                <div class="flex gap-1">
+                <span v-for="s in 3" :key="'success-' + s" @click="addSuccess()" class="cursor-pointer">
+                    <img :src="`/src/assets/icons/saved.png`"
+                    :class="playerStore.coreInfo.success >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
+                </span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="mr-auto text-sm">Fail</span>
+                <div class="flex gap-1">
+                <span v-for="s in 3" :key="'fail-' + s" @click="addFail()" class="cursor-pointer">
+                    <img :src="`/src/assets/icons/skull.png`"
+                    :class="playerStore.coreInfo.fail >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
+                </span>
+                </div>
+            </div>
+        </div>
+        <div v-else class="text-center text-gray-500 italic self-start ml-auto shrink-0">NO LOOKY</div>
     </div>
+  </div>
 </template>
+
+
+
 
 <style scoped>
 

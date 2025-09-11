@@ -182,6 +182,8 @@ function deleteContainer(containerId) {
           <!-- Add Container -->
           <div class='containerWrapper'>
             <div class='row'>
+              <GenericIcon v-if="!data.isClosed" src="arrow_down.svg" @click="data.isClosed = true"/>
+              <GenericIcon v-else src="arrow_right.svg" @click="data.isClosed = false" />
               <img class="rowIcon handle" src="@/assets/icons/draggable.png">
               <span class="containerName bold spaced">{{ data.name }}</span>
               <span class="containerCapacity">
@@ -192,7 +194,7 @@ function deleteContainer(containerId) {
               <GenericIcon v-if="!data.isMain" class="selectable" src="trash.svg" @click="deleteContainer(data.id)"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+            <VueDraggable v-if="!data.isClosed" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isDivider="item.isDivider"></ItemRow>
@@ -208,6 +210,8 @@ function deleteContainer(containerId) {
           <!-- Add Container -->
           <div class='containerWrapper containerWrapperShared'>
             <div class='row'>
+              <GenericIcon v-if="!data.isClosed" src="arrow_down.svg" @click="data.isClosed = true"/>
+              <GenericIcon v-else src="arrow_right.svg" @click="data.isClosed = false" />
               <img class="rowIcon handle" src="@/assets/icons/draggable.png">
               <span class="containerName bold spaced">{{ data.name }}</span>
               <span class="containerCapacity">
@@ -217,7 +221,7 @@ function deleteContainer(containerId) {
               <GenericIcon class="selectable" style='margin-left: auto' src="edit.svg" @click="editContainer(data.id, 'shared')"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+            <VueDraggable v-if="!data.isClosed" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isShared="true"  :isDivider="item.isDivider"></ItemRow>
