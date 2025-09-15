@@ -17,7 +17,7 @@ const URL = process.env.NODE_ENV === "production" ? "http://api.protosheets.com"
 
 export const socket = io(URL);
 
-let parserVal = '5e'
+let parserVal = '5u'
 
 var lastUpdateTime = new Date();
 let lastUpdateTimeout = null;

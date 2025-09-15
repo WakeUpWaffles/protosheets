@@ -10,6 +10,20 @@ const abilityMap = {
     'Charisma': 'CHA'
 }
 
+function getSuccessMod(num) {
+  const ranges = [
+    { min: 0,    max: 9,        value: 0 },
+    { min: 10,   max: 49,       value: 2 },
+    { min: 50,   max: 249,      value: 4 },
+    { min: 250,  max: 749,      value: 6 },
+    { min: 750,  max: 1499,     value: 7 },
+    { min: 1500, max: Infinity, value: 8 },
+  ];
+
+  const match = ranges.find(r => num >= r.min && num <= r.max);
+  return match ? match.value : null;
+}
+
 
 // // // BEGIN WEAPONS // // //
 /**
@@ -252,6 +266,39 @@ function currentWeight(armors) {
 
 // // // END SPELLS // // //
 
+// // // BEGIN SCORES // // //
+/**
+ * Calculates the attribute bonus based on core stat score, proficiency bonus, and proficiency level (-, P, E)
+ * @return {number} Total attribute bonus 
+ */
+function attrCalc(state, title, score){
+  // Calculate the core stat modifier
+  let modVal = Math.min(Math.floor((state.scores[title].score/2) - 5), 2);
+  // Init the proficiency value
+  let profVal = getSuccessMod(score);
+  return modVal + profVal;
+}
+
+/**
+ * Displays the level of proficiency/expertise the attribute has.
+ * @return {String} Level of proficiency/expertise to display
+ */
+function proficiencyDisplay(rawVal){
+  // If-else fallback check to override false/true values.
+  // Expertise is logged as 'E' and doesn't need fallback
+  let val = rawVal;
+  if(rawVal === false){
+    val = '-'
+  }else if(rawVal === true){
+    val = 'P'
+  }
+  return val
+}
+
+
+
+// // // END SCORES // // //
+
 export default {
     /**
      * Format raw state into something more UI-friendly
@@ -391,7 +438,33 @@ export default {
         }
 
 
+        //Scores
+        obj['scores'] = {...state.scores}
+        for(let score in obj['scores']){
+            
+            obj['scores'][score].ability = {}
+            for(let ability in obj['scores'][score].proficiencies){
+                if(Array.isArray(obj['scores'][score].proficiencies[ability])){
+                    for(let subAbility of obj['scores'][score].proficiencies[ability]){
+                        let skillScore = subAbility[1]
+                        let val = attrCalc(state, score, skillScore)
+                        obj['scores'][score].ability[ability + ": " + subAbility[0]] = {
+                            'rawVal': skillScore,
+                            'displayVal': val >= 0 ? "+" + val : val
+                        };
+                    }
+                }else{
+                    let skillScore = obj['scores'][score].proficiencies[ability]
+                    let val = attrCalc(state, score, skillScore)
+                    obj['scores'][score].ability[ability] = {
+                        'rawVal': skillScore,
+                        'displayVal': val >= 0 ? "+" + val : val
+                    };
+                }
 
+                
+            }
+        }
 
         console.log(obj);
         return obj;

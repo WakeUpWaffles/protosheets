@@ -12,7 +12,7 @@ const props = defineProps([
 ])
 
 // Create const of the # of skill proficiencies to divide into 2 columns when displaying
-const proficienciesLength = Object.keys(playerStore.scores[props.title].proficiencies).length;
+const proficienciesLength = Object.keys(playerStore.scores[props.title].ability).length;
 
 /**
  * Calculate the modifier score for the core stat for *display*
@@ -107,12 +107,12 @@ function proficiencyChange(){
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies).slice(0, Math.floor(proficienciesLength/2 + 1))">
+        <template v-for="[key, value] in Object.entries(playerStore.scores[title].ability).slice(0, Math.floor(proficienciesLength/2 + 1))">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
       </div>
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(playerStore.scores[title].proficiencies).slice(Math.floor(proficienciesLength/2 + 1), proficienciesLength)">
+        <template v-for="[key, value] in Object.entries(playerStore.scores[title].ability).slice(Math.floor(proficienciesLength/2 + 1), proficienciesLength)">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
         <template v-if="proficienciesLength % 2 === 0">
