@@ -114,15 +114,19 @@ io.on('connection', (socket) => {
   socket.on("updateSheet", (state, userId) => {
     validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
-        updateSheet(state);
-        socket.to(state.id).volatile.emit("returnSheet", state);
+        updateSheet(state).then(res2=> {
+          socket.to(state.id).emit("returnSheet", state);
+        })
+        
       }
     })
   })
 
   socket.on("updateCampaignShared", (state, campaignId) => {
-      updateCampaignShared(campaignId, state);
-      socket.to(campaignId).volatile.emit("returnCampaignShared", state);
+      updateCampaignShared(campaignId, state).then(res => {
+        socket.to(campaignId).emit("returnCampaignShared", state);
+      });
+      
   })
 
   socket.on("createSheet", (userId, sheetName) => {

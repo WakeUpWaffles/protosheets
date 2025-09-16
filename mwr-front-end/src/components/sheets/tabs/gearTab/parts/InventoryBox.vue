@@ -126,10 +126,14 @@ function editContainer(containerId, type){
  * @param {string} containerId ID of container to remove from 
  * @param {string} id ID of item to remove from the container. 
  */
-function removeItem(containerId, id) {
+function removeItem(containerId, id, type) {
   if(userStore.currentSheet.role !== 'Read'){
     // Filters the container's contents to exclude the item by ID and then overwrite the container's contents.
-    playerStore.Inventory.find(cont => cont.id === containerId).items = playerStore.Inventory.find(cont => cont.id===containerId).items.filter(item => item.id !== id);
+    if(type === 'shared'){
+      userStore.currentCampaignShared.gear.find(cont => cont.id === containerId).items = userStore.currentCampaignShared.gear.find(cont => cont.id === containerId).items.filter(item => item.id !== id);
+    }else{
+      playerStore.Inventory.find(cont => cont.id === containerId).items = playerStore.Inventory.find(cont => cont.id===containerId).items.filter(item => item.id !== id);
+    }
   }
 }
 
@@ -224,7 +228,7 @@ function deleteContainer(containerId) {
             <VueDraggable v-if="!data.isClosed" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
-                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isShared="true"  :isDivider="item.isDivider"></ItemRow>
+                <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id, 'shared')" :containerId="data.id" :isShared="true"  :isDivider="item.isDivider"></ItemRow>
               </template>
             </VueDraggable>
           </div>
