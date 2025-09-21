@@ -19,11 +19,15 @@ playerStore.$subscribe((mutation, state) => {
     }
 })
 
-watch(playerStore.Backstory, async (newData, oldData) => {
-    if(editor !== null){
-        editor.setContents(newData, 'update');
-    }
-})
+watch(
+    () => playerStore.Backstory, 
+    async (newData, oldData) => {
+        if(editor !== null){
+            editor.setContents(newData, 'update');
+        }
+    }, 
+    {deep: true}
+)
 
 onMounted(() => {
     var options = {
