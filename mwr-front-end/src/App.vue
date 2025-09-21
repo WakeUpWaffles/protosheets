@@ -98,10 +98,20 @@ watch(currentCampaign, (newVal, oldVal)=> {
   }
 })
 
-watch(userStore.currentCampaignShared, (newVal, oldVal) => {
-  //console.log(newVal)
-  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
-})
+watch(
+  () => userStore.currentCampaignShared, 
+  (newVal, oldVal) => {
+    //console.log(newVal)
+    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+  },
+  {deep: true}
+)
+
+function backToCampaigns(){
+  userStore.currentCampaign = ''
+  userStore.currentSheet = ''
+  userStore.currentCampaignShared = {}
+}
 
 </script>
 
@@ -124,7 +134,7 @@ watch(userStore.currentCampaignShared, (newVal, oldVal) => {
         <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
       </div>
       <div id="headerRowColCenter">
-        <div class="campaignName"><span @click="userStore.currentCampaign = ''" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
+        <div class="campaignName"><span @click="backToCampaigns()" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">

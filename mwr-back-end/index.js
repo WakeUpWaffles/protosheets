@@ -68,9 +68,9 @@ io.on('connection', (socket) => {
     })
   })
 
-  socket.on("connectToSheet", (userId, sessionId, oldSheetId, sheetId) => {
+  socket.on("connectToSheet", async (userId, sessionId, oldSheetId, sheetId) => {
     if(oldSheetId !== ""){
-      socket.leave(oldSheetId);
+      await socket.leave(oldSheetId);
       socket.emit("clearSheet");
     }
     let user = validateSession(userId, sessionId)
@@ -88,6 +88,7 @@ io.on('connection', (socket) => {
   socket.on("connectToCampaign", (userId, sessionId, oldCampaignId, campaignId) => {
     if(oldCampaignId !== ""){
       socket.leave(oldCampaignId);
+      socket.emit("clearSheet");
     }
     let user = validateSession(userId, sessionId)
     if(user !== null){
