@@ -1,6 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
+import { computed } from 'vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -8,8 +9,6 @@ const userStore = useUserStore();
 const props = defineProps([
     'level'
 ])
-
-const spellStore = playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0];
 
 /**
  * Update 'used' counter for tracker of used spells at this level.
@@ -23,6 +22,10 @@ function changeSlotCount(count) {
     playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0].used += count;
 }
 
+const usedSpellCount = computed(() => {
+  return playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0]['used'];
+})
+
 </script>
 
 <template>
@@ -31,7 +34,7 @@ function changeSlotCount(count) {
             <span class="spellSlotLevel">{{ level }} Level</span>
         </div>
         <div class="row centered">
-            <span class="spellSlotCount">{{ spellStore["used"] }} / <input :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spellStore.slots"></span>
+            <span class="spellSlotCount">{{ usedSpellCount }} / <input :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="playerStore.Spells.knownSpells.filter(spellLvl => spellLvl.level === props.level)[0]['slots']"></span>
         </div>
         <div class="row centered">
             <button class="splSlotTrckBtn left" :disabled="userStore.currentSheet.role === 'Read'" @click="changeSlotCount(-1)">-</button>
