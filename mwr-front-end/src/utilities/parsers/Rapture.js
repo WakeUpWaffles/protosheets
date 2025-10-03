@@ -221,7 +221,7 @@ function currentAC(state, armors) {
         acMod = Number(state.armorAcMod)
     }
     if(chest){        
-        console.log(chest)
+        //console.log(chest)
         let ac = chest.acVal + Math.min(chest.armorMaxDexModVal === -1 ? 5000 : chest.armorMaxDexModVal, Math.floor((state.scores.Dexterity.score/2) - 5))
         if(ac){
             ac += acMod
@@ -413,7 +413,7 @@ export default {
         //     knownSpells: [],
         //     isPrepared: state.spells.isPrepared
         // }
-        console.log(state.Spells)
+        //console.log(state.Spells)
         for(let lvl of obj['spells'].knownSpells){
             for(let idx in lvl.spells){
                 lvl.spells[idx] = {...lvl.spells[idx], ...constantStore.spells.find(s => s.Name === lvl.spells[idx].name)};
@@ -466,24 +466,49 @@ export default {
             }
         }
 
-        console.log(obj);
+        //console.log(obj);
         return obj;
     },
   
-    /**
-     * Validate whether a change from the UI is allowed
-     * e.g., only allow known fields, numeric bounds, etc.
-     */
-    validate(update) {
-      const allowedFields = ['hp', 'ac', 'initiative', 'status'];
-      if (!update.character || typeof update.changes !== 'object') return false;
-  
-      for (const key of Object.keys(update.changes)) {
-        if (!allowedFields.includes(key)) return false;
-        if (['hp', 'ac', 'initiative'].includes(key) && isNaN(update.changes[key])) return false;
-      }
-  
-      return true;
+    // Returns an object with only the changed/added paths from `next`,
+    // or `undefined` if there are no changes at/under that node.
+    //
+    // Behavior notes:
+    // - Objects: recurses and collects only changed children
+    // - Arrays: if anything inside changes (length or any element), returns the whole new array
+    // - Primitives / different types: returns the new value
+    diffState(prev, next) {
+        if (Object.is(prev, next)) return undefined;
+
+        const isObj = v => v !== null && typeof v === 'object';
+        const bothArrays = Array.isArray(prev) && Array.isArray(next);
+        const bothObjects = isObj(prev) && isObj(next) && !bothArrays;
+
+        if (bothArrays) {
+            // Replace-on-change semantics for arrays (simple & predictable)
+            if (prev.length !== next.length) return next;
+            for (let i = 0; i < next.length; i++) {
+            if (this.diffState(prev[i], next[i]) !== undefined) return next;
+            }
+            return undefined;
+        }
+
+        if (bothObjects) {
+            let changed = false;
+            const out = {};
+            // Only iterate keys present in `next` (ignore removals)
+            for (const k of Object.keys(next)) {
+            const d = this.diffState(prev?.[k], next[k]);
+            if (d !== undefined) {
+                out[k] = d;
+                changed = true;
+            }
+            }
+            return changed ? out : undefined;
+        }
+
+        // Primitives or type mismatch → take new value
+        return next;
     },
   
     /**

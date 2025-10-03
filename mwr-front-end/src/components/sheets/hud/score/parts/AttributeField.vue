@@ -3,6 +3,7 @@ import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import GenericIcon from '@/components/generic/GenericIcon.vue'
 import { useParserStore } from '../../../../../stores/parser';
+import { ref } from 'vue'
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
@@ -12,6 +13,9 @@ const props = defineProps([
   'title',
   'type'
 ])
+
+const isCooling = ref(false);
+
 /**
  * Sets the current level of proficiency for the attribute. Cycles through levels: -, P, E.
  * Function call skipped if user's role is 'Read'
@@ -25,21 +29,31 @@ function proficiencyChange(event){
 
 function proficiencyQuickChange(){
   if(userStore.currentSheet.role !== 'Read'){
+    //if cooling ignore logic
+    if(isCooling.value) return;
+
+    //set cool down time
+    isCooling.value = true;
+
     let splitArr = props.type.split(": ")
-    console.log(splitArr)
     if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
       playerStore.scores[props.title].proficiencies[splitArr[0]].find(skill => skill[0] == splitArr[1])[1]++
     }else{
       playerStore.scores[props.title].proficiencies[props.type]++;
     }
     
+
+    
+    setTimeout(() => {
+      isCooling.value = false;
+    }, 1000);
   }
 }
 </script>
 
 <template>
   <div class="attrField">
-    <input v-if="userStore.isScoreBoxLocked" type="button" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyQuickChange()">
+    <input :disabled="isCooling" v-if="userStore.isScoreBoxLocked" type="button" class="score subheader-3" :class="{cooling: isCooling}" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyQuickChange()">
     <input v-else type="text" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @change="proficiencyChange">
     <b class="type subheader-4">{{ type }}</b>
     <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true, 'push': true}" >
@@ -69,6 +83,13 @@ input {
   margin: 0.1em 0em;
   border-radius: 8px;
   flex-shrink: 0;
+  transition: opacity 0.3s ease, transform 0.05s ease;
+}
+
+.score.cooling {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: default;
 }
 
 .push{
