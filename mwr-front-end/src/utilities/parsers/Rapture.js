@@ -441,7 +441,22 @@ export default {
         //Scores
         obj['scores'] = {...state.scores}
         for(let score in obj['scores']){
-            
+            obj['scores'][score]['scoreVal'] = obj['scores'][score]['score']
+            let modVal = Math.floor((obj['scores'][score]['scoreVal']/2) - 5);
+            // Add decorative '+' for positive scores
+            if(modVal >= 0) {
+                modVal = '+' + modVal;
+            }
+            obj['scores'][score]['modVal'] = modVal;
+            let profVal = 0;
+            let currentVal = state.scores[score].proficiencies.Save
+            if(currentVal === true || currentVal === 'P') {
+                profVal = state.proficiencyBonus;
+            } else if (currentVal === 'E') {
+                profVal = state.proficiencyBonus * 2;
+            }
+            obj['scores'][score]['saveVal'] = modVal + profVal;
+
             obj['scores'][score].ability = {}
             for(let ability in obj['scores'][score].proficiencies){
                 if(Array.isArray(obj['scores'][score].proficiencies[ability])){

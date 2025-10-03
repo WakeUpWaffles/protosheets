@@ -3,48 +3,19 @@ import AttributeField from './AttributeField.vue';
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import GenericIcon from '../../../../generic/GenericIcon.vue';
+import { useParserStore } from '../../../../../stores/parser';
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
+
 
 const props = defineProps([
   'title'
 ])
 
 // Create const of the # of skill proficiencies to divide into 2 columns when displaying
-const proficienciesLength = Object.keys(playerStore.scores[props.title].ability).length;
-
-/**
- * Calculate the modifier score for the core stat for *display*
- * @param {number} scoreVal Core stat score to calculate modifier for.
- * @return {string} Modifier for provided core stat.
- */
-function modCalc(scoreVal) {
-  let modVal = Math.floor((scoreVal/2) - 5);
-  // Add decorative '+' for positive scores
-  if(modVal >= 0) {
-    return '+' + modVal;
-  }
-  return modVal;
-}
-
-/**
- * Calculates the saving throw based on core stat score, proficiency bonus, and proficiency level (-, P, E)
- * @param {number} scoreVal Core stat to calcualte for
- * @return {number} Total saving throw bonus
- */
-function saveCalc(scoreVal) {
-  // Calc 
-  let modVal = Math.floor((scoreVal/2) - 5);
-  let profVal = 0;
-  let currentVal = playerStore.scores[props.title].proficiencies.Save
-  if(currentVal === true || currentVal === 'P') {
-    profVal = playerStore.proficiencyBonus;
-  } else if (currentVal === 'E') {
-    profVal = playerStore.proficiencyBonus * 2;
-  }
-  return modVal + profVal;
-}
+const proficienciesLength = Object.keys(parserStore.scores[props.title].ability).length;
 
 /**
  * Update playerStore with value from core stat input.
@@ -96,10 +67,10 @@ function proficiencyChange(){
 <template>
   <div class="row centered">
     <div class="mainAttr row">
-      <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" :value="playerStore.scores[title].score" @change="updateScore">
+      <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" :value="parserStore.scores[title].scoreVal" @change="updateScore">
       <span class="bold coreStatName">{{ title }}</span>
-      <input type="text" class="coreStatMod header-3" disabled :value="modCalc(playerStore.scores[title].score)">
-      <input type="text" class="coreStatSave subheader-2 bold" disabled :value="saveCalc(playerStore.scores[title].score)">
+      <input type="text" class="coreStatMod header-3" disabled :value="parserStore.scores[title].modVal">
+      <input type="text" class="coreStatSave subheader-2 bold" disabled :value="parserStore.scores[title].saveVal">
       <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
         <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
         <GenericIcon v-else src="circle.svg"/>
@@ -107,12 +78,12 @@ function proficiencyChange(){
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(playerStore.scores[title].ability).slice(0, Math.floor(proficienciesLength/2 + 1))">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(0, Math.floor(proficienciesLength/2 + 1))">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
       </div>
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(playerStore.scores[title].ability).slice(Math.floor(proficienciesLength/2 + 1), proficienciesLength)">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.floor(proficienciesLength/2 + 1), proficienciesLength)">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
         <template v-if="proficienciesLength % 2 === 0">
