@@ -3,53 +3,12 @@ import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import { computed } from 'vue';
 import { useConstantStore } from '@/stores/constant';
+import { useParserStore } from '../../../../../stores/parser';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
-
-const currentAP = computed(() => {
-    let val = 0;
-    let pieces = []
-    // Loop through all armor pieces
-    for(let armorItem of playerStore.armor){
-        // Check if equipped
-        if(armorItem.equipped){
-            // Add all ap values
-            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
-            val += armorStats.ap;
-            pieces.push(armorItem.baseArmor + armorItem.material)
-        }
-    }
-
-    if(pieces.every(p => p === pieces[0])){
-        val += Math.ceil(val * .1);
-    }
-    
-    if(playerStore.armorApMod){
-        val += Number(playerStore.armorApMod)
-    }
-
-    return val;
-})
-
-const currentAC = computed(() => {
-    let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
-    let acMod = 0;
-    if(Number(playerStore.armorAcMod)){
-        acMod = Number(playerStore.armorAcMod)
-    }
-    if(chest){        
-        let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
-        
-        let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
-        if(ac){
-            ac += acMod
-        }
-        return ac ? ac : 0;
-    }
-    return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5) + acMod
-})
+const parserStore = useParserStore();
 
 /**
  * Update tracker at given name based on event's target value
@@ -89,7 +48,7 @@ function addFail(){
             <span class="font-bold text-contrast">HP</span>
             <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
                 :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="playerStore.coreInfo.hp" 
+                :value="parserStore.core.hp" 
                 @change="updateTracker('hp', $event)" />
         </div>
         <!-- AC -->
@@ -97,14 +56,14 @@ function addFail(){
             <span class="font-bold text-contrast">AC</span>
             <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
                 disabled 
-                v-model="currentAC" />
+                v-model="parserStore.armorsAcVal" />
         </div>
         <!-- AP -->
         <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
             <span class="font-bold text-contrast">AP</span>
             <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded"
                 :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="playerStore.coreInfo.ap" 
+                :value="parserStore.core.ap" 
                 @change="updateTracker('ap', $event)" />
         </div>
         <!-- Max HP / Temp HP -->
@@ -113,14 +72,14 @@ function addFail(){
                 <span>Max HP</span>
                 <input class="w-16 h-7 text-center bg-background rounded"
                     :disabled="userStore.currentSheet.role === 'Read'" 
-                    :value="playerStore.coreInfo.maxHP" 
+                    :value="parserStore.core.maxHP" 
                     @change="updateTracker('maxHP', $event)" />
             </div>
             <div class="flex justify-end items-center">
                 <span>Temp HP</span>
                 <input class="w-16 h-7 text-center bg-background rounded"
                     :disabled="userStore.currentSheet.role === 'Read'" 
-                    :value="playerStore.coreInfo.tempHP" 
+                    :value="parserStore.core.tempHP" 
                     @change="updateTracker('tempHP', $event)" />
             </div>
         </div>
@@ -128,13 +87,13 @@ function addFail(){
         <div class="flex flex-col flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
             <div class="flex justify-end items-center">
             <span>Max AP</span>
-            <input class="w-16 h-7 text-center bg-background rounded" v-model="currentAP" disabled />
+            <input class="w-16 h-7 text-center bg-background rounded" v-model="parserStore.armorsApVal" disabled />
             </div>
             <div class="flex justify-end items-center">
             <span>Initiative</span>
             <input class="w-16 h-7 text-center bg-background rounded"
                 :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="playerStore.coreInfo.initiative" 
+                :value="parserStore.core.initiative" 
                 @change="updateTracker('initiative', $event)" />
             </div>
         </div>
@@ -144,14 +103,14 @@ function addFail(){
             <span>Speed</span>
             <input class="w-16 h-7 text-center bg-background rounded"
                 :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="playerStore.coreInfo.speed" 
+                :value="parserStore.core.speed" 
                 @change="updateTracker('speed', $event)" />
             </div>
             <div class="flex justify-end items-center">
             <span>PasPer</span>
             <input class="w-16 h-7 text-center bg-background rounded"
                 :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="playerStore.coreInfo.passivePerception" 
+                :value="parserStore.core.passivePerception" 
                 @change="updateTracker('passivePerception', $event)" />
             </div>
         </div>

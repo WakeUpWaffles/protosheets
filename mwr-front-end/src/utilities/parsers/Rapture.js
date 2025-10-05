@@ -402,6 +402,12 @@ export default {
         obj['armorsAcVal'] = currentAC(state, obj['armors'])
         obj['armorsWeightVal'] = currentWeight(obj['armors'])
         
+        // Core
+        obj['core'] = {...state.coreInfo}
+
+        // Extra
+        obj['playerInfo'] = [...state.playerInfo]
+        
 
         // Spells
         obj['spells'] = {...state.Spells}

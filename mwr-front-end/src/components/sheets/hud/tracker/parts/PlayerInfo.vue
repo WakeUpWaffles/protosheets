@@ -5,8 +5,10 @@ import NewTrackerModal from '../modals/NewTrackerModal.vue';
 import { useModal } from 'vue-final-modal';
 import { ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
+import { useParserStore } from '../../../../../stores/parser';
 
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
 const userStore = useUserStore();
 
 const isEditMode = ref(false);
@@ -54,13 +56,13 @@ function deleteInfo(id){
     <div class="row mainTrackersField flexCol">
         <div class="trackLeftCol">
             <div v-if="!isEditMode">
-                <div class="infoList" v-for="(info, idx) in playerStore.playerInfo" :key="info.name">
+                <div class="infoList" v-for="(info, idx) in parserStore.playerInfo" :key="info.name">
                     <span class="trackerTitle">{{ info.name }}</span> <input class="trackerInput" :disabled="userStore.currentSheet.role === 'Read'" :value="info.value" @change="(event) => updateVal(idx, event)">
                 </div>
             </div>
             <div v-else>
-                <VueDraggable v-model="playerStore.playerInfo" handle=".handle" :animation="150" :key="playerStore.playerInfo">
-                    <div class="infoList" v-for="(info, idx) in playerStore.playerInfo" :key="info.name">
+                <VueDraggable v-model="parserStore.playerInfo" handle=".handle" :animation="150" :key="parserStore.playerInfo">
+                    <div class="infoList" v-for="(info, idx) in parserStore.playerInfo" :key="info.name">
                         <span class="trackerTitle">{{ info.name }}</span> <div class="editButtons"><img class="rowIcon selectable handle" src="@/assets/icons/draggable.png"><button @click="deleteInfo(info.name)">Delete</button></div>
                     </div>
                 </VueDraggable>
