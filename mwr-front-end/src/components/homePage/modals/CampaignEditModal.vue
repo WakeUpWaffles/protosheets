@@ -2,6 +2,7 @@
   import { VueFinalModal } from 'vue-final-modal'  
   import { useUserStore } from '@/stores/user';
   import { socket } from "@/utilities/socket";
+  import ScoreSettingsMain from '../parts/scoreSettings/scoreSettingsMain.vue';
 
   const userStore = useUserStore();
 
@@ -127,6 +128,10 @@
       <div v-if="['Owner', 'Edit'].includes(props.campaign.role)">
         <input type="textbox" v-model="newSheet"><button @click="addSheet()">Add Sheet</button>
       </div> 
+
+      <h2>Skills</h2>
+      <ScoreSettingsMain>
+      </ScoreSettingsMain>
     </VueFinalModal>
   </template>
 
