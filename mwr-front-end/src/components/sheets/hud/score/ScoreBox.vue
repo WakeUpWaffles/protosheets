@@ -25,7 +25,7 @@ function updateBonus(event){
       <GenericIcon v-else @click="userStore.isScoreBoxLocked = !userStore.isScoreBoxLocked" src="unlock.svg"/>
     </div>
     <template v-for="[key,value] in Object.entries(playerStore.scores)">
-      <ScoreField :title="key"></ScoreField>
+      <ScoreField :title="key" v-if="key in userStore.currentCampaignShared.skills"></ScoreField>
     </template>
   </div>
 </template>

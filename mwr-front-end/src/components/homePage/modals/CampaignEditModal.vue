@@ -130,7 +130,7 @@
       </div> 
 
       <h2>Skills</h2>
-      <ScoreSettingsMain>
+      <ScoreSettingsMain :campaign="campaign">
       </ScoreSettingsMain>
     </VueFinalModal>
   </template>

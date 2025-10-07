@@ -304,8 +304,9 @@ export default {
      * Format raw state into something more UI-friendly
      * e.g., convert numbers to strings, add labels, sort entries
      */
-    render(state, constants) {
+    render(state, constants, user) {
         constantStore = constants;
+        let userStore = user;
         let obj = {};
         
 
@@ -466,21 +467,28 @@ export default {
             obj['scores'][score].ability = {}
             for(let ability in obj['scores'][score].proficiencies){
                 if(Array.isArray(obj['scores'][score].proficiencies[ability])){
-                    for(let subAbility of obj['scores'][score].proficiencies[ability]){
-                        let skillScore = subAbility[1]
+                    let temp = userStore.currentCampaignShared.skills[score];
+                    if(temp && temp[ability]){
+                        for(let subAbility of obj['scores'][score].proficiencies[ability]){
+                            let skillScore = subAbility[1]
+                            let val = attrCalc(state, score, skillScore)
+                            obj['scores'][score].ability[ability + ": " + subAbility[0]] = {
+                                'rawVal': skillScore,
+                                'displayVal': val >= 0 ? "+" + val : val
+                            };
+                        }
+                    }
+                }else{
+                    let temp = userStore.currentCampaignShared.skills[score];
+                    if(temp && temp[ability]){
+                        let skillScore = obj['scores'][score].proficiencies[ability]
                         let val = attrCalc(state, score, skillScore)
-                        obj['scores'][score].ability[ability + ": " + subAbility[0]] = {
+                        obj['scores'][score].ability[ability] = {
                             'rawVal': skillScore,
                             'displayVal': val >= 0 ? "+" + val : val
                         };
                     }
-                }else{
-                    let skillScore = obj['scores'][score].proficiencies[ability]
-                    let val = attrCalc(state, score, skillScore)
-                    obj['scores'][score].ability[ability] = {
-                        'rawVal': skillScore,
-                        'displayVal': val >= 0 ? "+" + val : val
-                    };
+                    
                 }
 
                 

@@ -61,6 +61,7 @@ function logout(){
       sessionId: '',
       attemptedLogins: 0,
       currentCampaign: '',
+      currentCampaignActive: true,
       currentSheet: '',
       sheets: [
       ],
@@ -99,9 +100,14 @@ watch(currentCampaign, (newVal, oldVal)=> {
 })
 
 watch(userStore.currentCampaignShared, (newVal, oldVal) => {
-  //console.log(newVal)
+  console.log(newVal, userStore.currentCampaign)
   socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
 })
+
+function clearCampaign() {
+  userStore.currentCampaign = ''; 
+  userStore.currentCampaignActive = false;
+}
 
 </script>
 
@@ -114,17 +120,17 @@ watch(userStore.currentCampaignShared, (newVal, oldVal) => {
     <div v-if="userStore.attemptedLogins > 0">WRONG LOGIN DUMMY {{userStore.attemptedLogins}}</div>
   </div>
   <!-- Home Page  -->
-  <div v-if="hasSessionId && !userStore.currentCampaign">
+  <div v-if="hasSessionId && !userStore.currentCampaignActive">
     <HomePage></HomePage>
   </div>
   <!-- Sheets Page -->
-  <div v-if="hasSessionId && userStore.currentCampaign">
+  <div v-if="hasSessionId && userStore.currentCampaignActive">
     <header id="headerRow">
       <div id="headerRowColLeft">
         <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
       </div>
       <div id="headerRowColCenter">
-        <div class="campaignName"><span @click="userStore.currentCampaign = ''" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
+        <div class="campaignName"><span @click="clearCampaign()" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">
