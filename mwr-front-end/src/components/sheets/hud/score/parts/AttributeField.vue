@@ -25,7 +25,16 @@ const editValue = ref('')
 function proficiencyChange(event){
   // Safety check to prevent user's with Read-Only access.
   if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
-    playerStore.scores[props.title].proficiencies[props.type] = event.target.value;
+    let splitArr = props.type.split(": ")
+    if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
+      parserStore.scores[props.title].ability[props.type].rawVal = event.target.value
+      playerStore.scores[props.title].proficiencies[splitArr[0]].find(skill => skill[0] == splitArr[1])[1] = event.target.value
+    }else{
+      if(playerStore.scores[props.title].proficiencies[props.type] === undefined){
+        playerStore.scores[props.title].proficiencies[props.type] = 0;
+      }
+      playerStore.scores[props.title].proficiencies[props.type] = event.target.value;
+    }
   }
 }
 
