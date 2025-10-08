@@ -111,6 +111,7 @@ watch(
 function backToCampaigns(){
   userStore.currentCampaign = ''
   userStore.currentSheet = ''
+  userStore.currentCampaignActive = false;
   userStore.currentCampaignShared = {}
 }
 watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
@@ -119,10 +120,6 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
 },
 { deep: true})
 
-function clearCampaign() {
-  userStore.currentCampaign = ''; 
-  userStore.currentCampaignActive = false;
-}
 
 </script>
 
@@ -145,7 +142,7 @@ function clearCampaign() {
         <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
       </div>
       <div id="headerRowColCenter">
-        <div class="campaignName"><span @click="clearCampaign()" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
+        <div class="campaignName"><span @click="backToCampaigns()" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
         <SheetList></SheetList>
       </div>
       <div id="headerRowColRight">

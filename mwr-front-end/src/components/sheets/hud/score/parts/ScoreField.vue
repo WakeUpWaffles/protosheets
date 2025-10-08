@@ -83,12 +83,12 @@ function proficiencyChange(){
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(0, Math.floor(proficienciesLength/2 + 1))">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(0, Math.ceil(proficienciesLength/2))">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
       </div>
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.floor(proficienciesLength/2 + 1), proficienciesLength)">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.ceil(proficienciesLength/2), proficienciesLength)">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
         <template v-if="proficienciesLength % 2 === 0">
