@@ -4,6 +4,7 @@ import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import GenericIcon from '../../../../generic/GenericIcon.vue';
 import { useParserStore } from '../../../../../stores/parser';
+import { watch } from 'vue';
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
@@ -15,7 +16,11 @@ const props = defineProps([
 ])
 
 // Create const of the # of skill proficiencies to divide into 2 columns when displaying
-const proficienciesLength = Object.keys(parserStore.scores[props.title].ability).length;
+let proficienciesLength = Object.keys(parserStore.scores[props.title].ability).length;
+
+watch(() => parserStore.scores[props.title].ability, (newVal, oldVal) => {
+  proficienciesLength = Object.keys(newVal).length;
+})
 
 /**
  * Update playerStore with value from core stat input.
@@ -90,6 +95,13 @@ function proficiencyChange(){
           <div style="height: 40px"></div>
         </template>
       </div>
+    </div>
+    <div class="addAttr">
+      <template v-for="(value, key) in userStore.currentCampaignShared.skills[title]">
+        <template v-if="!userStore.isScoreBoxLocked && value.isFlex">
+          <AttributeField :title="title" :type="key" :isEditable="true"></AttributeField>
+        </template>
+      </template>
     </div>
   </div>
 </template>

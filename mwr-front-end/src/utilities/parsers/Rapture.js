@@ -465,6 +465,17 @@ export default {
             obj['scores'][score]['saveVal'] = modVal + profVal;
 
             obj['scores'][score].ability = {}
+            for(let ability in userStore.currentCampaignShared.skills[score]){
+                if(!userStore.currentCampaignShared.skills[score][ability].isFlex){
+                    let skillScore = 0
+                    let val = attrCalc(state, score, skillScore)
+                    obj['scores'][score].ability[ability] = {
+                        'rawVal': skillScore,
+                        'displayVal': val >= 0 ? "+" + val : val
+                    }
+                }
+            }
+
             for(let ability in obj['scores'][score].proficiencies){
                 if(Array.isArray(obj['scores'][score].proficiencies[ability])){
                     let temp = userStore.currentCampaignShared.skills[score];
@@ -488,10 +499,7 @@ export default {
                             'displayVal': val >= 0 ? "+" + val : val
                         };
                     }
-                    
                 }
-
-                
             }
         }
 

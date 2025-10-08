@@ -11,10 +11,12 @@ const parserStore = useParserStore();
 
 const props = defineProps([
   'title',
-  'type'
+  'type',
+  'isEditable'
 ])
 
 const isCooling = ref(false);
+const editValue = ref('')
 
 /**
  * Sets the current level of proficiency for the attribute. Cycles through levels: -, P, E.
@@ -37,8 +39,12 @@ function proficiencyQuickChange(){
 
     let splitArr = props.type.split(": ")
     if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
+      parserStore.scores[props.title].ability[props.type].rawVal++
       playerStore.scores[props.title].proficiencies[splitArr[0]].find(skill => skill[0] == splitArr[1])[1]++
     }else{
+      if(playerStore.scores[props.title].proficiencies[props.type] === undefined){
+        playerStore.scores[props.title].proficiencies[props.type] = 0;
+      }
       playerStore.scores[props.title].proficiencies[props.type]++;
     }
     
@@ -49,20 +55,35 @@ function proficiencyQuickChange(){
     }, 1000);
   }
 }
+
+function addValue(){
+  if(editValue.value !== ''){
+    if(playerStore.scores[props.title].proficiencies[props.type].some(([key]) => key === editValue.value)){
+      playerStore.scores[props.title].proficiencies[props.type] = playerStore.scores[props.title].proficiencies[props.type].filter(([key]) => key !== editValue.value)
+      
+    }else{
+      playerStore.scores[props.title].proficiencies[props.type].push([editValue.value, 0]);
+    }
+    editValue.value = ''
+  }
+}
 </script>
 
 <template>
   <div class="attrField">
     <input :disabled="isCooling" v-if="userStore.isScoreBoxLocked" type="button" class="score subheader-3" :class="{cooling: isCooling}" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyQuickChange()">
+    <div v-else-if="isEditable" class="type subheader-4">{{ type }}:</div>
     <input v-else type="text" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @change="proficiencyChange">
-    <b class="type subheader-4">{{ type }}</b>
-    <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true, 'push': true}" >
-      {{ parserStore.scores[props.title].ability[props.type].displayVal }}
-      <!-- <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
-      <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="expert.svg"/>
-      <GenericIcon v-else src="circle.svg"/> -->
-    </div>
-    
+    <input v-if="isEditable" type="text" style="width: 6.5rem;" v-model="editValue" @keypress.enter="addValue"></input>
+    <template v-else>
+      <b class="type subheader-4">{{ type }}</b>
+      <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true, 'push': true}" >
+        {{ parserStore.scores[props.title].ability[props.type].displayVal }}
+        <!-- <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
+        <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="expert.svg"/>
+        <GenericIcon v-else src="circle.svg"/> -->
+      </div>
+    </template>
   </div>
 </template>
 
