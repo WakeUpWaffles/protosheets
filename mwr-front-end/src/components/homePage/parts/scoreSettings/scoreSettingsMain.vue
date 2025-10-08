@@ -19,8 +19,10 @@ onMounted(() => {
 
 onUnmounted(() => {
     userStore.currentCampaign = '';
-    userStore.currentCampaignShared = {};
-    
+    userStore.currentCampaignShared = {
+        gear: [],
+        skills: {}
+    };
 })
 
 const inputs = ref({})

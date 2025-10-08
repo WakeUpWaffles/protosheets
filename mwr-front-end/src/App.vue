@@ -99,10 +99,11 @@ watch(currentCampaign, (newVal, oldVal)=> {
   }
 })
 
-watch(userStore.currentCampaignShared, (newVal, oldVal) => {
-  console.log(newVal, userStore.currentCampaign)
+watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
+  console.log(newVal, userStore.currentCampaign, oldVal)
   socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
-})
+},
+{ deep: true})
 
 function clearCampaign() {
   userStore.currentCampaign = ''; 
