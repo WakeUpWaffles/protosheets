@@ -2,85 +2,88 @@
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import GenericIcon from '@/components/generic/GenericIcon.vue'
+import { useParserStore } from '../../../../../stores/parser';
+import { ref } from 'vue'
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
 
 const props = defineProps([
   'title',
-  'type'
+  'type',
+  'isEditable'
 ])
 
-/**
- * Calculates the attribute bonus based on core stat score, proficiency bonus, and proficiency level (-, P, E)
- * @return {number} Total attribute bonus 
- */
-function attrCalc(){
-  // Calculate the core stat modifier
-  let modVal = Math.floor((playerStore.scores[props.title].score/2) - 5);
-  // Init the proficiency value
-  let profVal = 0;
-  // Get current level of proficiency (-, P, E)
-  let currentVal = playerStore.scores[props.title].proficiencies[props.type]
-  // If proficiency P, prof = value
-  if(currentVal === true || currentVal === 'P') {
-    profVal = playerStore.proficiencyBonus;
-  // Expertise gets double prof value.
-  } else if(currentVal === 'E') {
-    profVal = playerStore.proficiencyBonus * 2;
-  }
-  return modVal + profVal;
-}
-
-/**
- * Displays the level of proficiency/expertise the attribute has.
- * @return {String} Level of proficiency/expertise to display
- */
-function proficiencyDisplay(){
-  // Get level of prof
-  let val = playerStore.scores[props.title].proficiencies[props.type];
-  // If-else fallback check to override false/true values.
-  // Expertise is logged as 'E' and doesn't need fallback
-  if(val === false){
-    val = '-'
-  }else if(val === true){
-    val = 'P'
-  }
-  return val
-}
+const isCooling = ref(false);
+const editValue = ref('')
 
 /**
  * Sets the current level of proficiency for the attribute. Cycles through levels: -, P, E.
  * Function call skipped if user's role is 'Read'
  */
-function proficiencyChange(){
+function proficiencyChange(event){
   // Safety check to prevent user's with Read-Only access.
   if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
-    // Get current value
-    let currentVal = playerStore.scores[props.title].proficiencies[props.type];
-    // 'False' fallback for lingering db values marking prof as true/false
-    if(currentVal === false || currentVal === '-'){
-      playerStore.scores[props.title].proficiencies[props.type] = 'P';
-    // 'True' fallback for lingering db values marking prof as true/false
-    }else if(currentVal === true || currentVal === 'P'){
-      playerStore.scores[props.title].proficiencies[props.type] = 'E';
-    // Expertise always stored as 'E'
-    }else if(currentVal === 'E'){
-      playerStore.scores[props.title].proficiencies[props.type] = '-';
+    playerStore.scores[props.title].proficiencies[props.type] = event.target.value;
+  }
+}
+
+function proficiencyQuickChange(){
+  if(userStore.currentSheet.role !== 'Read'){
+    //if cooling ignore logic
+    if(isCooling.value) return;
+
+    //set cool down time
+    isCooling.value = true;
+
+    let splitArr = props.type.split(": ")
+    if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
+      parserStore.scores[props.title].ability[props.type].rawVal++
+      playerStore.scores[props.title].proficiencies[splitArr[0]].find(skill => skill[0] == splitArr[1])[1]++
+    }else{
+      if(playerStore.scores[props.title].proficiencies[props.type] === undefined){
+        playerStore.scores[props.title].proficiencies[props.type] = 0;
+      }
+      playerStore.scores[props.title].proficiencies[props.type]++;
     }
+    
+
+    
+    setTimeout(() => {
+      isCooling.value = false;
+    }, 1000);
+  }
+}
+
+function addValue(){
+  if(editValue.value !== ''){
+    if(playerStore.scores[props.title].proficiencies[props.type].some(([key]) => key === editValue.value)){
+      playerStore.scores[props.title].proficiencies[props.type] = playerStore.scores[props.title].proficiencies[props.type].filter(([key]) => key !== editValue.value)
+      
+    }else{
+      playerStore.scores[props.title].proficiencies[props.type].push([editValue.value, 0]);
+    }
+    editValue.value = ''
   }
 }
 </script>
 
 <template>
   <div class="attrField">
-    <input type="text" class="score subheader-3" disabled :value="attrCalc()">
-    <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true}" @click="proficiencyChange()">
-      <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
-      <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="expert.svg"/>
-      <GenericIcon v-else src="circle.svg"/>
-    </div>
-    <b class="type subheader-4">{{ type }}</b>
+    <input :disabled="isCooling" v-if="userStore.isScoreBoxLocked" type="button" class="score subheader-3" :class="{cooling: isCooling}" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyQuickChange()">
+    <div v-else-if="isEditable" class="type subheader-4">{{ type }}:</div>
+    <input v-else type="text" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @change="proficiencyChange">
+    <input v-if="isEditable" type="text" style="width: 6.5rem;" v-model="editValue" @keypress.enter="addValue"></input>
+    <template v-else>
+      <b class="type subheader-4">{{ type }}</b>
+      <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true, 'push': true}" >
+        {{ parserStore.scores[props.title].ability[props.type].displayVal }}
+        <!-- <GenericIcon v-if="proficiencyDisplay() === 'P'" src="proficient.svg"/>
+        <GenericIcon v-else-if="proficiencyDisplay() === 'E'" src="expert.svg"/>
+        <GenericIcon v-else src="circle.svg"/> -->
+      </div>
+    </template>
   </div>
 </template>
 
@@ -97,9 +100,21 @@ input {
 }
 
 .score{
-  width: 3em;
+  width: 3.5em;
   margin: 0.1em 0em;
   border-radius: 8px;
+  flex-shrink: 0;
+  transition: opacity 0.3s ease, transform 0.05s ease;
+}
+
+.score.cooling {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: default;
+}
+
+.push{
+  margin-left: auto;
 }
 
 .attrProfChange {

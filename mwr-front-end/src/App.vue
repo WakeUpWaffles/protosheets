@@ -61,6 +61,7 @@ function logout(){
       sessionId: '',
       attemptedLogins: 0,
       currentCampaign: '',
+      currentCampaignActive: true,
       currentSheet: '',
       sheets: [
       ],
@@ -110,8 +111,15 @@ watch(
 function backToCampaigns(){
   userStore.currentCampaign = ''
   userStore.currentSheet = ''
+  userStore.currentCampaignActive = false;
   userStore.currentCampaignShared = {}
 }
+watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
+  console.log(newVal, userStore.currentCampaign, oldVal)
+  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+},
+{ deep: true})
+
 
 </script>
 
@@ -124,11 +132,11 @@ function backToCampaigns(){
     <div v-if="userStore.attemptedLogins > 0">WRONG LOGIN DUMMY {{userStore.attemptedLogins}}</div>
   </div>
   <!-- Home Page  -->
-  <div v-if="hasSessionId && !userStore.currentCampaign">
+  <div v-if="hasSessionId && !userStore.currentCampaignActive">
     <HomePage></HomePage>
   </div>
   <!-- Sheets Page -->
-  <div v-if="hasSessionId && userStore.currentCampaign">
+  <div v-if="hasSessionId && userStore.currentCampaignActive">
     <header id="headerRow">
       <div id="headerRowColLeft">
         <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>

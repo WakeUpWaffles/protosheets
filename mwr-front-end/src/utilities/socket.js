@@ -1,12 +1,15 @@
 import { io } from "socket.io-client";
 import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "../stores/player";
+import { useParserStore } from "../stores/parser";
 import { useConstantStore } from "../stores/constant";
 import { getToast } from "./library";
+import getParser from "./parseMap";
 
 
 let userStore = null;
 let playerStore = null;
+let parserStore = null;
 let constantStore = null;
 
 // "undefined" means the URL will be computed from the `window.location` object
@@ -14,21 +17,26 @@ const URL = process.env.NODE_ENV === "production" ? "http://api.protosheets.com"
 
 export const socket = io(URL);
 
-var lastUpdateTime = new Date();
+let parserVal = '5u'
 
+var lastUpdateTime = new Date();
 let lastUpdateTimeout = null;
 
 socket.on("connect", () => {
     userStore = useUserStore();
     playerStore = usePlayerStore();
+    parserStore = useParserStore();
     constantStore = useConstantStore();
+
+    const parser = getParser(parserVal) // e.g., '5e'
 
     // Detect if changes occurring 
     playerStore.$subscribe((mutation, state) => {
         // Check if there has been a change in the last 250 ms
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet
-          socket.emit("updateSheet", state, userStore.username);
+          parserStore.$patch(parser.render(state, constantStore, userStore));
+          socket.emit("updateSheet", state, userStore.username);  
           // Reset time for update
           lastUpdateTime = new Date();
           // Clear active timeout if present
@@ -39,6 +47,7 @@ socket.on("connect", () => {
         } else if(lastUpdateTimeout == null) {
           lastUpdateTimeout = setTimeout(function() {
             // Update sheet & reset time after 3 sec
+            parserStore.$patch(parser.render(state, constantStore, userStore));
             socket.emit("updateSheet", state, userStore.username);
             lastUpdateTime = new Date();
           }, 500)
@@ -133,6 +142,8 @@ socket.on('returnSheet', (data) => {
       playerStore.armorApMod !== data.armorApMod
     )
   ){
+    parserVal = data.parser ? data.parser : '5e';
+    console.log(parserVal)
     playerStore.$patch(data);
   }
 })

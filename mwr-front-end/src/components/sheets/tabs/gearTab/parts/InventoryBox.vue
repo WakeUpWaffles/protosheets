@@ -14,8 +14,10 @@ import { useConstantStore } from '../../../../../stores/constant';
 import { computed, ref, markRaw } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 import GenericIcon from '@/components/generic/GenericIcon.vue';
+import { useParserStore } from '../../../../../stores/parser';
 
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
 
@@ -171,7 +173,7 @@ function deleteContainer(containerId) {
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
       <span @mouseover="setPopupDisplay(true, $event)" @mouseleave="setPopupDisplay(false, $event)">Attuned: {{ playerStore.attunedItems.length }}</span>
       <div class="popup" v-show="showAttunements"> 
-        <div v-for="aItem in playerStore.attunedItems">
+        <div v-for="aItem in parserStore.attunedItems">
           - {{ aItem.name }}
         </div>
       </div>
@@ -181,8 +183,8 @@ function deleteContainer(containerId) {
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150" :key="playerStore.Inventory" :disabled="userStore.currentSheet.role === 'Read'">
-        <template v-for="data in playerStore.Inventory" :key="data.id">
+      <VueDraggable v-model="parserStore.Inventory" handle=".handle" :animation="150" :key="parserStore.Inventory" :disabled="userStore.currentSheet.role === 'Read'">
+        <template v-for="data in parserStore.Inventory" :key="data.id">
           <!-- Add Container -->
           <div class='containerWrapper'>
             <div class='row'>
@@ -191,7 +193,7 @@ function deleteContainer(containerId) {
               <img class="rowIcon handle" src="@/assets/icons/draggable.png">
               <span class="containerName bold spaced">{{ data.name }}</span>
               <span class="containerCapacity">
-                <span v-bind:style="playerStore.weightInContainer(data.id) > data.capacity ? 'color: var(--color-contrast)' : ''">{{ playerStore.weightInContainer(data.id) }}</span> 
+                <span v-bind:style="data.weightVal > data.capacity ? 'color: var(--color-contrast)' : ''">{{ data.weightVal }}</span> 
                 / {{ data.capacity }} lb
               </span>
               <GenericIcon class="selectable" style='margin-left: auto' src="edit.svg" @click="editContainer(data.id)"/>

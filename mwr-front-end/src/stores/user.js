@@ -13,6 +13,7 @@ export const useUserStore = defineStore('user', {
             sessionId: '',
             attemptedLogins: 0,
             currentCampaign: '',
+            currentCampaignActive: false,
             currentSheet: '',
             sheets: [
             ],
@@ -29,7 +30,8 @@ export const useUserStore = defineStore('user', {
             },
             isScoreBoxLocked: true,
             currentCampaignShared: {
-                gear: []
+                gear: [],
+                skills: {}
             }
         }
     },
