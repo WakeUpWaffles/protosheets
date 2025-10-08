@@ -68,9 +68,9 @@ io.on('connection', (socket) => {
     })
   })
 
-  socket.on("connectToSheet", (userId, sessionId, oldSheetId, sheetId) => {
+  socket.on("connectToSheet", async (userId, sessionId, oldSheetId, sheetId) => {
     if(oldSheetId !== ""){
-      socket.leave(oldSheetId);
+      await socket.leave(oldSheetId);
       socket.emit("clearSheet");
     }
     let user = validateSession(userId, sessionId)
@@ -88,6 +88,7 @@ io.on('connection', (socket) => {
   socket.on("connectToCampaign", (userId, sessionId, oldCampaignId, campaignId) => {
     if(oldCampaignId !== ""){
       socket.leave(oldCampaignId);
+      socket.emit("clearSheet");
     }
     let user = validateSession(userId, sessionId)
     if(user !== null){
@@ -123,8 +124,10 @@ io.on('connection', (socket) => {
   })
 
   socket.on("updateCampaignShared", (state, campaignId) => {
-      updateCampaignShared(campaignId, state);
-      socket.to(campaignId).emit("returnCampaignShared", state);
+      updateCampaignShared(campaignId, state).then(res => {
+        socket.to(campaignId).emit("returnCampaignShared", state);
+      });
+      
   })
 
   socket.on("createSheet", (userId, sheetName) => {

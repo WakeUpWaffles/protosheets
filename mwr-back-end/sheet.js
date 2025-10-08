@@ -134,7 +134,7 @@ export function addSheet(userId, sheetName) {
                 "isMain": true
             }
         ],
-        "BackStory": {},
+        "Backstory": {},
         "Currencies": {
             "Copper": 0,
             "Silver": 0,

@@ -74,9 +74,11 @@ function removeSpell(name) {
 function openSpellDetailsModal(spellName) {
     let spellDetails = constantStore.spells.find(s => s.Name === spellName);
     const spellDetailsModal = useModal({
-        keepAlive: true,
         component: defineAsyncComponent(() => import('../modals/SpellDetailsModal.vue')),
         attrs: {
+            background: 'interactive',
+            'focus-trap': false,
+            'lock-scroll': false,
             spell: spellDetails,
             onBeforeUnmount() { destroy() }
         }

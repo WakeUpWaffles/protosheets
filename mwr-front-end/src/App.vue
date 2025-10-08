@@ -99,6 +99,20 @@ watch(currentCampaign, (newVal, oldVal)=> {
   }
 })
 
+watch(
+  () => userStore.currentCampaignShared, 
+  (newVal, oldVal) => {
+    //console.log(newVal)
+    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+  },
+  {deep: true}
+)
+
+function backToCampaigns(){
+  userStore.currentCampaign = ''
+  userStore.currentSheet = ''
+  userStore.currentCampaignShared = {}
+}
 watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
   console.log(newVal, userStore.currentCampaign, oldVal)
   socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)

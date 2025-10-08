@@ -16,10 +16,24 @@ const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
 
-let spells = reactive(playerStore.Spells);
-let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
+//let spells = reactive(playerStore.Spells);
+//let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
-
+let knownSpells = playerStore.Spells.knownSpells.filter(lvl => lvl.spells.length > 0);
+let spellLevels = playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip")
+watch(
+    () => playerStore.Spells,
+    (newVal, oldVal) => {
+        if(newVal.knownSpells){
+            knownSpells = newVal.knownSpells.filter(lvl => lvl.spells.length > 0)
+            spellLevels = newVal.knownSpells.filter(spellCat => spellCat.level != "cantrip");
+        }else{
+            knownSpells = []
+            spellLevels = []
+        }
+    },
+    {deep: true}
+)
 
 
 
@@ -103,15 +117,15 @@ function changePrepCount(val, level) {
     <div id="spellsTab" class="tab flexCol">
         <div class="row flexRow topAlign" style="flex-wrap: nowrap;">
             <div class="spellStat">
-                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.abilityMod"></div>
+                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="playerStore.Spells.abilityMod"></div>
                 <div class='spellDesc'>Casting Ability</div>
             </div>
             <div class="spellStat">
-                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.saveDC"></div>
+                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="playerStore.Spells.saveDC"></div>
                 <div class='spellDesc'>Save DC</div>
             </div>
             <div class="spellStat">
-                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="spells.attackMod"></div>
+                <div class="spellVal"><input class="crit" :disabled="userStore.currentSheet.role === 'Read'" type="text" v-model="playerStore.Spells.attackMod"></div>
                 <div class='spellDesc'>Attack Bonus</div>
             </div>
             <div class="spellStat">
@@ -126,7 +140,7 @@ function changePrepCount(val, level) {
         </div>
         <!-- TODO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
         <div class="row">
-            <template v-for="index in spells.knownSpells.filter(lvl => lvl.spells.length > 0)" :key="index.level">
+            <template v-for="index in knownSpells" :key="index.level">
                 <div class="spellLevelBox flexCol">
                     <div class="row">
                     <span class="bold">{{ index.level }} Level Spells</span>
