@@ -450,11 +450,7 @@ export default {
         for(let score in obj['scores']){
             obj['scores'][score]['scoreVal'] = obj['scores'][score]['score']
             let modVal = Math.floor((obj['scores'][score]['scoreVal']/2) - 5);
-            // Add decorative '+' for positive scores
-            if(modVal >= 0) {
-                modVal = '+' + modVal;
-            }
-            obj['scores'][score]['modVal'] = modVal;
+            
             let profVal = 0;
             let currentVal = state.scores[score].proficiencies.Save
             if(currentVal === true || currentVal === 'P') {
@@ -462,7 +458,17 @@ export default {
             } else if (currentVal === 'E') {
                 profVal = state.proficiencyBonus * 2;
             }
-            obj['scores'][score]['saveVal'] = modVal + profVal;
+            let saveVal = modVal + profVal;
+            if(saveVal >= 0) {
+                saveVal = '+' + saveVal;
+            }
+            obj['scores'][score]['saveVal'] = saveVal;
+            // Add decorative '+' for positive scores
+            if(modVal >= 0) {
+                modVal = '+' + modVal;
+            }
+            obj['scores'][score]['modVal'] = modVal;
+
 
             obj['scores'][score].ability = {}
             for(let ability in userStore.currentCampaignShared.skills[score]){

@@ -58,6 +58,10 @@ function proficiencyQuickChange(){
 
 function addValue(){
   if(editValue.value !== ''){
+    if(!Array.isArray(playerStore.scores[props.title].proficiencies[props.type])){
+      playerStore.scores[props.title].proficiencies[props.type] = []
+    }
+
     if(playerStore.scores[props.title].proficiencies[props.type].some(([key]) => key === editValue.value)){
       playerStore.scores[props.title].proficiencies[props.type] = playerStore.scores[props.title].proficiencies[props.type].filter(([key]) => key !== editValue.value)
       
