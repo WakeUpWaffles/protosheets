@@ -16,6 +16,8 @@ const io = new Server(httpServer, {
       "https://localhost:5173",
       "http://protosheets.com",
       "http://www.protosheets.com",
+      "https://protosheets.com",
+      "https://www.protosheets.com",
     ]
   }
 })
