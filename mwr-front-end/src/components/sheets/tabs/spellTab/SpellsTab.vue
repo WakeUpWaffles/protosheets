@@ -139,20 +139,22 @@ function changePrepCount(val, level) {
             </div>
         </div>
         <!-- TODO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
-        <div class="row">
-            <template v-for="index in knownSpells" :key="index.level">
-                <div class="spellLevelBox flexCol">
-                    <div class="row">
-                    <span class="bold">{{ index.level }} Level Spells</span>
-                    <span class="prepText" v-if="playerStore.Spells.isPrepared">Prepared: {{ index.prepared }}</span>
+        <div class="spellsScrollContainer">
+            <div class="row">
+                <template v-for="index in knownSpells" :key="index.level">
+                    <div class="spellLevelBox flexCol">
+                        <div class="row">
+                            <span class="bold">{{ index.level }} Level Spells</span>
+                            <span class="prepText" v-if="playerStore.Spells.isPrepared">Prepared: {{ index.prepared }}</span>
+                        </div>
+                        <div class="row">
+                            <table class="spellTable">
+                                <SpellRow :spellList="index.spells" :level="index.level" :isPrepared="playerStore.Spells.isPrepared" @changePrepCount="changePrepCount"></SpellRow>
+                            </table> 
+                        </div>
                     </div>
-                    <div class="row">
-                        <table class="spellTable">
-                            <SpellRow :spellList="index.spells" :level="index.level" :isPrepared="playerStore.Spells.isPrepared" @changePrepCount="changePrepCount"></SpellRow>
-                        </table> 
-                    </div>
-                </div>
-            </template>
+                </template>
+            </div>
         </div>
     </div>
 </template>
@@ -192,14 +194,19 @@ function changePrepCount(val, level) {
     margin-left: auto;
 }
 
+.spellsScrollContainer {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
 .spellLevelBox {
     width: 100%;
     display: flex;
     border: 1px solid var(--color-border);
     margin: var(--colMargin) 0;
-    max-height: 15em;
-    overflow-y: auto;
-    overflow-x: hidden;
 }
 
 .spellTable {
@@ -209,7 +216,7 @@ function changePrepCount(val, level) {
 }
 
 .prepText {
-    font-size: 20px;
+    font-size: 18px;
     margin-left: auto;
     margin-right: 5px;
 }

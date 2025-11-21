@@ -91,7 +91,7 @@ function openSpellDetailsModal(spellName) {
 <template>
     <tr class="spellHeaderRow">
         <th class="iconCol"></th> <!-- Col for more info -->
-        <th v-if="props.isPrepared">Prepared</th>
+        <th v-if="props.isPrepared" class="prepCol">Prepared</th>
         <th>Name</th>
         <th>Casting</th>
         <th>Duration</th>
@@ -100,7 +100,7 @@ function openSpellDetailsModal(spellName) {
     </tr>
     <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in parserStore.spells.knownSpells.find(s => s.level == props.level).spells">
         <td class="iconCol"><GenericIcon class="selectable" src="search.svg" @click="openSpellDetailsModal(spell.name)"/></td>
-        <td v-if="props.isPrepared"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
+        <td v-if="props.isPrepared" class="prepCol"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.Name }}</span></td>
         <td>{{ spell['Casting Time'] }}</td>
         <td>{{ spell.Duration }}</td>
@@ -125,16 +125,21 @@ function openSpellDetailsModal(spellName) {
 .rowIcon {
     height: 1.2em;
 }
+
 .spellRow td, .spellHeaderRow th {
-    width: 18%;
+    width: 22%;
 }
 
 .spellRowNoPrepare td, .spellHeaderRowNoPrepare th {
-    width: 23%;
+    width: 24%;
 }
 
 .spellHeaderRow .iconCol, .spellRow .iconCol, .spellHeaderRowNoPrepare .iconCol, .spellRowNoPrepare .iconCol {
     width: 0.9em;
+}
+
+.spellHeaderRow .prepCol, .spellRow .prepCol{
+    width: 8%;
 }
 
 </style>
