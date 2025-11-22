@@ -2,6 +2,8 @@
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user';
 import GenericIcon from '../../../../generic/GenericIcon.vue';
+import { computed, ref, watch } from 'vue';
+import DOMPurify from 'dompurify';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -19,6 +21,46 @@ const props = defineProps([
 const emit = defineEmits([
   'zeroed'
 ])
+
+const descActive = ref(false);
+const notesInput = ref(null);
+
+// Auto-focus the input when it appears
+watch(descActive, (newVal) => {
+  if (newVal) {
+    setTimeout(() => {
+      notesInput.value?.focus();
+    }, 0);
+  }
+});
+
+/**
+ * Parse URLs and markdown formatting in text.
+ * Converts URLs to clickable hyperlinks and **text** to bold.
+ * @param {string} text The text to parse
+ * @returns {string} Sanitized HTML string with URLs and formatting
+ */
+function parseUrls(text) {
+  if (!text) return '';
+  
+  // Escape HTML first to preserve text
+  let escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  
+  // Convert URLs to links - match http(s):// followed by valid URL characters (stop at whitespace or asterisks)
+  let parsed = escaped.replace(/(https?:\/\/[^\s*]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  
+  // Then convert bold markdown **text** to <strong>text</strong>
+  parsed = parsed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  
+  // Wrap text nodes (spaces and regular text) in a span to preserve them
+  parsed = parsed.replace(/(>)(\s+)([<])/g, '$1<span>$2</span>$3');
+  
+  // Only sanitize the tags we're adding
+  return DOMPurify.sanitize(parsed, { ALLOWED_TAGS: ['a', 'strong', 'span'], ALLOWED_ATTR: ['href', 'target', 'rel'], KEEP_CONTENT: true });
+}
 
 /**
  * Update name of item in the playerStore.
@@ -75,6 +117,9 @@ function updateNotes(event){
 function deleteItem() {
   emit('zeroed');
 }
+
+
+
 </script>
 
 <template>
@@ -88,7 +133,9 @@ function deleteItem() {
      <input class="itemName" type="text" :value="data.name" @change="updateName">
     #<input class="itemNumber itemCount" type="text" :value="data.count" @change="updateCount">
      <input class="itemNumber itemWeight" type="text" :value="data.weight" @change="updateWeight">lbs
-     <input class="itemNotes" type="text" :value="data.notes" @change="updateNotes">
+     <div v-if="!descActive" class="itemDesc" @click="descActive = true" v-html="parseUrls(data.notes)">
+     </div>
+     <input v-if="descActive" ref="notesInput" class="itemNotes" type="text" :value="data.notes" @change="updateNotes" @blur="descActive = false" @keydown.escape="descActive = false">
      <input v-if="data.attuned !== undefined" type="checkbox" title="Is Attuned?" v-model="data.attuned">&nbsp;
      <GenericIcon class="selectable" src="trash.svg" @click="deleteItem"/>
   </div>
@@ -109,7 +156,7 @@ function deleteItem() {
   font-size: 0.75em;
 }
 
-.itemName, .itemNotes {
+.itemName, .itemNotes, .itemDesc {
   margin: 0px 10px;
   padding: 10px;
 }
@@ -122,6 +169,16 @@ function deleteItem() {
 
 .itemNotes {
   flex: 1;
+}
+
+.itemDesc {
+  flex: 1;
+  background-color: var(--color-background);
+  border-radius: 10px;
+  font-size: 0.75em;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
 }
 
 .itemNumber{
@@ -142,4 +199,26 @@ function deleteItem() {
   border-bottom: 4px solid var(--color-background);
 }
 
+</style>
+
+<style>
+.itemDesc {
+  white-space: pre !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+.itemDesc a {
+  color: #0066cc !important;
+  text-decoration: underline !important;
+  cursor: pointer !important;
+}
+
+.itemDesc a:hover {
+  color: #0052a3 !important;
+}
+
+.itemDesc strong {
+  font-weight: bold !important;
+}
 </style>
