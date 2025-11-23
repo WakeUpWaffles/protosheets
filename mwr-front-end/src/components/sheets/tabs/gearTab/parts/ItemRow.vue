@@ -35,24 +35,37 @@ watch(descActive, (newVal) => {
 });
 
 /**
- * Parse URLs and markdown formatting in text.
- * Converts URLs to clickable hyperlinks and **text** to bold.
+ * Parse URLs, markdown links, and markdown formatting in text.
+ * Converts markdown links [text](url) and URLs to clickable hyperlinks and **text** to bold.
  * @param {string} text The text to parse
  * @returns {string} Sanitized HTML string with URLs and formatting
  */
 function parseUrls(text) {
   if (!text) return '';
   
-  // Escape HTML first to preserve text
-  let escaped = text
+  // Store markdown links with placeholders before HTML escaping
+  const mdLinks = [];
+  let withPlaceholders = text.replace(/\[(.+?)\]\((https?:\/\/[^\)]+)\)/g, (match, linkText, url) => {
+    mdLinks.push({ text: linkText, url: url });
+    return `__MD_LINK_${mdLinks.length - 1}__`;
+  });
+  
+  // Escape HTML for remaining text
+  let escaped = withPlaceholders
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
   
   // Convert URLs to links - match http(s):// followed by valid URL characters (stop at whitespace or asterisks)
-  let parsed = escaped.replace(/(https?:\/\/[^\s*]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  let parsed = escaped.replace(/(https?:\/\/[^\s*<&]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
   
-  // Then convert bold markdown **text** to <strong>text</strong>
+  // Restore markdown links
+  parsed = parsed.replace(/__MD_LINK_(\d+)__/g, (match, idx) => {
+    const link = mdLinks[idx];
+    return `<a href="${link.url}" target="_blank" rel="noopener noreferrer">${link.text}</a>`;
+  });
+  
+  // Convert bold markdown **text** to <strong>text</strong>
   parsed = parsed.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   
   // Wrap text nodes (spaces and regular text) in a span to preserve them
