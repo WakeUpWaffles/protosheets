@@ -10,6 +10,7 @@ import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import ArmorDisplayModalPanel from './modals/ArmorDisplayModalPanel.vue';
 import { getRandomInt } from '../../../../utilities/library';
+import { VueDraggable } from 'vue-draggable-plus';
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
@@ -115,6 +116,8 @@ function updateEquipped(baseArmor, pieceType, material){
     }
 }
 
+
+
 </script>
 
 <template>
@@ -133,7 +136,7 @@ function updateEquipped(baseArmor, pieceType, material){
                 </div>
                 <span class="armorStatsOverview">Max AP: {{parserStore.armorsApVal}} | AC: {{parserStore.armorsAcVal}} | Armor Weight: {{parserStore.armorsWeightVal}}</span>
             </div>
-            <div class="outline">
+            <!-- <div class="outline">
                 Helmets
                 <template v-for="helmet in parserStore.armors.filter(a=>a.pieceType == 'Helmet')">
                     <ArmorRow :armor="helmet" :equip="updateEquipped"></ArmorRow>
@@ -156,7 +159,15 @@ function updateEquipped(baseArmor, pieceType, material){
                 <template v-for="greave in parserStore.armors.filter(a=>a.pieceType == 'Greave')">
                     <ArmorRow :armor="greave" :equip="updateEquipped"></ArmorRow>
                 </template>
+            </div> -->
+            <div>
+                <VueDraggable v-model="playerStore.armor" handle=".handle" :animation="150" :key="playerStore.armor" :disabled="userStore.currentSheet.role === 'Read'">
+                <template v-for="armor in parserStore.armors">
+                    <ArmorRow :armor="armor" :equip="updateEquipped"></ArmorRow>
+                </template>
+            </VueDraggable> 
             </div>
+            
         </div>
     </div>
 </template>
