@@ -11,7 +11,7 @@ import { VueDraggable } from 'vue-draggable-plus';
 import CurrencyBox from './CurrencyBox.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { useConstantStore } from '../../../../../stores/constant';
-import { computed, ref, markRaw } from 'vue'
+import { computed, ref, markRaw, onMounted } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 import GenericIcon from '@/components/generic/GenericIcon.vue';
 import { useParserStore } from '../../../../../stores/parser';
@@ -22,6 +22,64 @@ const userStore = useUserStore();
 const constantStore = useConstantStore();
 
 const showAttunements = ref(false);
+
+// Client-side storage for container collapsed/expanded states
+const containerStates = ref(new Map());
+
+/**
+ * Load container states from localStorage for the current sheet
+ */
+function loadContainerStates() {
+  const currentSheetId = userStore.currentSheet?.id;
+  if (!currentSheetId) return;
+  
+  const storageKey = `containerStates_${currentSheetId}`;
+  const saved = localStorage.getItem(storageKey);
+  if (saved) {
+    try {
+      const statesObj = JSON.parse(saved);
+      containerStates.value = new Map(Object.entries(statesObj));
+    } catch (e) {
+      console.error('Failed to parse container states from localStorage:', e);
+    }
+  }
+}
+
+/**
+ * Save container states to localStorage for the current sheet
+ */
+function saveContainerStates() {
+  const currentSheetId = userStore.currentSheet?.id;
+  if (!currentSheetId) return;
+  
+  const storageKey = `containerStates_${currentSheetId}`;
+  const statesObj = Object.fromEntries(containerStates.value);
+  localStorage.setItem(storageKey, JSON.stringify(statesObj));
+}
+
+/**
+ * Get the closed state for a container by ID. Returns false (expanded) if not found.
+ * @param {string} containerId ID of the container
+ * @returns {boolean} true if closed, false if expanded
+ */
+function getContainerClosed(containerId) {
+  return containerStates.value.get(containerId) ?? false;
+}
+
+/**
+ * Set the closed state for a container and save to localStorage
+ * @param {string} containerId ID of the container
+ * @param {boolean} isClosed true if closed, false if expanded
+ */
+function setContainerClosed(containerId, isClosed) {
+  containerStates.value.set(containerId, isClosed);
+  saveContainerStates();
+}
+
+// Load states when component mounts
+onMounted(() => {
+  loadContainerStates();
+});
 
 function setPopupDisplay(display, event) {
     showAttunements.value = display;
@@ -183,13 +241,13 @@ function deleteContainer(containerId) {
     <!-- Start Inventory Wrapper -->
     <div class="inventoryWrapper">
       <!-- Start For-Loop of Container Wrappers -->
-      <VueDraggable v-model="parserStore.Inventory" handle=".handle" :animation="150" :key="parserStore.Inventory" :disabled="userStore.currentSheet.role === 'Read'">
+      <VueDraggable v-model="playerStore.Inventory" handle=".handle" :animation="150" :key="playerStore.Inventory" :disabled="userStore.currentSheet.role === 'Read'">
         <template v-for="data in parserStore.Inventory" :key="data.id">
           <!-- Add Container -->
           <div class='containerWrapper'>
             <div class='row'>
-              <GenericIcon v-if="!data.isClosed" src="arrow_down.svg" @click="data.isClosed = true"/>
-              <GenericIcon v-else src="arrow_right.svg" @click="data.isClosed = false" />
+              <GenericIcon v-if="!getContainerClosed(data.id)" src="arrow_down.svg" @click="setContainerClosed(data.id, true)"/>
+              <GenericIcon v-else src="arrow_right.svg" @click="setContainerClosed(data.id, false)" />
               <img class="rowIcon handle" src="@/assets/icons/draggable.png">
               <span class="containerName bold spaced">{{ data.name }}</span>
               <span class="containerCapacity">
@@ -200,7 +258,7 @@ function deleteContainer(containerId) {
               <GenericIcon v-if="!data.isMain" class="selectable" src="trash.svg" @click="deleteContainer(data.id)"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-if="!data.isClosed" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+            <VueDraggable v-if="!getContainerClosed(data.id)" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isDivider="item.isDivider"></ItemRow>
@@ -216,8 +274,8 @@ function deleteContainer(containerId) {
           <!-- Add Container -->
           <div class='containerWrapper containerWrapperShared'>
             <div class='row'>
-              <GenericIcon v-if="!data.isClosed" src="arrow_down.svg" @click="data.isClosed = true"/>
-              <GenericIcon v-else src="arrow_right.svg" @click="data.isClosed = false" />
+              <GenericIcon v-if="!getContainerClosed(data.id)" src="arrow_down.svg" @click="setContainerClosed(data.id, true)"/>
+              <GenericIcon v-else src="arrow_right.svg" @click="setContainerClosed(data.id, false)" />
               <img class="rowIcon handle" src="@/assets/icons/draggable.png">
               <span class="containerName bold spaced">{{ data.name }}</span>
               <span class="containerCapacity">
@@ -227,7 +285,7 @@ function deleteContainer(containerId) {
               <GenericIcon class="selectable" style='margin-left: auto' src="edit.svg" @click="editContainer(data.id, 'shared')"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-if="!data.isClosed" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+            <VueDraggable v-if="!getContainerClosed(data.id)" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id, 'shared')" :containerId="data.id" :isShared="true"  :isDivider="item.isDivider"></ItemRow>
