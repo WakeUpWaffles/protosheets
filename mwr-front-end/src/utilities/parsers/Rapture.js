@@ -228,6 +228,9 @@ function currentAC(state, armors) {
         }
         return ac ? ac : 0;
     }
+    if(!state.scores.Dexterity){
+        return 10 + acMod;
+    }
     return 10 + Math.floor((state.scores.Dexterity.score/2) - 5) + acMod
 }
 
@@ -421,9 +424,11 @@ export default {
         //     isPrepared: state.spells.isPrepared
         // }
         //console.log(state.Spells)
-        for(let lvl of obj['spells'].knownSpells){
-            for(let idx in lvl.spells){
-                lvl.spells[idx] = {...lvl.spells[idx], ...constantStore.spells.find(s => s.Name === lvl.spells[idx].name)};
+        if(obj['spells'].knownSpells){
+            for(let lvl of obj['spells'].knownSpells){
+                for(let idx in lvl.spells){
+                    lvl.spells[idx] = {...lvl.spells[idx], ...constantStore.spells.find(s => s.Name === lvl.spells[idx].name)};
+                }
             }
         }
 
