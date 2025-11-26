@@ -3,19 +3,54 @@ import { mapStores } from 'pinia'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
+import GenericIcon from '../../../../generic/GenericIcon.vue';
+import { computed } from 'vue';
+import { useModal } from 'vue-final-modal'
+import ArmorEditModal from '../modals/ArmorEditModal.vue';
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
+const userStore = useUserStore();
 
 const props = defineProps({
     armor: Object,
     equip: Function
 })
 
+const editArmorModal = useModal({
+    component: ArmorEditModal,
+    attrs: {
+        armor: props.armor,
+        onConfirm() {
+            editArmorModal.close()
+        },
+    }
+})
+
+
 let armorStats = constantStore.getArmor(props.armor.baseArmor, props.armor.pieceType, props.armor.material)
+
+const svgType = computed(() => {
+    switch(props.armor.pieceType) {
+        case "Helmet": return "armor_helmet.svg";
+        case "Chest": return "armor_chest.svg";
+        case "Gauntlet": return "armor_gauntlet.svg";
+        case "Greave": return "armor_greaves.svg";
+        default: return "armor.svg";
+    }
+})
 
 function removeArmor(){
     playerStore.armor = playerStore.armor.filter(armr => armr.id !== props.armor.id)
+}
+
+/**
+ * If not read-only permissions, opens the edit-modal for the weapon.
+ */
+function openArmorEdit(){
+    if(userStore.currentSheet.role !== 'Read'){
+        editArmorModal.open();
+    }
 }
 
 </script>
@@ -23,10 +58,13 @@ function removeArmor(){
 <template>
     <div class="armorRow">
         <div class="row">
-            <span class="wepName">{{armorStats.baseArmor}} ({{ armorStats.material }}) {{ armorStats.pieceType }}</span>
-            <img class="rowIcon" src="@/assets/icons/armor.svg"><span class="statText">AP:&nbsp;</span><span class="statText bold">{{ armorStats.ap }}</span>
+            <img class="rowIcon handle" src="@/assets/icons/draggable.png">
+            <span v-if="!armor.displayName" class="wepName">{{armorStats.baseArmor}} ({{ armorStats.material }}) {{ armorStats.pieceType }}</span>
+            <span v-else class="wepName">{{armor.displayName }}</span>
+            <GenericIcon :src="svgType"/><span class="statText">AP:&nbsp;</span><span class="statText bold">{{ armorStats.ap }}</span>
             <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="@/assets/icons/edit.svg"> -->
-            <img class="rowIcon selectable" style="margin-left: auto;" src="@/assets/icons/trash.svg" @click="removeArmor()">
+            <img class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openArmorEdit()" style="margin-left: auto">
+            <img class="rowIcon selectable"src="@/assets/icons/trash.svg" @click="removeArmor()">
         </div>
         <div class="row prevent-highlight">
             <div class="wepAttrBox itemEquipped" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>

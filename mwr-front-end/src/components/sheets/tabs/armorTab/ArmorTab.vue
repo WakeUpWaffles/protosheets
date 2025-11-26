@@ -1,5 +1,6 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
+import { useParserStore } from '@/stores/parser';
 import { useConstantStore } from '@/stores/constant'
 import { useUserStore } from '@/stores/user'
 import ArmorRow from './parts/ArmorRow.vue';
@@ -9,9 +10,11 @@ import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import ArmorDisplayModalPanel from './modals/ArmorDisplayModalPanel.vue';
 import { getRandomInt } from '../../../../utilities/library';
+import { VueDraggable } from 'vue-draggable-plus';
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
 const userStore = useUserStore();
 
 // const addArmorModal = useModal({
@@ -83,69 +86,10 @@ const addArmorModal = useModal({
 
 
 
-const currentAP = computed(() => {
-    let val = 0;
-    let pieces = []
-    for(let armorItem of playerStore.armor){
-        if(armorItem.equipped){
-            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
-            val += armorStats.ap;
-            pieces.push(armorItem.baseArmor + armorItem.material)
-        }
-    }
-    if(pieces.every(p => p === pieces[0])){
-        val += Math.ceil(val * .1);
-    }
-
-    if(playerStore.armorApMod){
-        val += Number(playerStore.armorApMod)
-    }
 
 
-    return val;
-})
 
-const currentWeight = computed(() => {
-    let names = {
-        'Light': 0,
-        'Medium': 0,
-        'Heavy': 0
-    }
-    for(let armorItem of playerStore.armor){
-        if(armorItem.equipped){
-            let armorStats = constantStore.getArmor(armorItem.baseArmor, armorItem.pieceType, armorItem.material);
-            names[armorStats.armorCategory] = 1;
-        }
-    }
-    
-    if(names['Heavy'] === 1){
-        return 'Heavy'
-    }else if(names['Medium'] === 1) {
-        return 'Medium'
-    }else if (names['Light'] === 1){
-        return 'Light'
-    }else {
-        return 'None'
-    }
-})
 
-const currentAC = computed(() => {
-    let chest = playerStore.armor.find(al => al.pieceType === 'Chest' && al.equipped === true);
-    let acMod = 0;
-    if(Number(playerStore.armorAcMod)){
-        acMod = Number(playerStore.armorAcMod)
-    }
-    if(chest){        
-        let armor = constantStore.getArmor(chest.baseArmor, chest.pieceType, chest.material);
-        
-        let ac = armor.ac + Math.min(armor.maxDexMod === -1 ? 5000 : armor.maxDexMod, Math.floor((playerStore.scores.Dexterity.score/2) - 5))
-        if(ac){
-            ac += acMod
-        }
-        return ac ? ac : 0;
-    }
-    return 10 + Math.floor((playerStore.scores.Dexterity.score/2) - 5) + acMod
-})
 
 /**
  * Update the equipped status of an armor piece
@@ -172,6 +116,8 @@ function updateEquipped(baseArmor, pieceType, material){
     }
 }
 
+
+
 </script>
 
 <template>
@@ -188,32 +134,40 @@ function updateEquipped(baseArmor, pieceType, material){
                     <div><input class="crit" style="width: 80px;" v-model="playerStore.armorApMod" :disabled="userStore.currentSheet.role === 'Read'" type="text"></div>
                     <div style="font-size: 15px;">AP Mod</div>
                 </div>
-                <span class="armorStatsOverview">Max AP: {{currentAP}} | AC: {{currentAC}} | Armor Weight: {{currentWeight}}</span>
+                <span class="armorStatsOverview">Max AP: {{parserStore.armorsApVal}} | AC: {{parserStore.armorsAcVal}} | Armor Weight: {{parserStore.armorsWeightVal}}</span>
             </div>
-            <div class="outline">
+            <!-- <div class="outline">
                 Helmets
-                <template v-for="helmet in playerStore.armor.filter(a=>a.pieceType == 'Helmet')">
+                <template v-for="helmet in parserStore.armors.filter(a=>a.pieceType == 'Helmet')">
                     <ArmorRow :armor="helmet" :equip="updateEquipped"></ArmorRow>
                 </template>
             </div>
             <div class="outline">
                 Chest
-                <template v-for="chest in playerStore.armor.filter(a=>a.pieceType == 'Chest')">
+                <template v-for="chest in parserStore.armors.filter(a=>a.pieceType == 'Chest')">
                     <ArmorRow :armor="chest" :equip="updateEquipped"></ArmorRow>
                 </template>
             </div>
             <div class="outline">
                 Gauntlets
-                <template v-for="gauntlet in playerStore.armor.filter(a=>a.pieceType == 'Gauntlet')">
+                <template v-for="gauntlet in parserStore.armors.filter(a=>a.pieceType == 'Gauntlet')">
                     <ArmorRow :armor="gauntlet" :equip="updateEquipped"></ArmorRow>
                 </template>
             </div>
             <div class="outline">
                 Greaves
-                <template v-for="greave in playerStore.armor.filter(a=>a.pieceType == 'Greave')">
+                <template v-for="greave in parserStore.armors.filter(a=>a.pieceType == 'Greave')">
                     <ArmorRow :armor="greave" :equip="updateEquipped"></ArmorRow>
                 </template>
+            </div> -->
+            <div>
+                <VueDraggable v-model="playerStore.armor" handle=".handle" :animation="150" :key="playerStore.armor" :disabled="userStore.currentSheet.role === 'Read'">
+                <template v-for="armor in parserStore.armors">
+                    <ArmorRow :armor="armor" :equip="updateEquipped"></ArmorRow>
+                </template>
+            </VueDraggable> 
             </div>
+            
         </div>
     </div>
 </template>

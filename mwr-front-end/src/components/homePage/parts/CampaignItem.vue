@@ -29,6 +29,7 @@ function loadCampaign(campaign){
   console.log(userStore.username, userStore.sessionId, userStore.currentCampaign, campaign.name)
   socket.emit('connectToCampaign', userStore.username, userStore.sessionId, userStore.currentCampaign, campaign.name);
   userStore.currentCampaign = campaign.name;
+  userStore.currentCampaignActive = true;
   userStore.campaignSheets = userStore.sheets.filter(s => campaign.sheets.includes(s.name)) //campaign.sheets.filter(s => userStore.sheets.filter(sIn => sIn.name === s.name) >= 0);
 }
 

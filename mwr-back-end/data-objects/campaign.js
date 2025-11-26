@@ -91,7 +91,9 @@ export function addCampaign(userId, campaignName){
 
 
 export function updateCampaignShared(campaignId, sharedState) {
+    console.log(campaignId, sharedState)
     let strPath = '$[?(@.name == "' + campaignId + '")].shared'
+    console.log(strPath)
 
     return client.sendCommand(['JSON.SET', 'campaigns', strPath, JSON.stringify(sharedState)]).then(res => {
         if(res == 'OK'){

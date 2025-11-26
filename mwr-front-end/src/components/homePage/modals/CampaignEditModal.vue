@@ -2,6 +2,7 @@
   import { VueFinalModal } from 'vue-final-modal'  
   import { useUserStore } from '@/stores/user';
   import { socket } from "@/utilities/socket";
+  import ScoreSettingsMain from '../parts/scoreSettings/scoreSettingsMain.vue';
 
   const userStore = useUserStore();
 
@@ -99,34 +100,57 @@
       overlay-transition="vfm-fade"
       content-transition="vfm-fade"
     >
-      <h1>Editing {{ props.campaign.name }}</h1>
-      <br>
-      <h3>User Access</h3>
-      <div v-for="user in props.campaign.accessableBy" :key="user.user">
-        - {{ user.user }} 
-        <select :disabled="!roleChecker().includes(user.role)" @change="updateRole($event, user)">
-          <template v-for="role in roleChecker()" :key="role">
-            <option v-if="!roleChecker().includes(user.role)" selected disabled>{{ user.role }}</option>
-            <option :selected="roleChecker().includes(user.role) && user.role === role" >{{ role }}</option>
-          </template>
-          <option v-if="props.campaign.role === 'Owner' || user.user === userStore.username">REMOVE</option>
-        </select>
-        <!-- <button @click="removeUser(user)">Remove</button> -->
-      </div>
-      <div v-if="['Owner', 'DM'].includes(props.campaign.role)">
-        <input type="textbox" v-model="newUser"><button @click="addUser()">Add User</button>
-      </div>   
+      <div class="h-[90vh] overflow-y-auto p-6 space-y-6">
+        <!-- Header -->
+        <h1 class="text-2xl font-bold text-gray-100">Editing {{ props.campaign.name }}</h1>
 
-      <h3>Sheet Access</h3>
-      <template v-for="sheet in props.campaign.sheets" :key="sheet.name">
-        <div v-if="campaignSheetForUser(sheet)">
-          - {{ sheet }} 
-          <button v-if="['Owner', 'Edit'].includes(props.campaign.role)" @click="removeSheet(sheet)">Remove</button>
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- User Access Section -->
+          <div class="bg-gray-800 rounded-lg p-4 shadow-sm flex flex-col space-y-3">
+            <div class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2">User Access</div>
+            <div class="flex-1 space-y-2">
+              <div v-for="user in props.campaign.accessableBy" :key="user.user" class="flex items-center justify-between p-3 bg-gray-700 rounded-md hover:bg-gray-650 transition-colors">
+                <span class="font-medium text-gray-100">{{ user.user }}</span>
+                <select :disabled="!roleChecker().includes(user.role)" @change="updateRole($event, user)" class="px-2 py-1 bg-gray-600 text-gray-100 border border-gray-500 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-500 disabled:cursor-not-allowed hover:bg-gray-550 transition-colors">
+                  <template v-for="role in roleChecker()" :key="role">
+                    <option v-if="!roleChecker().includes(user.role)" selected disabled>{{ user.role }}</option>
+                    <option :selected="roleChecker().includes(user.role) && user.role === role">{{ role }}</option>
+                  </template>
+                  <option v-if="props.campaign.role === 'Owner' || user.user === userStore.username">REMOVE</option>
+                </select>
+              </div>
+            </div>
+            <div v-if="['Owner', 'DM'].includes(props.campaign.role)" class="flex gap-2 pt-2">
+              <input type="text" v-model="newUser" placeholder="Username" class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 text-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400">
+              <button @click="addUser()" class="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors duration-200 text-sm font-medium">Add User</button>
+            </div>
+          </div>
+
+          <!-- Sheet Access Section -->
+          <div class="bg-gray-800 rounded-lg p-4 shadow-sm flex flex-col space-y-3">
+            <div class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2">Sheet Access</div>
+            <div class="flex-1 space-y-2">
+              <template v-for="sheet in props.campaign.sheets" :key="sheet.name">
+                <div v-if="campaignSheetForUser(sheet)" class="flex items-center justify-between p-3 bg-gray-700 rounded-md hover:bg-gray-650 transition-colors">
+                  <span class="font-medium text-gray-100">{{ sheet }}</span>
+                  <button v-if="['Owner', 'Edit'].includes(props.campaign.role)" @click="removeSheet(sheet)" class="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 transition-colors duration-200 font-medium">Remove</button>
+                </div>
+              </template>
+            </div>
+            <div v-if="['Owner', 'Edit'].includes(props.campaign.role)" class="flex gap-2 pt-2">
+              <input type="text" v-model="newSheet" placeholder="Sheet name" class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 text-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400">
+              <button @click="addSheet()" class="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors duration-200 text-sm font-medium">Add Sheet</button>
+            </div>
+          </div>
         </div>
-      </template>
-      <div v-if="['Owner', 'Edit'].includes(props.campaign.role)">
-        <input type="textbox" v-model="newSheet"><button @click="addSheet()">Add Sheet</button>
-      </div> 
+
+        <!-- Skills Section -->
+        <div class="bg-gray-800 rounded-lg p-4 shadow-sm">
+          <h2 class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2 mb-4">Skills</h2>
+          <ScoreSettingsMain :campaign="props.campaign"></ScoreSettingsMain>
+        </div>
+      </div>
     </VueFinalModal>
   </template>
 

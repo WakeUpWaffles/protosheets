@@ -16,6 +16,8 @@ const io = new Server(httpServer, {
       "https://localhost:5173",
       "http://protosheets.com",
       "http://www.protosheets.com",
+      "https://protosheets.com",
+      "https://www.protosheets.com",
     ]
   }
 })
@@ -115,10 +117,10 @@ io.on('connection', (socket) => {
   socket.on("updateSheet", (state, userId) => {
     validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
-        updateSheet(state).then(res2=> {
+        updateSheet(state).then(res2 => {
+          if(!res2) return;
           socket.to(state.id).emit("returnSheet", state);
         })
-        
       }
     })
   })

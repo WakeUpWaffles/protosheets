@@ -1,6 +1,7 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
+import { useParserStore } from '@/stores/parser';
 import { useConstantStore } from '@/stores/constant';
 import WeaponRow from './parts/WeaponRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal'
@@ -12,6 +13,7 @@ import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.v
 import { getRandomInt } from '../../../../utilities/library';
 
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
 
@@ -106,7 +108,7 @@ const addWeaponModal = useModal({
             <button class='buttonMajor' :disabled="userStore.currentSheet.role === 'Read'" @click="addWeaponModal.open">Add Weapon</button>
         </div>
         <VueDraggable v-model="playerStore.weapons" handle=".handle" :animation="150" :key="playerStore.weapons" :disabled="userStore.currentSheet.role === 'Read'">
-            <div v-for="(weapon, idx) in playerStore.weapons" :key="weapon.id">
+            <div v-for="(weapon, idx) in parserStore.weapons" :key="weapon.id">
                 <WeaponRow :weapon="weapon" :key="weapon.id"></WeaponRow>
             </div>
         </VueDraggable>
