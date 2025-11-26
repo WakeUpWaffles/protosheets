@@ -4,6 +4,7 @@ import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '@/stores/parser';
 import WeaponAttributeItem from './WeaponAttributeItem.vue';
+import GenericIcon from '@/components/generic/GenericIcon.vue';
 import { computed, ref } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
 import { useModal } from 'vue-final-modal'
@@ -124,8 +125,8 @@ function setCount(val){
             <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
             <span class="wepName">{{weapon.displayName}} <template v-if="weapon.count !== undefined">x{{ weapon.count }}</template></span>
             <!-- TODO: Add a hover-popup similar to attributes to explain calc if weapon has damage from arbitrary bonus -->
-            <img class="rowIcon" src="@/assets/icons/d20.svg"><span class="statText">Attack: </span><span class="statText bold spaced">{{ weapon.attackVal }}</span>
-            <img class="rowIcon" src="@/assets/icons/d10.svg"><span class="statText">Damage: </span><span class="statText bold spaced">{{ weapon.damageCountVal }}d{{ weapon.damageDieVal }}{{ weapon.damageStaticVal }}</span><span class="damType"><sup>[{{weapon.damageTypeVal}}]</sup></span>
+            <GenericIcon src="d20.svg"></GenericIcon><span class="statText">Attack: </span><span class="statText bold spaced">{{ weapon.attackVal }}</span>
+            <div class="diceContainer"><GenericIcon v-for="i in weapon.damageCountVal" :key="i" :src="`d${weapon.damageDieVal}.svg`"></GenericIcon></div><span class="statText">Damage: </span><span class="statText bold spaced">{{ weapon.damageCountVal }}d{{ weapon.damageDieVal }}{{ weapon.damageStaticVal }}</span><span class="damType"><sup>[{{weapon.damageTypeVal}}]</sup></span>
             <span v-if="weapon.bonusDamageVal"> + </span><span class="statText bold spaced" v-if="weapon.bonusDamageVal">{{ weapon.bonusDamageVal.bonusDieCount }}d{{ weapon.bonusDamageVal.bonusDieRoll }}</span><span class="damType" v-if="weapon.bonusDamageVal"><sup>[{{ weapon.bonusDamageVal.type }}]</sup></span>
             <span v-if="weapon.attackBonusDamageVal">&nbsp;| Bonus Attack </span><span class="statText bold spaced" v-if="weapon.attackBonusDamageVal">{{ weapon.attackBonusDamageVal.bonusDieCount }}d{{ weapon.attackBonusDamageVal.bonusDieRoll }}</span><span class="damType" v-if="weapon.attackBonusDamageVal"><sup>[{{ weapon.attackBonusDamageVal.type }}]</sup></span>
             <span v-if="weapon.count !== undefined" style="display: flex; margin-left: auto;"><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count-1)">-</button><button class='modWepCountBtn header-3' :disabled="userStore.currentSheet.role === 'Read'" @click="setCount(weapon.count+1)">+</button></span>
@@ -182,6 +183,16 @@ function setCount(val){
 
 .wepName {
     margin-right: 1em;
+}
+
+.diceContainer {
+    display: flex;
+    gap: -0.5em;
+    margin-right: 0.25em;
+}
+
+.diceContainer > :not(:first-child) {
+    margin-left: -0.9em;
 }
 
 .modWepCountBtn {
