@@ -3,12 +3,28 @@
   import { useUserStore } from '@/stores/user';
   import { socket } from "@/utilities/socket";
   import ScoreSettingsMain from '../parts/scoreSettings/scoreSettingsMain.vue';
+  import CurrencySettings from '../parts/scoreSettings/currencySettings.vue'
+  import { onMounted, onUnmounted, ref } from "vue";
 
   const userStore = useUserStore();
 
   const props = defineProps([
     'campaign'
   ])
+
+  onMounted(() => {
+    console.log('connectToCampaign', userStore.username, userStore.sessionId, "", props.campaign.name);
+    socket.emit('connectToCampaign', userStore.username, userStore.sessionId, "", props.campaign.name);
+    userStore.currentCampaign = props.campaign.name;
+})
+
+  onUnmounted(() => {
+      userStore.currentCampaign = '';
+      userStore.currentCampaignShared = {
+          gear: [],
+          skills: {}
+      };
+  })
 
   let newUser = ''
   let newSheet = ''
@@ -148,7 +164,13 @@
         <!-- Skills Section -->
         <div class="bg-gray-800 rounded-lg p-4 shadow-sm">
           <h2 class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2 mb-4">Skills</h2>
-          <ScoreSettingsMain :campaign="props.campaign"></ScoreSettingsMain>
+          <ScoreSettingsMain></ScoreSettingsMain>
+        </div>
+
+        <!-- Currencies Section -->
+        <div class="bg-gray-800 rounded-lg p-4 shadow-sm">
+          <h2 class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2 mb-4">Currencies</h2>
+          <CurrencySettings :campaign="props.campaign"></CurrencySettings>
         </div>
       </div>
     </VueFinalModal>
