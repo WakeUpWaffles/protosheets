@@ -1,10 +1,17 @@
 <script setup>
     import { computed, ref } from 'vue'
+    import SimpleAddAbilityModal from '../modals/SimpleAddAbilityModal.vue';
+    import { useModal, useModalSlot } from 'vue-final-modal'
+    import { usePlayerStore } from '../../../../../stores/player';
+    import { useUserStore } from '../../../../../stores/user';
     
     const props = defineProps({
         abilityName: String,
         abilityFields: Object
     })
+
+    const playerStore = usePlayerStore();
+    const userStore = useUserStore();
 
     
     let displayDesc = ref(false);
@@ -39,6 +46,26 @@
             };
         }
     }
+
+
+    const simpleAddAbilityModal = useModal({
+        component: SimpleAddAbilityModal,
+        attrs: {
+            name: props.abilityName,
+            fields: props.abilityFields,
+            onConfirm() {
+                simpleAddAbilityModal.close()
+            }
+        }
+    })
+
+
+    function removeAbility(){
+        if(userStore.currentSheet.role !== 'Read'){
+            delete playerStore.abilities[props.abilityName]
+        }
+    }
+
 </script>
 
 <template>
@@ -46,8 +73,11 @@
         <div class="row" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
             <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
             {{props.abilityName}} - {{props.abilityFields.simple}}
-            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="" v-bind:style="'margin-left: auto'">
-            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="simpleAddAbilityModal.open()" v-bind:style="'margin-left: auto'">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeAbility()">
+        </div>
+        <div class="row">
+            <div class="wepAttrBox" v-for="(value, name) in props.abilityFields.tags">{{ name }}</div>
         </div>
         <div class="popup" ref="popupRef" v-show="showDesc" :style="popupStyle"> 
             {{ props.abilityFields.full }}
