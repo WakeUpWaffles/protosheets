@@ -38,7 +38,8 @@ export const useParserStore = defineStore('parser', {
             armorsApVal: 0,
             armorsAcVal: 0,
             armorsWeightVal: 0,
-            accessableBy: []
+            accessableBy: [],
+            abilities: {}
         }
     },
     getters: {

@@ -8,22 +8,8 @@ import { socket } from '../../../../utilities/socket';
 const userStore = useUserStore();
 
 const props = defineProps([
-    'campaign'
+    
 ])
-
-onMounted(() => {
-    console.log('connectToCampaign', userStore.username, userStore.sessionId, "", props.campaign.name);
-    socket.emit('connectToCampaign', userStore.username, userStore.sessionId, "", props.campaign.name);
-    userStore.currentCampaign = props.campaign.name;
-})
-
-onUnmounted(() => {
-    userStore.currentCampaign = '';
-    userStore.currentCampaignShared = {
-        gear: [],
-        skills: {}
-    };
-})
 
 const inputs = ref({})
 const catInput = ref('')

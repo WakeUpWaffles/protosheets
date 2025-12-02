@@ -1,0 +1,49 @@
+<script setup>
+import { usePlayerStore } from '@/stores/player';
+import { useUserStore } from '@/stores/user';
+import { useParserStore } from '@/stores/parser';
+import { useConstantStore } from '@/stores/constant';
+import { useModal, useModalSlot } from 'vue-final-modal'
+import { VueDraggable } from 'vue-draggable-plus';
+import {ref} from 'vue';
+import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
+import AbilityRow from './parts/AbilityRow.vue';
+import SimpleAddAbilityModal from './modals/SimpleAddAbilityModal.vue';
+
+const playerStore = usePlayerStore();
+const parserStore = useParserStore();
+const userStore = useUserStore();
+const constantStore = useConstantStore();
+
+let selectedWeapon = ref('')
+const selectedMetal = ref('')
+const selectedUpgrades = ref([])
+const selectedProficiency = ref(false)
+const selectedHasCount = ref(false)
+
+const simpleAddAbilityModal = useModal({
+  component: SimpleAddAbilityModal,
+  attrs: {
+    onConfirm() {
+        simpleAddAbilityModal.close()
+    }
+  }
+})
+
+</script>
+
+<template>
+    <div id="classTab" class="tab flexCol">
+        <div class="row">
+            <button class='buttonMajor' :disabled="userStore.currentSheet.role === 'Read'" @click="simpleAddAbilityModal.open()">Add Ability</button>
+        </div>
+        <VueDraggable v-model="playerStore.abilities" handle=".handle" :animation="150" :key="playerStore.abilities" :disabled="userStore.currentSheet.role === 'Read'">
+            <div v-for="(ability, idx) in playerStore.abilities" :key="idx">
+                <AbilityRow :abilityName="idx" :abilityFields="ability" :key="idx"></AbilityRow>
+            </div>
+        </VueDraggable>
+    </div>
+</template>
+
+<style scoped>
+</style>
