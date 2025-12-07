@@ -6,7 +6,8 @@ import {ref} from "vue"
 
 const props = defineProps({
     'name': String,
-    'fields': Object
+    'fields': Object,
+    'isEdit': Boolean
 })
 
 const emit = defineEmits([
@@ -55,13 +56,22 @@ function createAbility(){
         tempTags[tag] = {}
     }
 
-
-    playerStore.abilities[abilityName.value] = {
-        "simple": abilityShortDesc.value,
-        "full": abilityLongDesc.value,
-        "tags": tempTags
+    if(props.isEdit){
+        const ability = playerStore.abilities.find(a => a.name === props.name);
+        if(ability){
+            ability.name = abilityName.value;
+            ability.simple = abilityShortDesc.value;
+            ability.full = abilityLongDesc.value;
+            ability.tags = tempTags;
+        }
+    }else{
+        playerStore.abilities.push({
+            "name": abilityName.value,
+            "simple": abilityShortDesc.value,
+            "full": abilityLongDesc.value,
+            "tags": tempTags
+        })
     }
-
     abilityName.value = ''
     abilityShortDesc.value = ''
     abilityLongDesc.value = ''
@@ -94,9 +104,23 @@ function createAbility(){
             />
         </div>
     </template>
-    Ability Short Desc <input type="text" v-model="abilityShortDesc">
-    Ability Long Desc <input type="text" v-model="abilityLongDesc">
+    Ability Short Desc <textarea class="short" type="text" v-model="abilityShortDesc"></textarea>
+    Ability Long Desc <textarea class="long" type="text" v-model="abilityLongDesc"></textarea>
     
     <button @click="createAbility()">Confirm</button>
 </VueFinalModal>    
 </template>
+
+<style scoped>
+    .short {
+        height: 8rem;
+        width: 40rem;
+    }
+
+    .long {
+        height: 15rem;
+        width: 40rem;
+    }
+
+
+</style>

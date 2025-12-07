@@ -13,6 +13,9 @@ const currentPage = ref(0);
 const itemsPerPage = 4;
 
 const currencyEntries = computed(() => {
+  if(!userStore.currentCampaignShared.currencies){
+    return []
+  }
   return Object.entries(userStore.currentCampaignShared.currencies);
 });
 
