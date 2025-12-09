@@ -4,6 +4,7 @@
     import { useModal, useModalSlot } from 'vue-final-modal'
     import { usePlayerStore } from '../../../../../stores/player';
     import { useUserStore } from '../../../../../stores/user';
+    import { defineAsyncComponent } from 'vue'
     
     const props = defineProps({
         abilityName: String,
@@ -72,6 +73,20 @@
         }
     }
 
+    function openDetailsModal() {
+        const abilityDetailsModal = useModal({
+            component: defineAsyncComponent(() => import('../modals/AbilityDetailsModal.vue')),
+            attrs: {
+                background: 'interactive',
+                'focus-trap': false,
+                'lock-scroll': false,
+                ability: props.abilityFields,
+                onBeforeUnmount() { destroy() }
+            }
+        })
+        abilityDetailsModal.open();
+    }
+
 </script>
 
 <template>
@@ -79,7 +94,8 @@
         <div class="row" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
             <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
             <span class="ablName">{{props.abilityName}}</span>
-            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openEditModal()" v-bind:style="'margin-left: auto'">
+            <img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal()" v-bind:style="'margin-left: auto'">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openEditModal()">
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeAbility()">
         </div>
         <div class="row simpleDesc prevent-highlight">

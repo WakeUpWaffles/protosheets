@@ -37,7 +37,9 @@ let abilityTag = ref('');
 let abilityTags = ref(tags);
 
 function addTag(){
-    abilityTags.value.push(abilityTag.value);
+    if(abilityTag.value !== ''){
+        abilityTags.value.push(abilityTag.value);
+    }
     abilityTag.value = '';
 }
 
