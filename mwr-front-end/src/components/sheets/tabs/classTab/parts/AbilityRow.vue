@@ -4,6 +4,7 @@
     import { useModal, useModalSlot } from 'vue-final-modal'
     import { usePlayerStore } from '../../../../../stores/player';
     import { useUserStore } from '../../../../../stores/user';
+    import { defineAsyncComponent } from 'vue'
     
     const props = defineProps({
         abilityName: String,
@@ -48,22 +49,42 @@
     }
 
 
-    const simpleAddAbilityModal = useModal({
-        component: SimpleAddAbilityModal,
-        attrs: {
-            name: props.abilityName,
-            fields: props.abilityFields,
-            onConfirm() {
-                simpleAddAbilityModal.close()
+    let simpleAddAbilityModal = null;
+
+    function openEditModal() {
+        simpleAddAbilityModal = useModal({
+            component: SimpleAddAbilityModal,
+            attrs: {
+                name: props.abilityName,
+                fields: props.abilityFields,
+                isEdit: true,
+                onConfirm() {
+                    simpleAddAbilityModal.close()
+                }
             }
-        }
-    })
+        })
+        simpleAddAbilityModal.open();
+    }
 
 
     function removeAbility(){
         if(userStore.currentSheet.role !== 'Read'){
-            delete playerStore.abilities[props.abilityName]
+            playerStore.abilities = playerStore.abilities.filter(a => a.name !== props.abilityName)
         }
+    }
+
+    function openDetailsModal() {
+        const abilityDetailsModal = useModal({
+            component: defineAsyncComponent(() => import('../modals/AbilityDetailsModal.vue')),
+            attrs: {
+                background: 'interactive',
+                'focus-trap': false,
+                'lock-scroll': false,
+                ability: props.abilityFields,
+                onBeforeUnmount() { destroy() }
+            }
+        })
+        abilityDetailsModal.open();
     }
 
 </script>
@@ -72,19 +93,21 @@
     <div class="abilityRow">
         <div class="row" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
             <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
-            {{props.abilityName}} - {{props.abilityFields.simple}}
-            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="simpleAddAbilityModal.open()" v-bind:style="'margin-left: auto'">
+            <span class="ablName">{{props.abilityName}}</span>
+            <img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal()" v-bind:style="'margin-left: auto'">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openEditModal()">
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeAbility()">
         </div>
-        <div class="row">
+        <div class="row simpleDesc prevent-highlight">
+            {{ props.abilityFields.simple }}
+        </div>
+        <div class="row prevent-highlight">
             <div class="wepAttrBox" v-for="(value, name) in props.abilityFields.tags">{{ name }}</div>
         </div>
         <div class="popup" ref="popupRef" v-show="showDesc" :style="popupStyle"> 
             {{ props.abilityFields.full }}
         </div>
     </div>
-
-
 </template>
 
 <style scoped>
@@ -99,15 +122,29 @@
     background-color: var(--color-border);
 }
 
+.ablName {
+    margin-right: 1em;
+}
+
 .popup {
     position: fixed;
     height: auto;
-    max-width: 400px;
+    max-width: 800px;
     max-height: none;
     word-wrap: break-word;
-    white-space: normal;
+    white-space: pre-wrap;
     overflow: visible;
     z-index: 1000;
+}
+
+.simpleDesc {
+    overflow-y: auto;
+    max-height: 12rem;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    /* background-color: var(--color-background); */
+    padding: var(--colMargin);
+    border-radius: var(--cornerRadius);
 }
 
 </style>

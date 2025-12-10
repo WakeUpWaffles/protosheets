@@ -9,6 +9,7 @@ import {ref} from 'vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import AbilityRow from './parts/AbilityRow.vue';
 import SimpleAddAbilityModal from './modals/SimpleAddAbilityModal.vue';
+import WeaponRow from '../weaponTab/parts/WeaponRow.vue';
 
 const playerStore = usePlayerStore();
 const parserStore = useParserStore();
@@ -24,6 +25,7 @@ const selectedHasCount = ref(false)
 const simpleAddAbilityModal = useModal({
   component: SimpleAddAbilityModal,
   attrs: {
+    isEdit: false,
     onConfirm() {
         simpleAddAbilityModal.close()
     }
@@ -37,9 +39,9 @@ const simpleAddAbilityModal = useModal({
         <div class="row">
             <button class='buttonMajor' :disabled="userStore.currentSheet.role === 'Read'" @click="simpleAddAbilityModal.open()">Add Ability</button>
         </div>
-        <VueDraggable v-model="playerStore.abilities" handle=".handle" :animation="150" :key="playerStore.abilities" :disabled="userStore.currentSheet.role === 'Read'">
-            <div v-for="(ability, idx) in playerStore.abilities" :key="idx">
-                <AbilityRow :abilityName="idx" :abilityFields="ability" :key="idx"></AbilityRow>
+        <VueDraggable v-model="playerStore.abilities" handle=".handle" :animation="150" :key="playerStore.abilities" :disabled="userStore.currentSheet.role === 'Read'" class="columns-1 md:columns-2 lg:columns-3 gap-4">
+            <div v-for="(ability, idx) in parserStore.abilities" :key="idx" class="break-inside-avoid mb-4">
+                <AbilityRow :abilityName="ability.name" :abilityFields="ability"></AbilityRow>
             </div>
         </VueDraggable>
     </div>
