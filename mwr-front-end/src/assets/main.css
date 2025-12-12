@@ -55,7 +55,7 @@ button:hover {
     margin-top: var(--colMargin);
 }
 
-input {
+input, textarea {
     border: 2px solid var(--color-background);
     color: var(--color-text);
     background-color: var(--color-input-background);
@@ -64,11 +64,11 @@ input {
     margin: 0;
 }
 
-input:hover:enabled {
+input:hover:enabled, textarea:hover:enabled {
     border: var(--border-highlight);
 }
 
-input:focus {
+input:focus, textarea:focus {
     outline: none;
     border: 2px solid var(--color-contrast);
 }

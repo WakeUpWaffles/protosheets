@@ -18,6 +18,7 @@ import { storeToRefs } from 'pinia';
 import { getToast } from './utilities/library';
 import { useModal } from 'vue-final-modal';
 import ChangePasswordModal from './components/userSettings/modals/ChangePasswordModal.vue';
+import ClassTab from './components/sheets/tabs/classTab/ClassTab.vue';
 
 
 const playerStore = usePlayerStore();
@@ -198,6 +199,11 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
           <!-- Details Tab -->
           <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'details' && playerStore.proficiencyBonus !== NaN">
             <TextEditor/>
+          </div>
+
+          <!-- Details Tab -->
+          <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'abilities' && playerStore.proficiencyBonus !== NaN">
+            <ClassTab></ClassTab>
           </div>
 
           <!-- Profession Tab -->

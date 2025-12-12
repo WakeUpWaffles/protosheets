@@ -449,6 +449,15 @@ export default {
             obj['Inventory'][containerIdx]['weightVal'] = parseFloat(sum.toFixed(2));
         }
 
+        //CURRENCIES
+        obj['Currencies'] = {...state.Currencies}
+        for(let currency in userStore.currentCampaignShared.currencies){
+            if(!obj['Currencies'][currency]){
+                obj['Currencies'][currency] = 0;
+            }
+        }
+        
+
 
         //Scores
         obj['scores'] = {...state.scores}
@@ -513,6 +522,9 @@ export default {
                 }
             }
         }
+
+        //Abilities
+        obj['abilities'] = [...state.abilities]
 
         //console.log(obj);
         return obj;
