@@ -524,7 +524,7 @@ export default {
         }
 
         //Abilities
-        obj['abilities'] = {...state.abilities}
+        obj['abilities'] = [...state.abilities]
 
         //console.log(obj);
         return obj;

@@ -58,6 +58,11 @@ function createAbility(){
         tempTags[tag] = {}
     }
 
+    // Ensure abilities array exists before any operations
+    if(!playerStore.abilities){
+        playerStore.abilities = []
+    }
+
     if(props.isEdit){
         const ability = playerStore.abilities.find(a => a.name === props.name);
         if(ability){

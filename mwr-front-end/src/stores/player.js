@@ -35,9 +35,7 @@ export const usePlayerStore = defineStore('player', {
             armorAcMod: undefined,
             armorApMod: undefined,
             accessableBy: [],
-            abilities: {
-                
-            }
+            abilities: []
         }
     },
     getters: {
