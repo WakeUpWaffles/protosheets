@@ -114,6 +114,23 @@ function addFail(){
                 @change="updateTracker('passivePerception', $event)" />
             </div>
         </div>
+        <!-- Level / tbd -->
+        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+            <span>Level</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.level" 
+                @change="updateTracker('level', $event)" />
+            </div>
+            <div class="flex justify-end items-center">
+            <span></span>
+            <div class="w-16 h-7 text-center">
+            
+            </div>
+            </div>
+        </div>
+
 
         <!-- Death Saves -->
         <div
