@@ -5,6 +5,7 @@
   import ScoreSettingsMain from '../parts/scoreSettings/scoreSettingsMain.vue';
   import CurrencySettings from '../parts/scoreSettings/currencySettings.vue'
   import { onMounted, onUnmounted, ref } from "vue";
+import TrackerSettings from '../parts/scoreSettings/trackerSettings.vue';
 
   const userStore = useUserStore();
 
@@ -171,6 +172,12 @@
         <div class="bg-gray-800 rounded-lg p-4 shadow-sm">
           <h2 class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2 mb-4">Currencies</h2>
           <CurrencySettings :campaign="props.campaign"></CurrencySettings>
+        </div>
+
+        <!-- Tracker Section -->
+        <div class="bg-gray-800 rounded-lg p-4 shadow-sm">
+          <h2 class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2 mb-4">Trackers</h2>
+          <TrackerSettings :campaign="props.campaign"></TrackerSettings>
         </div>
       </div>
     </VueFinalModal>

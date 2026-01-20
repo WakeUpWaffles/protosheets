@@ -417,8 +417,7 @@ export default {
         obj['armorsAcVal'] = currentAC(state, obj['armors'])
         obj['armorsWeightVal'] = currentWeight(obj['armors'])
         
-        // Core
-        obj['core'] = {...state.coreInfo}
+        
 
         // Extra
         obj['playerInfo'] = [...state.playerInfo]
@@ -468,7 +467,13 @@ export default {
             }
         }
         
-
+        // Core
+        obj['core'] = {...state.coreInfo}
+        for(let tracker in userStore.currentCampaignShared.trackers){
+            if(!obj['core'][tracker]){
+                obj['core'][tracker] = 0;
+            }
+        }
 
         //Scores
         obj['scores'] = {...state.scores}
