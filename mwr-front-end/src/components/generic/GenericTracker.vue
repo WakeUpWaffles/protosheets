@@ -1,115 +1,163 @@
 <script setup>
+import { VueDraggable } from 'vue-draggable-plus';
+import { ref } from 'vue';
+
     
-    const props = defineProps([
-        'trackers'
-    ])
+const props = defineProps([
+    'trackers',
+    'isEdit'
+])
+
+const emit = defineEmits([
+    'split-column',
+    'combine-column',
+    'remove-tracker',
+    'add-tracker',
+    'rename-tracker'
+])
+
+const editingIndex = ref(null)
+const editValue = ref('')
+
+function handleSplitColumn(index) {
+    emit('split-column', index)
+}
+
+function handleCombineColumn(index) {
+    emit('combine-column', index)
+}
+
+function handleRemoveTracker(index) {
+    emit('remove-tracker', index)
+}
+
+function handleAddTracker() {
+    emit('add-tracker')
+}
+
+function startEditing(index, currentName) {
+    editingIndex.value = index
+    editValue.value = currentName
+}
+
+function saveEdit(index) {
+    if (editValue.value.trim()) {
+        emit('rename-tracker', index, editValue.value)
+    }
+    editingIndex.value = null
+    editValue.value = ''
+}
+
+function cancelEdit() {
+    editingIndex.value = null
+    editValue.value = ''
+}
+
+function handleKeydown(e, index) {
+    if (e.key === 'Enter') {
+        saveEdit(index)
+    } else if (e.key === 'Escape') {
+        cancelEdit()
+    }
+}
 
 </script>
 
 <template>
-<div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
-    <div class="h-full w-full flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
-        <!-- HP -->
-        <div v-for="value in props.trackers" class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
-            <span class="font-bold text-contrast">HP</span>
-            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
-                :value="parserStore.core.hp" 
-                @change="updateTracker('hp', $event)" />
-        </div>
-        <!-- AC -->
-        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
-            <span class="font-bold text-contrast">AC</span>
-            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
-                disabled 
-                v-model="parserStore.armorsAcVal" />
-        </div>
-        <!-- AP -->
-        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
-            <span class="font-bold text-contrast">AP</span>
-            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded"
-                
-                :value="parserStore.core.ap" 
-                @change="updateTracker('ap', $event)" />
-        </div>
-        <!-- Max HP / Temp HP -->
-        <div class="flex flex-col justify-end flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-                <span>Max HP</span>
-                <input class="w-16 h-7 text-center bg-background rounded"
-                    
-                    :value="parserStore.core.maxHP" 
-                    @change="updateTracker('maxHP', $event)" />
-            </div>
-            <div class="flex justify-end items-center">
-                <span>Temp HP</span>
-                <input class="w-16 h-7 text-center bg-background rounded"
-                    
-                    :value="parserStore.core.tempHP" 
-                    @change="updateTracker('tempHP', $event)" />
-            </div>
-        </div>
-        <!-- Max AP / Initiative -->
-        <div class="flex flex-col flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-            <span>Max AP</span>
-            <input class="w-16 h-7 text-center bg-background rounded" v-model="parserStore.armorsApVal" disabled />
-            </div>
-            <div class="flex justify-end items-center">
-            <span>Initiative</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                
-                :value="parserStore.core.initiative" 
-                @change="updateTracker('initiative', $event)" />
-            </div>
-        </div>
-        <!-- Speed / Passive Perception -->
-        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-            <span>Speed</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                
-                :value="parserStore.core.speed" 
-                @change="updateTracker('speed', $event)" />
-            </div>
-            <div class="flex justify-end items-center">
-            <span>PasPer</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                
-                :value="parserStore.core.passivePerception" 
-                @change="updateTracker('passivePerception', $event)" />
-            </div>
-        </div>
+  <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
+    <VueDraggable v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
+            <div v-for="(column, index) in props.trackers" :key="column" class="relative group">
+                <template v-if="column.data.length === 1">
+                    <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+                        <span 
+                            v-if="editingIndex !== index"
+                            @dblclick="isEdit && startEditing(index, column.data[0].name)"
+                            class="font-bold text-contrast cursor-pointer select-none"
+                        >
+                            {{ column.data[0].name }}
+                        </span>
+                        <input 
+                            v-else
+                            v-model="editValue"
+                            @keydown="handleKeydown($event, index)"
+                            @blur="saveEdit(index)"
+                            autofocus
+                            class="w-20 h-6 px-2 text-center text-sm bg-background rounded border border-contrast"
+                        />
+                        <input class="w-14 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                            :value="column.data[0].value" />
+                    </div>
+                </template>
+                <template v-else>
+                    <div class="flex flex-col gap-2 justify-end flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+                        <div v-for="(row, rowIndex) in column.data" :key="row.name" class="flex justify-end items-center">
+                            <span 
+                                v-if="editingIndex !== `${index}-${rowIndex}`"
+                                @dblclick="isEdit && startEditing(`${index}-${rowIndex}`, row.name)"
+                                class="text-sm cursor-pointer select-none"
+                            >
+                                {{ row.name }}
+                            </span>
+                            <input 
+                                v-else
+                                v-model="editValue"
+                                @keydown="handleKeydown($event, `${index}-${rowIndex}`)"
+                                @blur="saveEdit(`${index}-${rowIndex}`)"
+                                autofocus
+                                class="w-14 h-5 px-1 text-center text-xs bg-background rounded border border-contrast"
+                            />
+                            <input class="w-12 h-7 text-center bg-background rounded"
+                                :value="row.value" />
+                        </div>
+                    </div>
+                </template>
 
-        <!-- Death Saves -->
-        <div
-        v-if="['Owner', 'DM'].includes(userStore.currentSheet.role)"
-        class="flex flex-col item-center gap-2 p-2 border-2 border-contrast rounded ml-auto shrink-0"
+                <!-- Control buttons -->
+                <div v-if="isEdit" class="absolute -right-6 top-0 flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity max-h-[60px]">
+                    <button 
+                        v-if="column.data.length === 2"
+                        @click="handleSplitColumn(index)"
+                        class="px-0 py-0 text-[8px] leading-none bg-contrast text-background rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
+                        title="Split into separate columns"
+                    >
+                        ⬇
+                    </button>
+                    <button 
+                        v-else-if="column.data.length === 1 && index < props.trackers.length - 1 && props.trackers[index + 1].data.length === 1"
+                        @click="handleCombineColumn(index)"
+                        class="px-0 py-0 text-[8px] leading-none bg-contrast text-background rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
+                        title="Combine with next column"
+                    >
+                        ⬆
+                    </button>
+                    <button 
+                        @click="handleRemoveTracker(index)"
+                        class="px-0 py-0 text-[8px] leading-none bg-red-600 text-white rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
+                        title="Remove tracker"
+                    >
+                        ✕
+                    </button>
+                </div>
+            </div>
+        </VueDraggable>
+        <button 
+          v-if="isEdit"
+          @click="handleAddTracker()"
+          class="px-4 py-2 text-sm bg-contrast text-background rounded hover:opacity-80 transition whitespace-nowrap"
         >
-            <div class="flex items-center gap-2">
-                <span class="mr-auto text-sm">Success</span>
-                <div class="flex gap-1">
-                <span v-for="s in 3" :key="'success-' + s" @click="addSuccess()" class="cursor-pointer">
-                    <img src="@/assets/icons/saved.png"
-                    :class="playerStore.coreInfo.success >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
-                </span>
-                </div>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="mr-auto text-sm">Fail</span>
-                <div class="flex gap-1">
-                <span v-for="s in 3" :key="'fail-' + s" @click="addFail()" class="cursor-pointer">
-                    <img src="@/assets/icons/skull.png"
-                    :class="playerStore.coreInfo.fail >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
-                </span>
-                </div>
-            </div>
-        </div>
-        <div v-else class="text-center text-gray-500 italic self-start ml-auto shrink-0">NO LOOKY</div>
-    </div>
+          + Add Tracker
+        </button>
   </div>
 </template>
 
-<style lang="css" scoped>
+<style scoped>
 
-    
+#mainTrackers {
+    font-size: 0.9em;
+}
+
+input {
+    background-color: var(--color-background);
+}
+
 </style>

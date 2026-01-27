@@ -29,44 +29,69 @@ function removeTracker(tracker){
     delete userStore.currentCampaignShared.trackers[tracker]
 }
 
+function handleSplitColumn(index) {
+    const column = userStore.currentCampaignShared.trackers[index]
+    if (column.data.length === 2) {
+        // Split the column into two separate columns
+        const firstItem = { data: [column.data[0]] }
+        const secondItem = { data: [column.data[1]] }
+        userStore.currentCampaignShared.trackers.splice(index, 1, firstItem, secondItem)
+    }
+}
+
+function handleCombineColumn(index) {
+    if (index < userStore.currentCampaignShared.trackers.length - 1) {
+        const currentColumn = userStore.currentCampaignShared.trackers[index]
+        const nextColumn = userStore.currentCampaignShared.trackers[index + 1]
+        
+        if (currentColumn.data.length === 1 && nextColumn.data.length === 1) {
+            // Combine the two columns
+            const combined = { data: [currentColumn.data[0], nextColumn.data[0]] }
+            userStore.currentCampaignShared.trackers.splice(index, 2, combined)
+        }
+    }
+}
+
+function handleRemoveTracker(index) {
+    userStore.currentCampaignShared.trackers.splice(index, 1)
+}
+
+function handleAddTracker() {
+    const newTracker = {
+        data: [
+            {
+                'name': 'New Tracker',
+                'value': ''
+            }
+        ]
+    }
+    userStore.currentCampaignShared.trackers.push(newTracker)
+}
+
+function handleRenameTracker(index, newName) {
+    if (typeof index === 'string' && index.includes('-')) {
+        // Multi-entry: index is "columnIndex-rowIndex"
+        const [colIndex, rowIndex] = index.split('-').map(Number)
+        userStore.currentCampaignShared.trackers[colIndex].data[rowIndex].name = newName
+    } else {
+        // Single entry: just update the name
+        userStore.currentCampaignShared.trackers[index].data[0].name = newName
+    }
+}
 
 </script>
 
 <template>
   <div class="p-4">
-    <!-- Max 3 columns -->
-    <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-      <div
-        v-for="(tracker, trackerName) in userStore.currentCampaignShared.trackers"
-        :key="trackerName"
-        class="w-72 rounded-xl border px-4 py-3"
-      >
-        <div class="flex items-center justify-between h-8">
-            <h4 class="text-lg font-semibold">{{ trackerName }}</h4>
-            <select v-model="tracker.height">
-              <option>Tall</option>
-              <option>Normal</option>
-            </select>
-            <select v-model="tracker.width">
-              <option>Wide</option>
-              <option>Normal</option>
-            </select>
-            <GenericIcon
-                class="cursor-pointer opacity-70 hover:opacity-100"
-                src="trash.svg"
-                @click="removeTracker(trackerName)"
-            />
-        </div>
-      </div>
-      <div
-        class="w-72 rounded-xl border px-4 py-2"
-      >
-        <input class="text-sm" type="textbox" placeholder="New Tracker Name" style="padding:8px;" v-model="trackerInput">
-        <button 
-            @click="addTracker" 
-        >Add</button>
-      </div>
-    </div>
+    <GenericTracker 
+      :trackers="userStore.currentCampaignShared.trackers" 
+      :isEdit="true"
+      @split-column="handleSplitColumn"
+      @combine-column="handleCombineColumn"
+      @remove-tracker="handleRemoveTracker"
+      @add-tracker="handleAddTracker"
+      @rename-tracker="handleRenameTracker"
+    ></GenericTracker>
   </div>
 </template>
 
