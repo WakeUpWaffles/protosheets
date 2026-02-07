@@ -72,55 +72,55 @@ export function addSheet(userId, sheetName) {
             "Strength": {
                 "score": 10,
                 "proficiencies": {
-                    "Save": false,
-                    "Athletics": false
+                    "Save": '',
+                    "Athletics": ''
                 }
             },
             "Dexterity": {
                 "score": 10,
                 "proficiencies": {
-                    "Save": false,
-                    "Acrobatics": false,
-                    "Stealth": false,
-                    "Sleight of Hand": false
+                    "Save": '',
+                    "Acrobatics": '',
+                    "Stealth": '',
+                    "Sleight of Hand": ''
                 }
             },
             "Constitution": {
                 "score": 10,
                 "proficiencies": {
-                    "Save": false
+                    "Save": ''
                 }
             },
             "Intelligence": {
                 "score": 10,
                 "proficiencies": {
-                    "Save": false,
-                    "Arcana": false,
-                    "Nature": false,
-                    "History": false,
-                    "Religion": false,
-                    "Investigation": false
+                    "Save": '',
+                    "Arcana": '',
+                    "Nature": '',
+                    "History": '',
+                    "Religion": '',
+                    "Investigation": ''
                 }
             },
             "Wisdom": {
                 "score": 10,
                 "proficiencies": {
-                    "Save": false,
-                    "Animal Handling": false,
-                    "Medicine": false,
-                    "Insight": false,
-                    "Perception": false,
-                    "Survival": false
+                    "Save": '',
+                    "Animal Handling": '',
+                    "Medicine": '',
+                    "Insight": '',
+                    "Perception": '',
+                    "Survival": ''
                 }
             },
             "Charisma": {
                 "score": 10,
                 "proficiencies": {
-                    "Save": false,
-                    "Deception": false,
-                    "Peformance": false,
-                    "Intimidation": false,
-                    "Persuasion": false
+                    "Save": '',
+                    "Deception": '',
+                    "Peformance": '',
+                    "Intimidation": '',
+                    "Persuasion": ''
                 }
             }
         },

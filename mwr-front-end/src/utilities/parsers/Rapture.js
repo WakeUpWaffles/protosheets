@@ -274,12 +274,23 @@ function currentWeight(armors) {
  * Calculates the attribute bonus based on core stat score, proficiency bonus, and proficiency level (-, P, E)
  * @return {number} Total attribute bonus 
  */
-function attrCalc(state, title, score){
-  // Calculate the core stat modifier
-  let modVal = Math.min(Math.floor((state.scores[title].score/2) - 5), 2);
-  // Init the proficiency value
-  let profVal = getSuccessMod(score);
-  return modVal + profVal;
+function attrCalc(state, userStore, title, score){
+    if(userStore.currentCampaignShared.skillCalc && userStore.currentCampaignShared.skillCalc === 'Proficiency'){
+        let modVal = Math.floor((state.scores[title].score/2) - 5);
+        let profVal = 0
+        if(score === 'P' || score === true){
+            profVal = state.proficiencyBonus
+        }else if (score === 'E'){
+            profVal = state.proficiencyBonus * 2
+        }
+        return modVal + profVal;
+    }else{
+        // Calculate the core stat modifier
+        let modVal = Math.min(Math.floor((state.scores[title].score/2) - 5), 2);
+        // Init the proficiency value
+        let profVal = getSuccessMod(score);
+        return modVal + profVal;
+    }
 }
 
 /**
@@ -406,8 +417,7 @@ export default {
         obj['armorsAcVal'] = currentAC(state, obj['armors'])
         obj['armorsWeightVal'] = currentWeight(obj['armors'])
         
-        // Core
-        obj['core'] = {...state.coreInfo}
+        
 
         // Extra
         obj['playerInfo'] = [...state.playerInfo]
@@ -457,7 +467,13 @@ export default {
             }
         }
         
-
+        // Core
+        obj['core'] = {...state.coreInfo}
+        for(let tracker in userStore.currentCampaignShared.trackers){
+            if(!obj['core'][tracker]){
+                obj['core'][tracker] = 0;
+            }
+        }
 
         //Scores
         obj['scores'] = {...state.scores}
@@ -488,7 +504,7 @@ export default {
             for(let ability in userStore.currentCampaignShared.skills[score]){
                 if(!userStore.currentCampaignShared.skills[score][ability].isFlex){
                     let skillScore = 0
-                    let val = attrCalc(state, score, skillScore)
+                    let val = attrCalc(state, userStore, score, skillScore)
                     obj['scores'][score].ability[ability] = {
                         'rawVal': skillScore,
                         'displayVal': val >= 0 ? "+" + val : val
@@ -513,7 +529,7 @@ export default {
                     let temp = userStore.currentCampaignShared.skills[score];
                     if(temp && temp[ability]){
                         let skillScore = obj['scores'][score].proficiencies[ability]
-                        let val = attrCalc(state, score, skillScore)
+                        let val = attrCalc(state, userStore, score, skillScore)
                         obj['scores'][score].ability[ability] = {
                             'rawVal': skillScore,
                             'displayVal': val >= 0 ? "+" + val : val

@@ -40,6 +40,13 @@ function removeCat(ability){
 
 <template>
   <div class="p-4">
+    Skill Calculation Type: 
+    <select v-model="userStore.currentCampaignShared.skillCalc">
+      <option>Add</option>
+      <option>Proficiency</option>
+    </select>
+  </div>
+  <div class="p-4">
     <!-- Max 3 columns -->
     <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
       <div
