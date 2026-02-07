@@ -24,7 +24,7 @@ function addCurrency() {
 }
 
 function removeCurrency(currency){
-    delete userStore.currentCampaignShared.currencies[ability]
+    delete userStore.currentCampaignShared.currencies[currency]
 }
 
 </script>

@@ -39,7 +39,7 @@ function proficiencyChange(event){
 }
 
 function proficiencyQuickChange(){
-  if(userStore.currentSheet.role !== 'Read'){
+  if(userStore.currentSheet.role !== 'Read' && userStore.currentCampaignShared.skillCalc === 'Add'){
     //if cooling ignore logic
     if(isCooling.value) return;
 

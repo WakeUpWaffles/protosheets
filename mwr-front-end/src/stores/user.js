@@ -31,7 +31,8 @@ export const useUserStore = defineStore('user', {
             isScoreBoxLocked: true,
             currentCampaignShared: {
                 gear: [],
-                skills: {}
+                skills: {},
+                trackers: {}
             }
         }
     },
