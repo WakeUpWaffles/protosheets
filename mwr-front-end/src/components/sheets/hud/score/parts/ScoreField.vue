@@ -16,10 +16,13 @@ const props = defineProps([
 ])
 
 // Create const of the # of skill proficiencies to divide into 2 columns when displaying
-let proficienciesLength = Object.keys(parserStore.scores[props.title].ability).length;
+// Safely handle parserStore not being populated yet
+let proficienciesLength = parserStore.scores[props.title]?.ability 
+  ? Object.keys(parserStore.scores[props.title].ability).length 
+  : 0;
 
-watch(() => parserStore.scores[props.title].ability, (newVal, oldVal) => {
-  proficienciesLength = Object.keys(newVal).length;
+watch(() => parserStore.scores[props.title]?.ability, (newVal, oldVal) => {
+  proficienciesLength = newVal ? Object.keys(newVal).length : 0;
 })
 
 /**
@@ -70,7 +73,7 @@ function proficiencyChange(){
 </script>
 
 <template>
-  <div class="row centered">
+  <div class="row centered" v-if="parserStore.scores[title]">
     <div class="mainAttr row">
       <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" :value="parserStore.scores[title].scoreVal" @change="updateScore">
       <span class="bold coreStatName">{{ title }}</span>
@@ -83,12 +86,12 @@ function proficiencyChange(){
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(0, Math.ceil(proficienciesLength/2))">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability || {}).slice(0, Math.ceil(proficienciesLength/2))">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
       </div>
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.ceil(proficienciesLength/2), proficienciesLength)">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability || {}).slice(Math.ceil(proficienciesLength/2), proficienciesLength)">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
         <template v-if="proficienciesLength % 2 === 0">

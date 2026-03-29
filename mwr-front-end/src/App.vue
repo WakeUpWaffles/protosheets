@@ -103,7 +103,10 @@ watch(currentCampaign, (newVal, oldVal)=> {
 watch(
   () => userStore.currentCampaignShared, 
   (newVal, oldVal) => {
-    //console.log(newVal)
+    // Don't save empty campaign data to database (used when clearing UI between campaigns)
+    if(Object.keys(newVal).length === 0) {
+      return;
+    }
     socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
   },
   {deep: true}
@@ -115,11 +118,6 @@ function backToCampaigns(){
   userStore.currentCampaignActive = false;
   userStore.currentCampaignShared = {}
 }
-watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
-  console.log(newVal, userStore.currentCampaign, oldVal)
-  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
-},
-{ deep: true})
 
 
 </script>

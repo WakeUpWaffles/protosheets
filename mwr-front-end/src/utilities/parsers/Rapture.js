@@ -403,12 +403,12 @@ export default {
 
         // ARMOR
         obj['armors'] = []
+        obj['armorsApVal'] = 0
         for(let armor of state.armor){
             let tempArmor = {...armor}
             let armorStats = constantStore.getArmor(armor.baseArmor, armor.pieceType, armor.material)
 
             tempArmor['apVal'] = armorStats.ap
-            obj['armorsApVal'] += armorStats.ap
             tempArmor['acVal'] = armorStats.ac
             tempArmor['armorCatVal'] = armorStats.armorCategory
             tempArmor['armorMaxDexModVal'] = armorStats.maxDexMod
@@ -463,18 +463,23 @@ export default {
 
         //CURRENCIES
         obj['Currencies'] = {...state.Currencies}
-        for(let currency in userStore.currentCampaignShared.currencies){
-            if(!obj['Currencies'][currency]){
-                obj['Currencies'][currency] = 0;
+        if(userStore.currentCampaignShared?.currencies){
+            for(let currency in userStore.currentCampaignShared.currencies){
+                if(!obj['Currencies'][currency]){
+                    obj['Currencies'][currency] = 0;
+                }
             }
         }
         
         // Core
-        obj['core'] = {...state.trackers}
-        for(let column of userStore.currentCampaignShared.trackers){
-            for(let field of column.data){
-                if(!obj['core'][field.name]){
-                    obj['core'][field.name] = field.value || 0;
+        obj['core'] = state.trackers ? {...state.trackers} : {}
+        // Safely handle trackers if they exist and are in array format
+        if(userStore.currentCampaignShared?.trackers && Array.isArray(userStore.currentCampaignShared.trackers)){
+            for(let column of userStore.currentCampaignShared.trackers){
+                for(let field of column.data){
+                    if(!obj['core'][field.name]){
+                        obj['core'][field.name] = field.value || 0;
+                    }
                 }
             }
         }
@@ -505,13 +510,15 @@ export default {
 
 
             obj['scores'][score].ability = {}
-            for(let ability in userStore.currentCampaignShared.skills[score]){
-                if(!userStore.currentCampaignShared.skills[score][ability].isFlex){
-                    let skillScore = 0
-                    let val = attrCalc(state, userStore, score, skillScore)
-                    obj['scores'][score].ability[ability] = {
-                        'rawVal': skillScore,
-                        'displayVal': val >= 0 ? "+" + val : val
+            if(userStore.currentCampaignShared?.skills?.[score]){
+                for(let ability in userStore.currentCampaignShared.skills[score]){
+                    if(!userStore.currentCampaignShared.skills[score][ability].isFlex){
+                        let skillScore = 0
+                        let val = attrCalc(state, userStore, score, skillScore)
+                        obj['scores'][score].ability[ability] = {
+                            'rawVal': skillScore,
+                            'displayVal': val >= 0 ? "+" + val : val
+                        }
                     }
                 }
             }
