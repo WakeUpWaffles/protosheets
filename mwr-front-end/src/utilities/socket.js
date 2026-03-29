@@ -136,7 +136,7 @@ socket.on('returnSheet', (data) => {
       JSON.stringify(playerStore.weapons) !== JSON.stringify(data.weapons)||
       JSON.stringify(playerStore.Spells) !== JSON.stringify(data.Spells) ||
       JSON.stringify(playerStore.playerInfo) !== JSON.stringify(data.playerInfo) ||
-      JSON.stringify(playerStore.coreInfo) !== JSON.stringify(data.coreInfo) ||
+      JSON.stringify(playerStore.trackers) !== JSON.stringify(data.trackers) ||
       JSON.stringify(playerStore.armor) !== JSON.stringify(data.armor) ||
       JSON.stringify(playerStore.abilities) !== JSON.stringify(data.abilities) ||
       playerStore.armorAcMod !== data.armorAcMod ||

@@ -470,10 +470,12 @@ export default {
         }
         
         // Core
-        obj['core'] = {...state.coreInfo}
-        for(let tracker in userStore.currentCampaignShared.trackers){
-            if(!obj['core'][tracker]){
-                obj['core'][tracker] = 0;
+        obj['core'] = {...state.trackers}
+        for(let column of userStore.currentCampaignShared.trackers){
+            for(let field of column.data){
+                if(!obj['core'][field.name]){
+                    obj['core'][field.name] = field.value || 0;
+                }
             }
         }
 
