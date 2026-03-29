@@ -522,7 +522,7 @@ export default {
                     if(temp && temp[ability]){
                         for(let subAbility of obj['scores'][score].proficiencies[ability]){
                             let skillScore = subAbility[1]
-                            let val = attrCalc(state, score, skillScore)
+                            let val = attrCalc(state, userStore, score, skillScore)
                             obj['scores'][score].ability[ability + ": " + subAbility[0]] = {
                                 'rawVal': skillScore,
                                 'displayVal': val >= 0 ? "+" + val : val
