@@ -1,14 +1,26 @@
 <script setup>
 import { VueDraggable } from 'vue-draggable-plus';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 
     
-const props = defineProps([
-    'trackers',
-    'isEdit',
-    'computedFields',
-    'playerState'
-])
+const props = defineProps({
+    trackers: {
+        type: Array,
+        required: true
+    },
+    isEdit: {
+        type: Boolean,
+        default: false
+    },
+    computedFields: {
+        type: Set,
+        default: () => new Set()
+    },
+    playerState: {
+        type: Object,
+        default: () => ({})
+    }
+})
 
 const emit = defineEmits([
     'split-column',
@@ -17,8 +29,24 @@ const emit = defineEmits([
     'add-tracker',
     'rename-tracker',
     'update-tracker',
-    'set-calculator-config'
+    'set-calculator-config',
+    'reorder-trackers'
 ])
+
+// Create a local mutable copy of trackers for dragging
+const localTrackers = ref(props.trackers || [])
+
+// Watch for prop changes and sync local copy
+watch(() => props.trackers, (newTrackers) => {
+    localTrackers.value = newTrackers || []
+}, { deep: true })
+
+// Emit reorder event when local trackers change via drag
+watch(() => localTrackers.value, (newOrder) => {
+    if (newOrder !== props.trackers) {
+        emit('reorder-trackers', newOrder)
+    }
+}, { deep: false })
 
 const editingIndex = ref(null)
 const editValue = ref('')
@@ -27,19 +55,6 @@ const calculatorType = ref('manual')
 const selectedFieldRef = ref('')
 const propertySearchQuery = ref('')
 const availablePlayerProperties = ref([])
-
-// Get list of available tracked fields for field reference
-function getAvailableFields() {
-    const fields = new Set()
-    if (props.trackers && Array.isArray(props.trackers)) {
-        for (const column of props.trackers) {
-            for (const field of column.data) {
-                fields.add(field.name)
-            }
-        }
-    }
-    return Array.from(fields).sort()
-}
 
 /**
  * Generate all available property paths from an object
@@ -194,8 +209,8 @@ function cancelConfiguringCalculator() {
 
 <template>
   <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
-    <VueDraggable v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
-            <div v-for="(column, index) in props.trackers" :key="column" class="relative group">
+    <VueDraggable v-model="localTrackers" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
+            <div v-for="(column, index) in localTrackers" :key="column" class="relative group">
                 <template v-if="column.data.length === 1">
                     <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
                         <span 
@@ -341,7 +356,7 @@ function cancelConfiguringCalculator() {
         </button>
         <button 
           @click="saveCalculatorConfig()"
-          :disabled="(calculatorType === 'predefined' && !selectedPredefinedCalc) || (calculatorType === 'property-ref' && !selectedFieldRef)"
+          :disabled="calculatorType === 'property-ref' && !selectedFieldRef"
           class="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:opacity-80 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Apply

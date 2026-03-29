@@ -157,6 +157,14 @@ function handleSetCalculatorConfig(index, config) {
     }
 }
 
+/**
+ * Handle tracker reordering via drag-and-drop
+ * @param {array} newOrder New order of tracker columns
+ */
+function handleReorderTrackers(newOrder) {
+    userStore.currentCampaignShared.trackers = newOrder
+}
+
 </script>
 
 <template>
@@ -171,6 +179,7 @@ function handleSetCalculatorConfig(index, config) {
       @add-tracker="handleAddTracker"
       @rename-tracker="handleRenameTracker"
       @set-calculator-config="handleSetCalculatorConfig"
+      @reorder-trackers="handleReorderTrackers"
     ></GenericTracker>
   </div>
 </template>
