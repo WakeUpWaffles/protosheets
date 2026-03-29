@@ -275,7 +275,9 @@ function currentWeight(armors) {
  * @return {number} Total attribute bonus 
  */
 function attrCalc(state, userStore, title, score){
-    if(userStore.currentCampaignShared.skillCalc && userStore.currentCampaignShared.skillCalc === 'Proficiency'){
+    if(!userStore.currentCampaignShared?.skillCalc){
+        return 0;
+    }else if(userStore.currentCampaignShared.skillCalc && userStore.currentCampaignShared.skillCalc === 'Proficiency'){
         let modVal = Math.floor((state.scores[title].score/2) - 5);
         let profVal = 0
         if(score === 'P' || score === true){
