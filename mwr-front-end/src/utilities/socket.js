@@ -194,6 +194,8 @@ socket.on('returnSheet', (data) => {
     playerStore.$patch(data);
     Promise.resolve().then(() => {
       isApplyingRemoteUpdate = false;
+      // Update parser store with rendered data from the newly loaded sheet
+      applyLazyUpdate(data);
     });
   }
 })
