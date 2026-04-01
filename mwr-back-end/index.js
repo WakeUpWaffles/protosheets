@@ -1,7 +1,7 @@
 import cors from 'cors'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
-import { getSheet, getUserSheets, updateSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
+import { getSheet, getUserSheets, updateSheet, updateBackstory, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, editItem, addItem } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName} from './data-objects/campaign.js'
@@ -120,6 +120,17 @@ io.on('connection', (socket) => {
         updateSheet(state).then(res2 => {
           if(!res2) return;
           socket.to(state.id).emit("returnSheet", state);
+        })
+      }
+    })
+  })
+
+  socket.on("updateBackstory", (backstoryDelta, sheetId, userId) => {
+    validateRole(userId, sheetId, ['Owner', 'DM', 'Edit']).then(res => {
+      if(res){
+        updateBackstory(sheetId, backstoryDelta).then(res2 => {
+          if(!res2) return;
+          socket.to(sheetId).emit("returnBackstory", backstoryDelta);
         })
       }
     })

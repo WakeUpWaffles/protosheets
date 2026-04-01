@@ -171,6 +171,14 @@ export const usePlayerStore = defineStore('player', {
             }
         },
         /**
+         * Update the Backstory field with new Quill Delta content.
+         * Does NOT sync to socket—socket.js handles that separately with debouncing.
+         * @param {Object} newBackstory Quill Delta object: { ops: [...] }
+         */
+        updateBackstoryLocal(newBackstory) {
+            this.Backstory = newBackstory;
+        },
+        /**
          * Edit a container with given data.
          * No checks in place for empty values. Params required.
          * @param {string} containerId ID of container to edit. Cannot be changed.

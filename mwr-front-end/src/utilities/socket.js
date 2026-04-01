@@ -21,6 +21,8 @@ let parserVal = '5u'
 
 var lastUpdateTime = new Date();
 let lastUpdateTimeout = null;
+let backstoryUpdateTimeout = null;
+let isApplyingRemoteUpdate = false;
 
 // Helper function to apply only changed fields to parser store
 function applyLazyUpdate(state) {
@@ -61,6 +63,19 @@ socket.on("connect", () => {
 
     // Detect if changes occurring 
     playerStore.$subscribe((mutation, state) => {
+        // Skip if this is a remote update being applied
+        if (isApplyingRemoteUpdate) return;
+
+        // Handle Backstory mutations: auto-sync with debounce
+        if (mutation.type === 'updateBackstoryLocal') {
+            clearTimeout(backstoryUpdateTimeout);
+            backstoryUpdateTimeout = setTimeout(() => {
+                socket.emit("updateBackstory", state.Backstory, state.id, userStore.username);
+            }, 500);
+            return; // Don't emit full sheet for backstory changes
+        }
+
+        // Handle all other mutations: debounce and emit full sheet
         // Check if there has been a change in the last 250 ms
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet with lazy updates
@@ -174,7 +189,12 @@ socket.on('returnSheet', (data) => {
   ){
     parserVal = data.parser ? data.parser : '5u';
     console.log(parserVal)
+    // Set flag to prevent subscription from re-emitting this remote update
+    isApplyingRemoteUpdate = true;
     playerStore.$patch(data);
+    Promise.resolve().then(() => {
+      isApplyingRemoteUpdate = false;
+    });
   }
 })
 
@@ -211,4 +231,14 @@ socket.on('returnCampaignShared', (state) => {
     // Trigger parser update with the newly available campaign data
     applyLazyUpdate(playerStore.$state);
   }
+})
+
+socket.on('returnBackstory', (backstoryData) => {
+  // Apply remote backstory update without re-emitting
+  isApplyingRemoteUpdate = true;
+  playerStore.Backstory = backstoryData;
+  // Clear the flag after this microtask completes
+  Promise.resolve().then(() => {
+    isApplyingRemoteUpdate = false;
+  });
 })
