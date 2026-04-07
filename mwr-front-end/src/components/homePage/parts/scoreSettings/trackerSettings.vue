@@ -16,31 +16,17 @@ const trackerInput = ref('')
 
 function addTracker() {
     if(!userStore.currentCampaignShared.trackers){
-        userStore.currentCampaignShared.trackers = []
+        userStore.currentCampaignShared.trackers = {}
     }
-    // Only push if trackers is an array (not an object from old data)
-    if(Array.isArray(userStore.currentCampaignShared.trackers)){
-        userStore.currentCampaignShared.trackers.push({
-            data: [{
-                'name': trackerInput.value,
-                'value': ''
-            }]
-        })
+    userStore.currentCampaignShared.trackers[trackerInput.value] = {
+      'height': 'Normal',
+      'width': 'Normal'
     }
     trackerInput.value = ''
 }
 
 function removeTracker(tracker){
-    // This function assumes object-based trackers, but array-based is now standard
-    // For array-based trackers, use handleRemoveTracker instead
-    if(Array.isArray(userStore.currentCampaignShared.trackers)){
-        const index = userStore.currentCampaignShared.trackers.findIndex(t => t.data?.[0]?.name === tracker)
-        if(index > -1){
-            userStore.currentCampaignShared.trackers.splice(index, 1)
-        }
-    }else{
-        delete userStore.currentCampaignShared.trackers[tracker]
-    }
+    delete userStore.currentCampaignShared.trackers[tracker]
 }
 
 function handleSplitColumn(index) {
