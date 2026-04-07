@@ -3,137 +3,27 @@ import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import { computed } from 'vue';
 import { useParserStore } from '../../../../../stores/parser';
-import GenericTracker from '@/components/generic/GenericTracker.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const parserStore = useParserStore();
 
 /**
- * Resolve nested property path in an object
- * Supports dot notation and array access like "armor[0].acBonus"
- * @param {object} obj Object to traverse
- * @param {string} path Property path (e.g., "scores.dexterity.modifier" or "armor[0].name")
- * @returns {*} Property value or undefined
+ * Update tracker at given name based on event's target value
+ * @param {string} name Name of the tracker to be updating 
+ * @param {object} event onChange event's target value to update tracker with 
  */
-function resolvePropertyPath(obj, path) {
-    if (!path || typeof path !== 'string') {
-        return undefined;
-    }
-    
-    // Split by dots and brackets
-    const parts = path.replace(/\[/g, '.').replace(/\]/g, '').split('.')
-    let current = obj;
-    
-    for (const part of parts) {
-        if (current == null) {
-            return undefined;
-        }
-        current = current[part];
-    }
-    
-    return current;
-}
-
-
-
-/**
- * Resolve computed value for a tracker field
- * @param {string} fieldName Name of the field
- * @param {string} computeType Type of computation: "predefined" or "property-ref"
- * @param {string} computeKey Calculator key (for predefined) or field name (for property-ref)
- * @returns {*} Computed value
- */
-function resolveComputedValue(fieldName, computeType, computeKey) {
-    try {
-        if (computeType === 'property-ref') {
-            // computeKey is the field name to look up
-            if (!computeKey) {
-                return '';
-            }
-            // First try parserStore (for computed fields like armorsAcVal, armorsApVal)
-            let value = parserStore[computeKey];
-            if (value !== undefined) {
-                return value;
-            }
-            // Then try playerStore trackers
-            value = playerStore.trackers[computeKey];
-            if (value !== undefined) {
-                return value;
-            }
-            // Fallback to resolving as property path
-            return resolvePropertyPath(playerStore, computeKey) ?? '';
-        }
-        return '';
-    } catch (e) {
-        console.error(`Error calculating ${fieldName}:`, e);
-        return '';
-    }
-}
-
-/**
- * Create mapped tracker data with computed values resolved
- */
-const mappedTrackers = computed(() => {
-    if (!userStore.currentCampaignShared.trackers || !Array.isArray(userStore.currentCampaignShared.trackers)) {
-        return [];
-    }
-    
-    return userStore.currentCampaignShared.trackers.map(column => ({
-        data: column.data.map(field => {
-            const value = field.isComputed 
-                ? resolveComputedValue(field.name, field.computeType, field.computeKey)
-                : (playerStore.trackers[field.name] ?? field.value ?? '');
-            
-            return {
-                name: field.name,
-                value: value,
-                isComputed: field.isComputed || false,
-                computeType: field.computeType,
-                computeKey: field.computeKey,
-                computeConfig: field.computeConfig
-            };
-        })
-    }));
-});
-
-/**
- * Get set of computed field names for disabling inputs
- */
-const computedFieldNames = computed(() => {
-    const computed = new Set();
-    if (userStore.currentCampaignShared.trackers && Array.isArray(userStore.currentCampaignShared.trackers)) {
-        for (const column of userStore.currentCampaignShared.trackers) {
-            for (const field of column.data) {
-                if (field.isComputed) {
-                    computed.add(field.name);
-                }
-            }
-        }
-    }
-    return computed;
-});
-
-/**
- * Update tracker value - only updates if field is NOT computed
- * @param {string} name Name of the tracker to update
- * @param {*} newValue New value for the tracker
- */
-function updateTrackerValue(name, newValue) {
-    // Check if this is a computed field
-    if (computedFieldNames.value.has(name)) {
-        return; // Don't update computed fields
-    }
-    playerStore.trackers[name] = newValue;
+function updateTracker(name, event){
+    playerStore.coreInfo[name] = event.target.value;
 }
 
 /**
  * Add a success to the death save trackers. Resets on 4th to 0.
  */
 function addSuccess(){
-    playerStore.trackers.success = (playerStore.trackers.success || 0) + 1;
-    if(playerStore.trackers.success === 4){
-        playerStore.trackers.success = 0;
+    playerStore.coreInfo.success++
+    if(playerStore.coreInfo.success === 4){
+        playerStore.coreInfo.success = 0;
     }
 }
 
@@ -141,24 +31,103 @@ function addSuccess(){
  * Add a fail to the death save trackers. Resets on 4th to 0.
  */
 function addFail(){
-    playerStore.trackers.fail = (playerStore.trackers.fail || 0) + 1;
-    if(playerStore.trackers.fail === 4){
-        playerStore.trackers.fail = 0;
+    playerStore.coreInfo.fail++
+    if(playerStore.coreInfo.fail === 4){
+        playerStore.coreInfo.fail = 0;
     }
 }
 </script>
 
 <template>
-  <div v-if="mappedTrackers.length > 0" id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
+  <div v-if="playerStore.coreInfo.hp !== undefined" id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
     <div class="h-full w-full flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
-        <!-- GenericTracker for campaign-defined trackers -->
-        <GenericTracker 
-          :trackers="mappedTrackers" 
-          :computedFields="computedFieldNames"
-          :isEdit="false"
-          :playerState="playerStore.$state"
-          @update-tracker="updateTrackerValue"
-        />
+        <!-- HP -->
+        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
+            <span class="font-bold text-contrast">HP</span>
+            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.hp" 
+                @change="updateTracker('hp', $event)" />
+        </div>
+        <!-- AC -->
+        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
+            <span class="font-bold text-contrast">AC</span>
+            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                disabled 
+                v-model="parserStore.armorsAcVal" />
+        </div>
+        <!-- AP -->
+        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
+            <span class="font-bold text-contrast">AP</span>
+            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.ap" 
+                @change="updateTracker('ap', $event)" />
+        </div>
+        <!-- Max HP / Temp HP -->
+        <div class="flex flex-col justify-end flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+                <span>Max HP</span>
+                <input class="w-16 h-7 text-center bg-background rounded"
+                    :disabled="userStore.currentSheet.role === 'Read'" 
+                    :value="parserStore.core.maxHP" 
+                    @change="updateTracker('maxHP', $event)" />
+            </div>
+            <div class="flex justify-end items-center">
+                <span>Temp HP</span>
+                <input class="w-16 h-7 text-center bg-background rounded"
+                    :disabled="userStore.currentSheet.role === 'Read'" 
+                    :value="parserStore.core.tempHP" 
+                    @change="updateTracker('tempHP', $event)" />
+            </div>
+        </div>
+        <!-- Max AP / Initiative -->
+        <div class="flex flex-col flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+            <span>Max AP</span>
+            <input class="w-16 h-7 text-center bg-background rounded" v-model="parserStore.armorsApVal" disabled />
+            </div>
+            <div class="flex justify-end items-center">
+            <span>Initiative</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.initiative" 
+                @change="updateTracker('initiative', $event)" />
+            </div>
+        </div>
+        <!-- Speed / Passive Perception -->
+        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+            <span>Speed</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.speed" 
+                @change="updateTracker('speed', $event)" />
+            </div>
+            <div class="flex justify-end items-center">
+            <span>PasPer</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.passivePerception" 
+                @change="updateTracker('passivePerception', $event)" />
+            </div>
+        </div>
+        <!-- Level / tbd -->
+        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+            <div class="flex justify-end items-center">
+            <span>Level</span>
+            <input class="w-16 h-7 text-center bg-background rounded"
+                :disabled="userStore.currentSheet.role === 'Read'" 
+                :value="parserStore.core.level" 
+                @change="updateTracker('level', $event)" />
+            </div>
+            <div class="flex justify-end items-center">
+            <span></span>
+            <div class="w-16 h-7 text-center">
+            
+            </div>
+            </div>
+        </div>
 
 
         <!-- Death Saves -->
@@ -171,7 +140,7 @@ function addFail(){
                 <div class="flex gap-1">
                 <span v-for="s in 3" :key="'success-' + s" @click="addSuccess()" class="cursor-pointer">
                     <img src="@/assets/icons/saved.png"
-                    :class="(playerStore.trackers.success || 0) >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
+                    :class="playerStore.coreInfo.success >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
                 </span>
                 </div>
             </div>
@@ -180,7 +149,7 @@ function addFail(){
                 <div class="flex gap-1">
                 <span v-for="s in 3" :key="'fail-' + s" @click="addFail()" class="cursor-pointer">
                     <img src="@/assets/icons/skull.png"
-                    :class="(playerStore.trackers.fail || 0) >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
+                    :class="playerStore.coreInfo.fail >= s ? 'h-4 opacity-100' : 'h-4 opacity-20'" />
                 </span>
                 </div>
             </div>

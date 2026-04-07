@@ -32,8 +32,7 @@ export const useUserStore = defineStore('user', {
             currentCampaignShared: {
                 gear: [],
                 skills: {},
-                trackers: [],
-                calculators: {}
+                trackers: {}
             }
         }
     },

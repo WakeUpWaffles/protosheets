@@ -8,15 +8,6 @@ import GenericTracker from '../../../generic/GenericTracker.vue';
 
 const userStore = useUserStore();
 
-/**
- * Build a playerState object from campaign shared data
- * This allows browsing available properties based on what's configured in the campaign
- * As more data is added to currentCampaignShared, properties automatically become available
- */
-function getCampaignPlayerState() {
-    return userStore.currentCampaignShared;
-}
-
 const props = defineProps([
     'campaign'
 ])
@@ -102,83 +93,6 @@ function handleRenameTracker(index, newName) {
     }
 }
 
-/**
- * Mark a field as computed with a specific calculator
- * @param {string} index Index of field (format: "colIndex" or "colIndex-rowIndex")
- * @param {string} computeKey Key to look up calculator function
- */
-function handleMarkFieldAsComputed(index, computeKey) {
-    if (typeof index === 'string' && index.includes('-')) {
-        const [colIndex, rowIndex] = index.split('-').map(Number)
-        userStore.currentCampaignShared.trackers[colIndex].data[rowIndex].isComputed = true
-        userStore.currentCampaignShared.trackers[colIndex].data[rowIndex].computeKey = computeKey
-    } else {
-        userStore.currentCampaignShared.trackers[index].data[0].isComputed = true
-        userStore.currentCampaignShared.trackers[index].data[0].computeKey = computeKey
-    }
-}
-
-/**
- * Mark a field as manual (not computed)
- * @param {string} index Index of field (format: "colIndex" or "colIndex-rowIndex")
- */
-function handleMarkFieldAsManual(index) {
-    if (typeof index === 'string' && index.includes('-')) {
-        const [colIndex, rowIndex] = index.split('-').map(Number)
-        userStore.currentCampaignShared.trackers[colIndex].data[rowIndex].isComputed = false
-        delete userStore.currentCampaignShared.trackers[colIndex].data[rowIndex].computeKey
-    } else {
-        userStore.currentCampaignShared.trackers[index].data[0].isComputed = false
-        delete userStore.currentCampaignShared.trackers[index].data[0].computeKey
-    }
-}
-
-/**
- * Define or update a calculator function for the campaign
- * @param {string} calculatorKey Key to store calculator under
- * @param {Function} calculatorFn Function to execute for calculation
- */
-function setCalculator(calculatorKey, calculatorFn) {
-    if (!userStore.currentCampaignShared.calculators) {
-        userStore.currentCampaignShared.calculators = {}
-    }
-    userStore.currentCampaignShared.calculators[calculatorKey] = calculatorFn
-}
-
-/**
- * Remove a calculator function from the campaign
- * @param {string} calculatorKey Key of calculator to remove
- */
-function removeCalculator(calculatorKey) {
-    if (userStore.currentCampaignShared.calculators) {
-        delete userStore.currentCampaignShared.calculators[calculatorKey]
-    }
-}
-
-/**
- * Apply calculator configuration to a tracker field
- * @param {string} index Index of field (format: "colIndex" or "colIndex-rowIndex")
- * @param {object} config Configuration object with isComputed, computeType, computeKey, etc.
- */
-function handleSetCalculatorConfig(index, config) {
-    if (typeof index === 'string' && index.includes('-')) {
-        const [colIndex, rowIndex] = index.split('-').map(Number)
-        const field = userStore.currentCampaignShared.trackers[colIndex].data[rowIndex]
-        Object.assign(field, config)
-    } else {
-        const field = userStore.currentCampaignShared.trackers[index].data[0]
-        Object.assign(field, config)
-    }
-}
-
-/**
- * Handle tracker reordering via drag-and-drop
- * @param {array} newOrder New order of tracker columns
- */
-function handleReorderTrackers(newOrder) {
-    userStore.currentCampaignShared.trackers = newOrder
-}
-
 </script>
 
 <template>
@@ -186,14 +100,11 @@ function handleReorderTrackers(newOrder) {
     <GenericTracker 
       :trackers="userStore.currentCampaignShared.trackers" 
       :isEdit="true"
-      :playerState="getCampaignPlayerState()"
       @split-column="handleSplitColumn"
       @combine-column="handleCombineColumn"
       @remove-tracker="handleRemoveTracker"
       @add-tracker="handleAddTracker"
       @rename-tracker="handleRenameTracker"
-      @set-calculator-config="handleSetCalculatorConfig"
-      @reorder-trackers="handleReorderTrackers"
     ></GenericTracker>
   </div>
 </template>

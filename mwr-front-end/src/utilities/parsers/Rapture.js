@@ -472,15 +472,10 @@ export default {
         }
         
         // Core
-        obj['core'] = state.trackers ? {...state.trackers} : {}
-        // Safely handle trackers if they exist and are in array format
-        if(userStore.currentCampaignShared?.trackers && Array.isArray(userStore.currentCampaignShared.trackers)){
-            for(let column of userStore.currentCampaignShared.trackers){
-                for(let field of column.data){
-                    if(!obj['core'][field.name]){
-                        obj['core'][field.name] = field.value || 0;
-                    }
-                }
+        obj['core'] = {...state.coreInfo}
+        for(let tracker in userStore.currentCampaignShared.trackers){
+            if(!obj['core'][tracker]){
+                obj['core'][tracker] = 0;
             }
         }
 

@@ -83,30 +83,7 @@ export function addCampaign(userId, campaignName){
             {'user': userId, 'role': 'Owner'}
         ],
         "shared": {
-            "trackers": [
-                {
-                    "data": [
-                        {
-                            "name": "AC",
-                            "value": "",
-                            "isComputed": true,
-                            "computeType": "property-ref",
-                            "computeKey": "armorsAcVal"
-                        }
-                    ]
-                },
-                {
-                    "data": [
-                        {
-                            "name": "AP",
-                            "value": "",
-                            "isComputed": true,
-                            "computeType": "property-ref",
-                            "computeKey": "armorsApVal"
-                        }
-                    ]
-                }
-            ]
+
         }
     }
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
