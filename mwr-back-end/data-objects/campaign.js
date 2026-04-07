@@ -27,6 +27,13 @@ export function getUserCampaigns(userId){
     });
 }
 
+export function getTemplate(templateId){
+    let strPath = '$[?(@.id == "' + templateId + '")]'
+    return client.json.get('campaignTemplates', {
+        path: strPath
+    });
+}
+
 export function addCampaignUserAccess(userId, campaignId){
     client.json.ARRAPPEND('campaigns', '$[?(@.id == "' + campaignId + '")].accessableBy', {'user': userId, 'role': 'Read'}).then(result => {
         
@@ -89,6 +96,32 @@ export function addCampaign(userId, campaignName){
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
 
+export async function addCampaignFromTemplate(userId, campaignName, templateId){
+    let id = "";
+    let hasCollision = false;
+    do{
+        id = 'camp' + Math.random().toString(16).slice(4);
+        const res = await getCampaign(id);
+        hasCollision = res.length > 0;
+    }while(hasCollision);
+
+
+    let blankCampaign = {
+        "id": id,
+        "name": campaignName,
+        "sheets": [],
+        "accessableBy": [
+            {'user': userId, 'role': 'Owner'}
+        ],
+        "shared": {
+
+        }
+    }
+    const template = await getTemplate(templateId);
+    blankCampaign['shared'] = template[0].data
+
+    client.json.ARRAPPEND('campaigns', '$', blankCampaign)
+}
 
 export function updateCampaignShared(campaignId, sharedState) {
     console.log(campaignId, sharedState)

@@ -4,7 +4,7 @@ import { Server } from 'socket.io'
 import { getSheet, getUserSheets, updateSheet, updateBackstory, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, editItem, addItem } from './constant.js'
-import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName} from './data-objects/campaign.js'
+import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName, addCampaignFromTemplate} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
 
@@ -156,6 +156,12 @@ io.on('connection', (socket) => {
     getUserCampaigns(userId).then(campaigns => {
       socket.emit("returnCampaigns", campaigns)
     })
+  })
+
+  socket.on('createCampaignFromTemplate', async (userId, campaignId, templateId) => {
+    await addCampaignFromTemplate(userId, campaignId, templateId);
+    const campaigns = await getUserCampaigns(userId);
+    socket.emit("returnCampaigns", campaigns);
   })
 
   socket.on("addUserAccess", (userId, sheetId) => {
