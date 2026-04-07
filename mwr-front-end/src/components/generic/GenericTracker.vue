@@ -1,6 +1,6 @@
 <script setup>
 import { VueDraggable } from 'vue-draggable-plus';
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 
     
 const props = defineProps([
@@ -15,21 +15,6 @@ const emit = defineEmits([
     'add-tracker',
     'rename-tracker'
 ])
-
-// Create a local mutable copy of trackers for dragging
-const localTrackers = ref(props.trackers || [])
-
-// Watch for prop changes and sync local copy
-watch(() => props.trackers, (newTrackers) => {
-    localTrackers.value = newTrackers || []
-}, { deep: true })
-
-// Emit reorder event when local trackers change via drag
-watch(() => localTrackers.value, (newOrder) => {
-    if (newOrder !== props.trackers) {
-        emit('reorder-trackers', newOrder)
-    }
-}, { deep: false })
 
 const editingIndex = ref(null)
 const editValue = ref('')
@@ -80,8 +65,8 @@ function handleKeydown(e, index) {
 
 <template>
   <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
-    <VueDraggable v-model="localTrackers" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
-            <div v-for="(column, index) in localTrackers" :key="column" class="relative group">
+    <VueDraggable v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
+            <div v-for="(column, index) in props.trackers" :key="column" class="relative group">
                 <template v-if="column.data.length === 1">
                     <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
                         <span 

@@ -2,10 +2,12 @@
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import { computed } from 'vue';
+import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '../../../../../stores/parser';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const constantStore = useConstantStore();
 const parserStore = useParserStore();
 
 /**
@@ -173,6 +175,57 @@ input {
     height: 1.8em;
     margin: 0px 10px 0px 5px;
     background-color: var(--color-background);
+}
+
+.tabCol {
+    display: flex;
+    width: calc(100% / 7);
+}
+
+.crit {
+    font-size: 1.3em;
+    text-align: center;
+}
+
+.crit:not(input), .deathSave {
+    color: var(--color-contrast);
+}
+
+.critCol {
+    width: 10%;
+    margin-left: var(--colMargin);
+}
+
+.tabSubRow {
+    display: flex;
+    text-align: center;
+    align-items: center;
+    height: 1.75em;
+}
+
+.saveThrowText {
+    margin-right: 10px;
+    margin-left: auto;
+}
+
+.saveThrowCol {
+    width: 50%;
+}
+
+.deathSaves {
+    border-radius: var(--colMargin);
+    border: 2px solid var(--color-contrast);
+}
+
+.deathIcon {
+    height: 0.9em;
+    filter: opacity(0.2);
+}
+
+.deathIconActive {
+    height: 0.9em;
+    filter: opacity(1);
+    transition: 0.2s;
 }
 
 </style>
