@@ -36,6 +36,19 @@ export function updateSheet(newSheet){
     })
 }
 
+export function updateBackstory(sheetId, backstoryDelta){
+    let strPath = '$[?(@.id == "' + sheetId + '")].Backstory'
+    return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(backstoryDelta)]).then(res => {
+        if(res == 'OK'){
+            return true;
+        }
+        return false;
+    }).catch(err => {
+        console.log("Update Backstory ERROR: ", sheetId, err.message);
+        return false;
+    })
+}
+
 
 export function addSheet(userId, sheetName) {
     console.log("adding", sheetName);

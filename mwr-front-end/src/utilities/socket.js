@@ -21,17 +21,57 @@ let parserVal = '5u'
 
 var lastUpdateTime = new Date();
 let lastUpdateTimeout = null;
+let backstoryUpdateTimeout = null;
+let isApplyingRemoteUpdate = false;let subscriptionInitialized = false;
+// Helper function to apply only changed fields to parser store
+function applyLazyUpdate(state) {
+    const parser = getParser(parserVal);
+    const newState = parser.render(state, constantStore, userStore);
+    
+    // Check if this is the first load: parserStore is still in initial empty state
+    // If multiple key sections are still empty, do a full patch instead of lazy update
+    const isFirstLoad = (
+        parserStore.weapons.length === 0 &&
+        Object.keys(parserStore.scores).length === 0 &&
+        parserStore.core && Object.keys(parserStore.core).length === 0
+    );
+    
+    if (isFirstLoad) {
+        // First load: patch everything to populate parserStore
+        parserStore.$patch(newState);
+    } else {
+        // Subsequent loads: only patch changes to avoid flicker
+        // Guard: Ensure userStore.currentCampaignShared is at least loaded (parser will handle missing data gracefully)
+        if (!userStore.currentCampaignShared) {
+            console.warn('Skipping parser update: currentCampaignShared not yet loaded');
+            return;
+        }
 
-socket.on("connect", () => {
-    userStore = useUserStore();
-    playerStore = usePlayerStore();
-    parserStore = useParserStore();
-    constantStore = useConstantStore();
+        const changes = parser.diffState(parserStore.$state, newState);
+        if (changes) {
+            parserStore.$patch(changes);
+        }
+    }
+}
 
-    const parser = getParser(parserVal) // e.g., '5e'
-
-    // Detect if changes occurring 
+// Helper function to set up the subscription
+function setupPlayerStoreSubscription() {
+    const parser = getParser(parserVal);
+    
     playerStore.$subscribe((mutation, state) => {
+        // Skip if this is a remote update being applied
+        if (isApplyingRemoteUpdate) return;
+
+        // Handle Backstory mutations: auto-sync with debounce
+        if (mutation.type === 'updateBackstoryLocal') {
+            clearTimeout(backstoryUpdateTimeout);
+            backstoryUpdateTimeout = setTimeout(() => {
+                socket.emit("updateBackstory", state.Backstory, state.id, userStore.username);
+            }, 500);
+            return; // Don't emit full sheet for backstory changes
+        }
+
+        // Handle all other mutations: debounce and emit full sheet
         // Check if there has been a change in the last 250 ms
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet
@@ -53,13 +93,16 @@ socket.on("connect", () => {
           }, 500)
         }
     })
+}
 
-    // userStore.currentCampaignShared.$subscribe((mutation, state) => {
-    //   socket.emit("updateCampaignShared", state, campaignId)
-    // })
-    
+socket.on("connect", () => {
+    userStore = useUserStore();
+    playerStore = usePlayerStore();
+    parserStore = useParserStore();
+    constantStore = useConstantStore();
+
     socket.emit("getConstants");
-
+    // Don't set up subscription yet - wait for sheet data first
 });
 
 socket.on("disconnect", () => {
@@ -143,9 +186,23 @@ socket.on('returnSheet', (data) => {
       playerStore.armorApMod !== data.armorApMod
     )
   ){
-    parserVal = data.parser ? data.parser : '5e';
+    parserVal = data.parser ? data.parser : '5u';
     console.log(parserVal)
+    // Set flag to prevent subscription from re-emitting this remote update
+    isApplyingRemoteUpdate = true;
     playerStore.$patch(data);
+    
+    // Set up subscription AFTER first sheet load, but only once
+    if (!subscriptionInitialized) {
+        subscriptionInitialized = true;
+        setupPlayerStoreSubscription();
+    }
+    
+    Promise.resolve().then(() => {
+      isApplyingRemoteUpdate = false;
+      // Update parser store with rendered data from the newly loaded sheet
+      applyLazyUpdate(data);
+    });
   }
 })
 
@@ -179,4 +236,14 @@ socket.on('returnCampaignShared', (state) => {
       currentCampaignShared: state
     })
   }
+})
+
+socket.on('returnBackstory', (backstoryData) => {
+  // Apply remote backstory update without re-emitting
+  isApplyingRemoteUpdate = true;
+  playerStore.Backstory = backstoryData;
+  // Clear the flag after this microtask completes
+  Promise.resolve().then(() => {
+    isApplyingRemoteUpdate = false;
+  });
 })

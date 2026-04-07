@@ -2,7 +2,7 @@
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import Quill from 'quill'
-import { onMounted, onUnmounted, toRaw, watch } from 'vue';
+import { onMounted, watch } from 'vue';
 var Delta = Quill.import('delta');
 
 
@@ -77,11 +77,8 @@ onMounted(() => {
         if (source === 'user') {
         const canonical = editor.getContents(); // { ops: [...] } plain JSON-ish
 
-        // Optional: tiny debounce if you like
-        suppressWatcher = true;
-        // Store plain JSON ONLY
-        playerStore.Backstory = { ops: canonical.ops };
-        Promise.resolve().then(() => { suppressWatcher = false; });
+        // Store plain JSON ONLY via action (triggers auto-sync)
+        playerStore.updateBackstoryLocal({ ops: canonical.ops });
         }
     } else if (eventName === 'selection-change') {
         const [range, oldRange, source] = args;
@@ -129,16 +126,14 @@ watch(
 );
 
 
+
 </script>
 
 <template>
-    <div id="editor" style="height: 90%;">
-        
+    <div id="editor" style="height: 100%;">
     </div>
 </template>
 
 <style scoped>
-
-
 
 </style>

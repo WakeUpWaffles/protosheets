@@ -275,7 +275,9 @@ function currentWeight(armors) {
  * @return {number} Total attribute bonus 
  */
 function attrCalc(state, userStore, title, score){
-    if(userStore.currentCampaignShared.skillCalc && userStore.currentCampaignShared.skillCalc === 'Proficiency'){
+    if(!userStore.currentCampaignShared?.skillCalc){
+        return 0;
+    }else if(userStore.currentCampaignShared.skillCalc && userStore.currentCampaignShared.skillCalc === 'Proficiency'){
         let modVal = Math.floor((state.scores[title].score/2) - 5);
         let profVal = 0
         if(score === 'P' || score === true){
@@ -518,7 +520,7 @@ export default {
                     if(temp && temp[ability]){
                         for(let subAbility of obj['scores'][score].proficiencies[ability]){
                             let skillScore = subAbility[1]
-                            let val = attrCalc(state, score, skillScore)
+                            let val = attrCalc(state, userStore, score, skillScore)
                             obj['scores'][score].ability[ability + ": " + subAbility[0]] = {
                                 'rawVal': skillScore,
                                 'displayVal': val >= 0 ? "+" + val : val

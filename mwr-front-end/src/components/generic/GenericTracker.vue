@@ -1,6 +1,6 @@
 <script setup>
 import { VueDraggable } from 'vue-draggable-plus';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
     
 const props = defineProps([
