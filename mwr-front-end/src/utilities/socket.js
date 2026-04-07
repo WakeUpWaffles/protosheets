@@ -24,6 +24,37 @@ let lastUpdateTimeout = null;
 let backstoryUpdateTimeout = null;
 let isApplyingRemoteUpdate = false;
 
+// Helper function to apply only changed fields to parser store
+function applyLazyUpdate(state) {
+    // Guard: Ensure userStore.currentCampaignShared is at least loaded (parser will handle missing data gracefully)
+    if (!userStore.currentCampaignShared) {
+        console.warn('Skipping parser update: currentCampaignShared not yet loaded');
+        return;
+    }
+
+    const parser = getParser(parserVal);
+    const newState = parser.render(state, constantStore, userStore);
+    
+    // Check if this is the first load: parserStore is still in initial empty state
+    // If multiple key sections are still empty, do a full patch instead of lazy update
+    const isFirstLoad = (
+        parserStore.weapons.length === 0 &&
+        Object.keys(parserStore.scores).length === 0 &&
+        parserStore.core && Object.keys(parserStore.core).length === 0
+    );
+    
+    if (isFirstLoad) {
+        // First load: patch everything to populate parserStore
+        parserStore.$patch(newState);
+    } else {
+        // Subsequent loads: only patch changes to avoid flicker
+        const changes = parser.diffState(parserStore.$state, newState);
+        if (changes) {
+            parserStore.$patch(changes);
+        }
+    }
+}
+
 socket.on("connect", () => {
     userStore = useUserStore();
     playerStore = usePlayerStore();

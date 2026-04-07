@@ -16,12 +16,14 @@ const props = defineProps([
 ])
 
 // Create const of the # of skill proficiencies to divide into 2 columns when displaying
-let proficienciesLength = Object.keys(parserStore.scores[props.title].ability).length;
+// Safely handle parserStore not being populated yet
+let proficienciesLength = parserStore.scores[props.title]?.ability 
+  ? Object.keys(parserStore.scores[props.title].ability).length 
+  : 0;
 
-watch(() => parserStore.scores[props.title].ability, (newVal, oldVal) => {
-  proficienciesLength = Object.keys(newVal).length;
+watch(() => parserStore.scores[props.title]?.ability, (newVal, oldVal) => {
+  proficienciesLength = newVal ? Object.keys(newVal).length : 0;
 })
-
 /**
  * Update playerStore with value from core stat input.
  * @param {object} event New value to save as core stat value
@@ -70,7 +72,7 @@ function proficiencyChange(){
 </script>
 
 <template>
-  <div class="row centered">
+  <div class="row centered"  v-if="parserStore.scores[title]">
     <div class="mainAttr row">
       <input type="text" class="coreStatScore subheader-2 bold" :disabled="userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked" :value="parserStore.scores[title].scoreVal" @change="updateScore">
       <span class="bold coreStatName">{{ title }}</span>
