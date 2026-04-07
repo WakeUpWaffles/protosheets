@@ -22,16 +22,9 @@ let parserVal = '5u'
 var lastUpdateTime = new Date();
 let lastUpdateTimeout = null;
 let backstoryUpdateTimeout = null;
-let isApplyingRemoteUpdate = false;
-
+let isApplyingRemoteUpdate = false;let subscriptionInitialized = false;
 // Helper function to apply only changed fields to parser store
 function applyLazyUpdate(state) {
-    // Guard: Ensure userStore.currentCampaignShared is at least loaded (parser will handle missing data gracefully)
-    if (!userStore.currentCampaignShared) {
-        console.warn('Skipping parser update: currentCampaignShared not yet loaded');
-        return;
-    }
-
     const parser = getParser(parserVal);
     const newState = parser.render(state, constantStore, userStore);
     
@@ -48,6 +41,12 @@ function applyLazyUpdate(state) {
         parserStore.$patch(newState);
     } else {
         // Subsequent loads: only patch changes to avoid flicker
+        // Guard: Ensure userStore.currentCampaignShared is at least loaded (parser will handle missing data gracefully)
+        if (!userStore.currentCampaignShared) {
+            console.warn('Skipping parser update: currentCampaignShared not yet loaded');
+            return;
+        }
+
         const changes = parser.diffState(parserStore.$state, newState);
         if (changes) {
             parserStore.$patch(changes);
@@ -55,15 +54,10 @@ function applyLazyUpdate(state) {
     }
 }
 
-socket.on("connect", () => {
-    userStore = useUserStore();
-    playerStore = usePlayerStore();
-    parserStore = useParserStore();
-    constantStore = useConstantStore();
-
-    const parser = getParser(parserVal) // e.g., '5e'
-
-    // Detect if changes occurring 
+// Helper function to set up the subscription
+function setupPlayerStoreSubscription() {
+    const parser = getParser(parserVal);
+    
     playerStore.$subscribe((mutation, state) => {
         // Skip if this is a remote update being applied
         if (isApplyingRemoteUpdate) return;
@@ -99,13 +93,16 @@ socket.on("connect", () => {
           }, 500)
         }
     })
+}
 
-    // userStore.currentCampaignShared.$subscribe((mutation, state) => {
-    //   socket.emit("updateCampaignShared", state, campaignId)
-    // })
-    
+socket.on("connect", () => {
+    userStore = useUserStore();
+    playerStore = usePlayerStore();
+    parserStore = useParserStore();
+    constantStore = useConstantStore();
+
     socket.emit("getConstants");
-
+    // Don't set up subscription yet - wait for sheet data first
 });
 
 socket.on("disconnect", () => {
@@ -189,11 +186,18 @@ socket.on('returnSheet', (data) => {
       playerStore.armorApMod !== data.armorApMod
     )
   ){
-    parserVal = data.parser ? data.parser : '5e';
+    parserVal = data.parser ? data.parser : '5u';
     console.log(parserVal)
     // Set flag to prevent subscription from re-emitting this remote update
     isApplyingRemoteUpdate = true;
     playerStore.$patch(data);
+    
+    // Set up subscription AFTER first sheet load, but only once
+    if (!subscriptionInitialized) {
+        subscriptionInitialized = true;
+        setupPlayerStoreSubscription();
+    }
+    
     Promise.resolve().then(() => {
       isApplyingRemoteUpdate = false;
       // Update parser store with rendered data from the newly loaded sheet
