@@ -72,25 +72,56 @@ function attackCalc(state, weapon){
 }
 
 function damageDieCalc(state, weapon){
-    //dice type to roll
-    let val = 0;
-    val += constantStore.getWeapon(weapon.baseWeapon).baseDieRoll;
+    const dieTypes = [4, 6, 8, 10, 12];
+    let result = [];
+    
+    let baseVal = constantStore.getWeapon(weapon.baseWeapon).baseDieRoll;
+    let dieIncreaseVal = constantStore.getMetal(weapon.metal)?.dieIncrease ?? 0;
+    
     if(hasVersatileEnabled(state, weapon)){
-        val += 2;
+        dieIncreaseVal++;
     }
-    return val;
-}
-
-function damageCountCalc(weapon){
-    //number of dice to roll
-    let val = 0;
-    val += constantStore.getWeapon(weapon.baseWeapon).baseDieCount
-    if(weapon.attackType !== 'Ranged'){
-        if(weapon.metal){
-            val += constantStore.getMetal(weapon.metal).dieIncrease
+    
+    let idx = dieTypes.indexOf(baseVal);
+    if(idx === -1) idx = 0; // Fallback if base die not found
+    
+    // Apply each die increase
+    for(let i = 0; i < dieIncreaseVal; i++){
+        idx++;
+        if(idx > 4){ // Exceeded d12, output d12 and cycle back
+            result.push(12);
+            idx = 0;
         }
     }
-    return val;
+    
+    // Output the final die
+    result.push(dieTypes[idx]);
+    
+    return result;
+}
+
+function damageCountCalc(diceList){
+    // compact dice (eg [12, 12, 4] => "2d12+1d4")
+    // Groups dice by type and formats in 5e notation
+    
+    if(!diceList || diceList.length === 0){
+        return "";
+    }
+    
+    // Count occurrences of each die type
+    const diceCounts = {};
+    for(let die of diceList){
+        diceCounts[die] = (diceCounts[die] || 0) + 1;
+    }
+    
+    // Sort die types in descending order (d12, d10, d8, d6, d4)
+    const diceOrder = [12, 10, 8, 6, 4];
+    const sortedDice = diceOrder.filter(die => diceCounts[die]);
+    
+    // Format as "XdY+XdY..."
+    const formatted = sortedDice.map(die => `${diceCounts[die]}d${die}`).join('+');
+    
+    return formatted;
 }
 
 function damageStaticCalc(state, weapon){
@@ -338,8 +369,8 @@ export default {
             //     "metal": weapon.metal
             // }
             tempWeapon['attackVal'] = attackCalc(state, weapon)
-            tempWeapon['damageDieVal'] = damageDieCalc(state, weapon)
-            tempWeapon['damageCountVal'] = damageCountCalc(weapon)
+            tempWeapon['damageDiceVal'] = damageDieCalc(state, weapon)
+            tempWeapon['damageDiceFormattedVal'] = damageCountCalc(tempWeapon['damageDiceVal'])
             tempWeapon['damageStaticVal'] = damageStaticCalc(state, weapon)
             tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
             //tempWeapon['damageTypeNameVal'] = damageTypeNameCalc(weapon)
@@ -542,7 +573,7 @@ export default {
         }
 
         //Abilities
-        obj['abilities'] = [...state.abilities]
+        obj['abilities'] = state.abilities || [];
 
         //console.log(obj);
         return obj;

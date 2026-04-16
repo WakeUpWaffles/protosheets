@@ -10,6 +10,7 @@ const emit = defineEmits([
 const userStore = useUserStore();
 
 let campaignName = '';
+let templateId = '';
 
 /**
  * Emits createCampaign from the modal to create a new campaign entry in the current user's userStore.
@@ -17,7 +18,11 @@ let campaignName = '';
  * Confirm emit caught in HomePage
  */
 function createCampaign(){
-    socket.emit('createCampaign', userStore.username, campaignName);
+    if(templateId){
+        socket.emit('createCampaignFromTemplate', userStore.username, campaignName, templateId)
+    }else{
+        socket.emit('createCampaign', userStore.username, campaignName);
+    }
     emit('confirm');
 }
 
@@ -31,6 +36,12 @@ function createCampaign(){
       content-transition="vfm-fade"
 >
     Campaign Name <input type="text" v-model="campaignName">
+    Template
+    <select v-model="templateId">
+        <option value="" default selected>Blank</option>
+        <option value="5e">5e</option>
+        <option value="5u">5e+</option>
+    </select>
     <button @click="createCampaign()">Confirm</button>
 </VueFinalModal>    
 </template>
