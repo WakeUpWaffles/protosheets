@@ -139,9 +139,11 @@ const useSpellSlot = (spellLevel) => {
 .combatGrid {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
     gap: var(--colMargin);
     padding: var(--colMargin);
-    overflow-y: auto;
+    height: 100%;
+    width: 100%;
 }
 
 .section {
@@ -149,6 +151,7 @@ const useSpellSlot = (spellLevel) => {
     flex-direction: column;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-secondary);
+    overflow-y: auto;
 }
 
 .sectionHeader {
@@ -173,7 +176,6 @@ const useSpellSlot = (spellLevel) => {
     flex-direction: column;
     gap: calc(var(--colMargin) * 0.5);
     overflow-y: auto;
-    max-height: 10em;
 }
 
 .equipmentDisplay,
