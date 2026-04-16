@@ -134,24 +134,49 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                 </div>
             </div>
 
-            <!-- Reactions Section -->
-            <div class="section">
-                <div class="sectionHeader">Reactions</div>
-                <div class="sectionContent">
-                    <div class="itemList">
-                        <template v-for="ability in parserStore.abilities">
-                            <template v-if="hasAbilityTag(ability, 'Reaction')">
-                                <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
-                            </template>
-                        </template>
-                        <template v-for="level in parserStore.spells.knownSpells">
-                            <template v-for="spell in level.spells">
-                                <template v-if="spell['Casting Time'] === 'Reaction'">
-                                    <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
+            <!-- Reactions and Free Actions Section -->
+            <div class="section reactionsRow">
+                <!-- Reactions -->
+                <div class="subSection">
+                    <div class="sectionHeader">Reactions</div>
+                    <div class="sectionContent">
+                        <div class="itemList">
+                            <template v-for="ability in parserStore.abilities">
+                                <template v-if="hasAbilityTag(ability, 'Reaction')">
+                                    <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                                 </template>
                             </template>
-                            
-                        </template>
+                            <template v-for="level in parserStore.spells.knownSpells">
+                                <template v-for="spell in level.spells">
+                                    <template v-if="spell['Casting Time'] === 'Reaction'">
+                                        <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
+                                    </template>
+                                </template>
+                                
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Free Actions -->
+                <div class="subSection">
+                    <div class="sectionHeader">Free Actions</div>
+                    <div class="sectionContent">
+                        <div class="itemList">
+                            <template v-for="ability in parserStore.abilities">
+                                <template v-if="hasAbilityTag(ability, 'Free', 'Free Action')">
+                                    <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
+                                </template>
+                            </template>
+                            <template v-for="level in parserStore.spells.knownSpells">
+                                <template v-for="spell in level.spells">
+                                    <template v-if="spell['Casting Time'] === 'Free'">
+                                        <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
+                                    </template>
+                                </template>
+                                
+                            </template>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -212,6 +237,22 @@ const hasAbilityTag = (ability, ...tagVariants) => {
 .section {
     display: flex;
     flex-direction: column;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-background-secondary);
+    overflow-y: auto;
+}
+
+.reactionsRow {
+    flex-direction: row;
+    overflow-y: visible;
+    gap: var(--colMargin);
+    border: none;
+}
+
+.subSection {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     border: 1px solid var(--color-border);
     background-color: var(--color-background-secondary);
     overflow-y: auto;
