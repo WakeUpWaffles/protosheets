@@ -2,6 +2,8 @@
 import { usePlayerStore } from '@/stores/player';
 import { useParserStore } from '@/stores/parser';
 import { useConstantStore } from '@/stores/constant';
+import { useModal } from 'vue-final-modal';
+import { defineAsyncComponent } from 'vue';
 
 const playerStore = usePlayerStore();
 const parserStore = useParserStore();
@@ -41,23 +43,62 @@ const useSpellSlot = (spellLevel) => {
   }
 };
 
+const openDetailsModal = (ability) => {
+  const abilityDetailsModal = useModal({
+    component: defineAsyncComponent(() => import('../classTab/modals/AbilityDetailsModal.vue')),
+    attrs: {
+      background: 'interactive',
+      'focus-trap': false,
+      'lock-scroll': false,
+      ability: ability,
+      onBeforeUnmount() { destroy() }
+    }
+  })
+  abilityDetailsModal.open();
+};
+
+const openSpellDetailsModal = (spell) => {
+  const spellDetailsModal = useModal({
+    component: defineAsyncComponent(() => import('../spellTab/modals/SpellDetailsModal.vue')),
+    attrs: {
+      background: 'interactive',
+      'focus-trap': false,
+      'lock-scroll': false,
+      spell: spell,
+      onBeforeUnmount() { destroy() }
+    }
+  })
+  spellDetailsModal.open();
+};
+
+const hasAbilityTag = (ability, ...tagVariants) => {
+  if (!ability.tags) return false;
+  const lowerTags = Object.keys(ability.tags).map(tag => tag.toLowerCase());
+  return tagVariants.some(variant => lowerTags.includes(variant.toLowerCase()));
+};
+
 
 </script>
 
 <template>
     <div id="combatTab" class="tab combatGrid">
-        <!-- Attacks Section -->
+        <!-- Column 1: Attacks Section -->
         <div class="section">
             <div class="sectionHeader">Actions</div>
             <div class="sectionContent">
                 <div class="itemList">
-                    <template v-for="equippedWeapon in parserStore.weapons">
-                        <div class="dummyItem">{{equippedWeapon.displayName}} - Attack: {{equippedWeapon.attackVal}} Damage: {{equippedWeapon.damageDiceFormattedVal}}{{ equippedWeapon.damageStaticVal }}</div>
+                    <template v-for="equippedWeapon in parserStore.weapons.filter(w => w.equipped)">
+                        <div class="dummyItem">{{equippedWeapon.displayName}} (Attack: {{equippedWeapon.attackVal}}, Damage: {{equippedWeapon.damageDiceFormattedVal}}{{ equippedWeapon.damageStaticVal }})</div>
+                    </template>
+                    <template v-for="ability in parserStore.abilities">
+                        <template v-if="hasAbilityTag(ability, 'Action')">
+                            <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
+                        </template>
                     </template>
                     <template v-for="level in parserStore.spells.knownSpells">
                         <template v-for="spell in level.spells">
                             <template v-if="spell['Casting Time'] === 'Action'">
-                                <div class="dummyItem">{{spell.name}} ({{level.level}}) </div>
+                                <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                             </template>
                         </template>
                         
@@ -66,57 +107,70 @@ const useSpellSlot = (spellLevel) => {
             </div>
         </div>
 
-        <!-- Class Abilities Section -->
-        <div class="section">
-            <div class="sectionHeader">Reactions</div>
-            <div class="sectionContent">
-                <div class="itemList">
-                    <template v-for="level in parserStore.spells.knownSpells">
-                        <template v-for="spell in level.spells">
-                            <template v-if="spell['Casting Time'] === 'Reaction'">
-                                <div class="dummyItem">{{spell.name}} ({{level.level}}) </div>
+        <!-- Column 2: Reactions and Bonus Actions -->
+        <div class="col2">
+            <!-- Bonus Actions Section -->
+            <div class="section">
+                <div class="sectionHeader">Bonus Actions</div>
+                <div class="sectionContent">
+                    <div class="itemList">
+                        <template v-for="potion in parserStore.Inventory.find(container => container.isMain).items.filter(item => item.name.toLowerCase().includes('potion'))">
+                            <div class="dummyItem">Drink {{ potion.name }}<span @click="consumePotion(potion)" :class="{ flashing: flashingPotions.has(potion.id) }" class="potionCount">({{ potion.count }})</span></div>
+                        </template>
+                        <template v-for="ability in parserStore.abilities">
+                            <template v-if="hasAbilityTag(ability, 'Bonus', 'Bonus Action')">
+                                <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                             </template>
                         </template>
-                        
-                    </template>
+                        <template v-for="level in parserStore.spells.knownSpells">
+                            <template v-for="spell in level.spells">
+                                <template v-if="spell['Casting Time'] === 'Bonus'">
+                                    <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
+                                </template>
+                            </template>
+                            
+                        </template>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Other Spells Section -->
-        <div class="section">
-            <div class="sectionHeader">Bonus Actions</div>
-            <div class="sectionContent">
-                <div class="itemList">
-                    <template v-for="potion in parserStore.Inventory.find(container => container.isMain).items.filter(item => item.name.toLowerCase().includes('potion'))">
-                        <div class="dummyItem">Drink {{ potion.name }}<span @click="consumePotion(potion)" :class="{ flashing: flashingPotions.has(potion.id) }" class="potionCount">({{ potion.count }})</span></div>
-                    </template>
-                    
-                    <template v-for="level in parserStore.spells.knownSpells">
-                        <template v-for="spell in level.spells">
-                            <template v-if="spell['Casting Time'] === 'Bonus'">
-                                <div class="dummyItem">{{spell.name}} ({{level.level}}) </div>
+            <!-- Reactions Section -->
+            <div class="section">
+                <div class="sectionHeader">Reactions</div>
+                <div class="sectionContent">
+                    <div class="itemList">
+                        <template v-for="ability in parserStore.abilities">
+                            <template v-if="hasAbilityTag(ability, 'Reaction')">
+                                <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                             </template>
                         </template>
-                        
-                    </template>
+                        <template v-for="level in parserStore.spells.knownSpells">
+                            <template v-for="spell in level.spells">
+                                <template v-if="spell['Casting Time'] === 'Reaction'">
+                                    <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
+                                </template>
+                            </template>
+                            
+                        </template>
+                    </div>
                 </div>
             </div>
+
         </div>
 
-        <!-- Spell Slots & Save Info Section -->
+        <!-- Column 3: Spell Slots & Save Info -->
         <div class="section">
-            <div class="sectionHeader">Spell Slots & Save Info</div>
+            <div class="sectionHeader">Spell Slots</div>
             <div class="sectionContent">
                 <div class="spellSlotsDisplay">
                     <template v-for="spellLevel in parserStore.spells.knownSpells.filter(level => level.level !== 'Cantrip')">
                         <div class="dummyStat">
-                            <span class="statLabel">{{ spellLevel.level }} Level:</span>
+                            <span class="statLabel">{{ spellLevel.level }}:</span>
                             <span @click="useSpellSlot(spellLevel)" :class="{ flashing: flashingSpells.has(spellLevel.level) }" class="statValue">{{ spellLevel.used }}/{{ spellLevel.slots }}</span>
                         </div>
                     </template>
                     <div class="dummyStat">
-                        <span class="statLabel">Spell Save DC:</span>
+                        <span class="statLabel">DC:</span>
                         <span class="statValue">{{ parserStore.spells.saveDC }}</span>
                     </div>
                 </div>
@@ -138,12 +192,21 @@ const useSpellSlot = (spellLevel) => {
 <style scoped>
 .combatGrid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 0.2fr;
     gap: var(--colMargin);
     padding: var(--colMargin);
     height: 100%;
     width: 100%;
+}
+
+.col2 {
+    display: flex;
+    flex-direction: column;
+    gap: var(--colMargin);
+}
+
+.col2 .section {
+    flex: 1;
 }
 
 .section {
@@ -155,15 +218,15 @@ const useSpellSlot = (spellLevel) => {
 }
 
 .sectionHeader {
-    padding: calc(var(--colMargin) * 0.75);
+    padding: calc(var(--colMargin) * 0.5);
     background-color: var(--color-border);
     font-weight: 500;
-    font-size: 0.95em;
+    font-size: 0.9em;
     color: var(--color-text);
 }
 
 .sectionContent {
-    padding: var(--colMargin);
+    padding: calc(var(--colMargin) * 0.75);
     min-height: 2em;
     flex: 1;
     display: flex;
@@ -174,8 +237,10 @@ const useSpellSlot = (spellLevel) => {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: calc(var(--colMargin) * 0.5);
+    gap: calc(var(--colMargin) * 0.35);
     overflow-y: auto;
+    font-size: 1em;
+    line-height: 1.4;
 }
 
 .equipmentDisplay,
@@ -187,34 +252,37 @@ const useSpellSlot = (spellLevel) => {
 
 .spellSlotsDisplay {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: calc(var(--colMargin) * 0.5);
+    grid-template-columns: 1fr;
+    gap: calc(var(--colMargin) * 0.25);
+    font-size: 1.1em;
+    line-height: 1.4;
 }
 
 .dummyStat {
     display: flex;
-    gap: 0.5em;
+    gap: 0.25em;
     align-items: center;
-    padding: calc(var(--colMargin) * 0.5);
+    padding: calc(var(--colMargin) * 0.35);
     background-color: var(--color-background);
-    font-size: 0.9em;
 }
 
 .statLabel {
     font-weight: 500;
-    min-width: 6.5em;
     text-align: right;
+    font-size: 0.85em;
+    min-width: 2.2em;
 }
 
 .statValue {
     background-color: var(--color-border);
-    padding: 2px 6px;
+    padding: 2px 4px;
     border-radius: 3px;
     font-weight: 600;
-    min-width: 3.5em;
     text-align: center;
     cursor: pointer;
     transition: background-color 0.1s ease;
+    font-size: 0.85em;
+    min-width: 2.5em;
 }
 
 .statValue:hover {
@@ -230,9 +298,18 @@ const useSpellSlot = (spellLevel) => {
 }
 
 .dummyItem {
-    padding: calc(var(--colMargin) * 0.5);
+    padding: calc(var(--colMargin) * 0.35);
     background-color: var(--color-background);
-    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.rowIcon {
+    width: 0.9em;
+    height: 0.9em;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 .dummyEquipment,
