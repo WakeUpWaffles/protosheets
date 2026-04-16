@@ -2,7 +2,7 @@
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
-import { reactive, ref, markRaw, watch} from 'vue';
+import { reactive, ref, markRaw, watch, computed} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal';
@@ -19,21 +19,12 @@ const constantStore = useConstantStore();
 //let spells = reactive(playerStore.Spells);
 //let spellLevels = reactive(playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip"));
 
-let knownSpells = playerStore.Spells.knownSpells.filter(lvl => lvl.spells.length > 0);
-let spellLevels = playerStore.Spells.knownSpells.filter((spellCat) => spellCat.level != "cantrip")
-watch(
-    () => playerStore.Spells,
-    (newVal, oldVal) => {
-        if(newVal.knownSpells){
-            knownSpells = newVal.knownSpells.filter(lvl => lvl.spells.length > 0)
-            spellLevels = newVal.knownSpells.filter(spellCat => spellCat.level != "cantrip");
-        }else{
-            knownSpells = []
-            spellLevels = []
-        }
-    },
-    {deep: true}
-)
+const knownSpells = computed(() => 
+    playerStore.Spells.knownSpells?.filter(lvl => lvl.spells.length > 0) || []
+);
+const spellLevels = computed(() => 
+    playerStore.Spells.knownSpells?.filter((spellCat) => spellCat.level != "cantrip") || []
+);
 
 
 

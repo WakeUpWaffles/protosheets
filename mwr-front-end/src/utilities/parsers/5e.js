@@ -446,7 +446,8 @@ export default {
             }
         }
 
-
+        //Abilities
+        obj['abilities'] = state.abilities || [];
 
 
 
