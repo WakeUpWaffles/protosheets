@@ -114,12 +114,12 @@ socket.on("reconnect", () => {
 })
 
 socket.on('loginValid', (userValue, sheetValue) => {
+  // SessionId is now in httpOnly cookie (not accessible to JavaScript)
   localStorage.setItem("username", userValue.username);
-  localStorage.setItem("sessionId", userValue.private.sessionId);
   const accessSheets = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
   userStore.$patch({
     username: userValue.username,
-    sessionId: userValue.private.sessionId,
+    sessionId: userValue.username, // Store username as placeholder, not actual sessionId
     attemptedLogins: 0,
     sheets: accessSheets
   })
@@ -128,7 +128,6 @@ socket.on('loginValid', (userValue, sheetValue) => {
 
 socket.on('loginInvalid', (username) => {
   localStorage.setItem("username", '');
-  localStorage.setItem("sessionId", '');
   userStore.$patch({
     username: '',
     sessionId: ''
@@ -139,7 +138,6 @@ socket.on('loginInvalid', (username) => {
 
 socket.on('loginSessionInvalid', (username) => {
   localStorage.setItem("username", '');
-  localStorage.setItem("sessionId", '');
   userStore.$patch({
     username: '',
     sessionId: ''

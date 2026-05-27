@@ -50,13 +50,11 @@ function login(){
 }
 
 /**
- * Logs out the user. Sets local storage to blank values and emits logout to socket.js
- * Sets userStore to blank values.
+ * Logs out the user. Clears localStorage username and resets userStore.
+ * SessionId is cleared via httpOnly cookie expiration on backend.
  */
 function logout(){
   localStorage.setItem("username", "");
-  localStorage.setItem("sessionId", "");
-  socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
   userStore.$patch({
       username: '',
       sessionId: '',
@@ -75,6 +73,8 @@ function logout(){
       gearItemMove: '',
       gearItemList: []
   })
+  // Emit logout event (backend will handle cookie cleanup)
+  socket.emit("logout");
   getToast().clear();
 }
 
