@@ -126,14 +126,45 @@ socket.on('loginValid', (userValue, sheetValue) => {
   
 });
 
-socket.on('loginInvalid', (username) => {
+socket.on('loginInvalid', (data) => {
   localStorage.setItem("username", '');
   userStore.$patch({
     username: '',
     sessionId: ''
   })
-  console.log('Login Invalid for ' + username)
-  userStore.attemptedLogins++
+  // Handle both old string format and new object format
+  const message = typeof data === 'string' ? `Login Invalid for ${data}` : data.message;
+  const remaining = typeof data === 'object' ? data.remaining : undefined;
+  
+  console.log(`❌ ${message}`);
+  if (remaining !== undefined) {
+    console.warn(`⚠️ Remaining attempts: ${remaining}`);
+    getToast().error(`${message} (${remaining} attempts remaining)`);
+  } else {
+    getToast().error(message);
+  }
+  userStore.attemptedLogins++;
+});
+
+socket.on('loginRateLimited', (data) => {
+  localStorage.setItem("username", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.warn(`🚫 Rate limit exceeded: ${data.message}`);
+  getToast().error(`Rate limit exceeded. Please try again in ${data.retryAfter} minutes.`);
+  userStore.attemptedLogins = data.remaining;
+});
+
+socket.on('loginLocked', (data) => {
+  localStorage.setItem("username", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.error(`🔒 Account locked: ${data.message}`);
+  getToast().error(`Account locked due to too many failed attempts. Try again in ${data.retryAfter} minutes.`);
 });
 
 socket.on('loginSessionInvalid', (username) => {
@@ -144,8 +175,18 @@ socket.on('loginSessionInvalid', (username) => {
   })
 });
 
-socket.on('isChangePasswordSuccess', (isSuccess) => {
-  userStore.flags.passwordChangeSuccessful = isSuccess;
+socket.on('isChangePasswordSuccess', (result) => {
+  // Handle new response format from backend: { success, error, requirements }
+  if (typeof result === 'object' && result !== null) {
+    userStore.flags.passwordChangeSuccessful = result.success;
+    userStore.flags.passwordChangeError = result.error || null;
+    userStore.flags.passwordChangeRequirements = result.requirements || {};
+  } else {
+    // Fallback for boolean response
+    userStore.flags.passwordChangeSuccessful = result;
+    userStore.flags.passwordChangeError = null;
+    userStore.flags.passwordChangeRequirements = {};
+  }
 })
 
 socket.on('updateSheetList', (sheetValue) => {

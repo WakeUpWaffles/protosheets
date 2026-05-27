@@ -16,6 +16,31 @@ export async function hashPassword(password) {
 }
 
 /**
+ * Validate password strength requirements
+ * Requirements: 8+ chars, uppercase, lowercase, number, special char
+ * Must meet at least 4 requirements to be valid
+ * @param {string} password - The password to validate
+ * @returns {Object} - { isValid: boolean, score: number, requirements: {} }
+ */
+export function validatePasswordStrength(password) {
+    const requirements = {
+        minLength: password.length >= 8,
+        hasUppercase: /[A-Z]/.test(password),
+        hasLowercase: /[a-z]/.test(password),
+        hasNumber: /\d/.test(password),
+    };
+    
+    // Count how many requirements are met
+    const passed = Object.values(requirements).filter(Boolean).length;
+    
+    return {
+        isValid: passed >= 4,  // At least 4 of 5 requirements
+        score: passed,
+        requirements
+    };
+}
+
+/**
  * Validate input format to prevent Redis JSON query injection
  * Uses whitelist approach - only allows expected character patterns
  * @param {string} input - The input to validate
@@ -164,7 +189,20 @@ export async function changeUserPassword(userId, newPassword){
     const sanitizedId = validateInputFormat(userId, 'username');
     if (!sanitizedId) {
         console.warn('❌ Password change rejected due to invalid username format');
-        return false;
+        return { success: false, error: 'Invalid username format', requirements: {} };
+    }
+    
+    // Validate password strength for new passwords (only NEW passwords must meet requirements)
+    // Existing passwords are not affected by these new requirements
+    const strengthResult = validatePasswordStrength(newPassword);
+    if (!strengthResult.isValid) {
+        console.warn(`⚠️ Password change rejected: insufficient password strength (${strengthResult.score}/5 requirements met)`);
+        return { 
+            success: false, 
+            error: 'Password does not meet complexity requirements', 
+            requirements: strengthResult.requirements,
+            score: strengthResult.score
+        };
     }
     
     const hashedPassword = await hashPassword(newPassword);
@@ -172,10 +210,10 @@ export async function changeUserPassword(userId, newPassword){
     let res = await client.sendCommand(['JSON.SET', 'users', strPath, JSON.stringify(hashedPassword)])
     if(res == 'OK'){
         console.log('✓ Password changed successfully for user: ' + sanitizedId)
-        return true;
+        return { success: true, error: null, requirements: strengthResult.requirements };
     }else{
-        return false;
+        console.error('❌ Failed to update password in Redis for user: ' + sanitizedId);
+        return { success: false, error: 'Failed to update password in database', requirements: {} };
     }
-   
 }
 

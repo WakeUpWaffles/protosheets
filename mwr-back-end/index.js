@@ -72,6 +72,62 @@ setInterval(() => {
   }
 }, 30 * 60 * 1000);  // Run every 30 minutes
 
+// Rate limiting for login attempts
+const MAX_LOGIN_ATTEMPTS = 5;
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;  // 15 minutes
+
+// Map to track login attempts: IP -> [{ timestamp, success }]
+const loginAttempts = new Map();
+
+// Helper function to get client IP address
+function getClientIp(socket) {
+  return socket.request.connection.remoteAddress || 
+         socket.request.headers['x-forwarded-for']?.split(',')[0].trim() ||
+         'unknown';
+}
+
+// Check if IP is rate limited
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const attempts = loginAttempts.get(ip) || [];
+  
+  // Remove old attempts outside the window
+  const recentAttempts = attempts.filter(attempt => attempt.timestamp > now - RATE_LIMIT_WINDOW_MS);
+  
+  // Count failed attempts
+  const failedAttempts = recentAttempts.filter(attempt => !attempt.success).length;
+  
+  if (failedAttempts >= MAX_LOGIN_ATTEMPTS) {
+    return false;  // Rate limited
+  }
+  
+  return true;  // Not rate limited
+}
+
+// Record a login attempt
+function recordLoginAttempt(ip, success = false) {
+  const now = Date.now();
+  const attempts = loginAttempts.get(ip) || [];
+  
+  // Remove old attempts outside the window
+  const recentAttempts = attempts.filter(attempt => attempt.timestamp > now - RATE_LIMIT_WINDOW_MS);
+  
+  // Add new attempt
+  recentAttempts.push({ timestamp: now, success });
+  loginAttempts.set(ip, recentAttempts);
+}
+
+// Get remaining attempts before lockout
+function getRemainingAttempts(ip) {
+  const now = Date.now();
+  const attempts = loginAttempts.get(ip) || [];
+  
+  const recentAttempts = attempts.filter(attempt => attempt.timestamp > now - RATE_LIMIT_WINDOW_MS);
+  const failedAttempts = recentAttempts.filter(attempt => !attempt.success).length;
+  
+  return Math.max(0, MAX_LOGIN_ATTEMPTS - failedAttempts);
+}
+
 io.on('connection', (socket) => {
   socket.on("checkSessionId", (username) => {
     // Get sessionId from server-side session store (keyed by username, survives page refresh)
@@ -106,8 +162,26 @@ io.on('connection', (socket) => {
   });
 
   socket.on("login", (username, password) => {
+    const clientIp = getClientIp(socket);
+    
+    // Check rate limiting
+    if (!checkRateLimit(clientIp)) {
+      const remaining = getRemainingAttempts(clientIp);
+      socket.emit("loginRateLimited", {
+        message: `Too many login attempts. Please try again in 15 minutes.`,
+        remaining: remaining,
+        retryAfter: 15
+      });
+      console.warn(`⚠️ Rate limit exceeded for IP: ${clientIp}`);
+      recordLoginAttempt(clientIp, false);
+      return;
+    }
+    
     validateUser(username, password).then(userInfo => {
       if(userInfo !== null){
+        // Success - record successful attempt
+        recordLoginAttempt(clientIp, true);
+        
         // Store session server-side (not exposed to client)
         const sessionId = userInfo.private.sessionId;
         socket.sessionId = sessionId;
@@ -124,7 +198,25 @@ io.on('connection', (socket) => {
           })
         });
       }else{
-        socket.emit("loginInvalid", username);
+        // Failed attempt - record it
+        recordLoginAttempt(clientIp, false);
+        const remaining = getRemainingAttempts(clientIp);
+        
+        socket.emit("loginInvalid", {
+          message: "Invalid username or password",
+          username: username,
+          remaining: remaining
+        });
+        
+        if (remaining === 0) {
+          console.warn(`⚠️ Account lockout threshold reached for IP: ${clientIp}`);
+          socket.emit("loginLocked", {
+            message: "Account temporarily locked due to too many failed attempts. Please try again in 15 minutes.",
+            retryAfter: 15
+          });
+        } else if (remaining <= 2) {
+          console.warn(`⚠️ Warning: ${remaining} login attempts remaining for IP: ${clientIp}`);
+        }
       }
     }).catch(err => {
       console.log('Error checking login', err.message)
@@ -132,12 +224,40 @@ io.on('connection', (socket) => {
     
   })
 
-  socket.on("changePassword", (username, oldPassword, newPassword) => {
-    validateUser(username, oldPassword).then(userInfo => {
-      if(userInfo !== null){
-        socket.emit('isChangePasswordSuccess', changeUserPassword(username, newPassword))
+  socket.on("changePassword", async (username, oldPassword, newPassword) => {
+    // Validate old password first
+    const userInfo = await validateUser(username, oldPassword);
+    if(userInfo === null){
+      socket.emit('isChangePasswordSuccess', { 
+        success: false, 
+        error: 'Invalid password',
+        requirements: {} 
+      });
+      return;
+    }
+    
+    // Validate and update password
+    const result = await changeUserPassword(username, newPassword);
+    
+    if (result.success) {
+      // Vulnerability 9 Fix: Invalidate old session and create new one
+      // User has just authenticated (proved old password), so they get a new session
+      clearSession(username);
+      console.log(`🔐 Old session invalidated for user ${username} due to password change`);
+      
+      // Create a new session immediately so user stays logged in
+      // Get fresh user info with new sessionId
+      const freshUserInfo = await validateUser(username, newPassword);
+      if (freshUserInfo !== null) {
+        const newSessionId = freshUserInfo.private.sessionId;
+        socket.sessionId = newSessionId;
+        socket.username = username;
+        storeSession(username, newSessionId, socket.id);
+        console.log(`✅ New session created for user ${username} after password change`);
       }
-    })
+    }
+    
+    socket.emit('isChangePasswordSuccess', result);
   })
 
   socket.on("connectToSheet", async (userId, oldSheetId, sheetId) => {
