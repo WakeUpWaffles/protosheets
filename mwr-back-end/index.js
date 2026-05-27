@@ -14,8 +14,6 @@ const io = new Server(httpServer, {
     origin: [
       "http://localhost:5173",
       "https://localhost:5173",
-      "http://protosheets.com",
-      "http://www.protosheets.com",
       "https://protosheets.com",
       "https://www.protosheets.com",
     ]
@@ -75,7 +73,7 @@ io.on('connection', (socket) => {
       await socket.leave(oldSheetId);
       socket.emit("clearSheet");
     }
-    let user = validateSession(userId, sessionId)
+    let user = await validateSession(userId, sessionId)
     if(user !== null){
       socket.join(sheetId);
       getSheet(userId, sheetId).then(sheetInfo => {
@@ -87,12 +85,12 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on("connectToCampaign", (userId, sessionId, oldCampaignId, campaignId) => {
+  socket.on("connectToCampaign", async (userId, sessionId, oldCampaignId, campaignId) => {
     if(oldCampaignId !== ""){
       socket.leave(oldCampaignId);
       socket.emit("clearSheet");
     }
-    let user = validateSession(userId, sessionId)
+    let user = await validateSession(userId, sessionId)
     if(user !== null){
       socket.join(campaignId);
       getCampaignByName(campaignId).then(campaignInfo => {
@@ -103,8 +101,8 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on("getSheet", (userId, sessionId, sheetId) => {
-    let user = validateSession(userId, sessionId)
+  socket.on("getSheet", async (userId, sessionId, sheetId) => {
+    let user = await validateSession(userId, sessionId)
     if(user !== null){
       getSheet(userId, sheetId).then(sheetInfo => {
         socket.emit("returnSheet", sheetInfo[0]);
