@@ -135,14 +135,23 @@ socket.on('loginInvalid', (data) => {
   // Handle both old string format and new object format
   const message = typeof data === 'string' ? `Login Invalid for ${data}` : data.message;
   const remaining = typeof data === 'object' ? data.remaining : undefined;
+  const accountAttemptsRemaining = typeof data === 'object' ? data.accountAttemptsRemaining : undefined;
   
   console.log(`❌ ${message}`);
-  if (remaining !== undefined) {
-    console.warn(`⚠️ Remaining attempts: ${remaining}`);
-    getToast().error(`${message} (${remaining} attempts remaining)`);
-  } else {
-    getToast().error(message);
+  
+  // Build detailed feedback message
+  let feedbackMessage = message;
+  if (accountAttemptsRemaining !== undefined && accountAttemptsRemaining > 0) {
+    // Topic #11: Show account lockout warning
+    feedbackMessage += ` (Account will be locked after ${accountAttemptsRemaining} more failed attempt${accountAttemptsRemaining === 1 ? '' : 's'})`;
   }
+  
+  if (remaining !== undefined) {
+    console.warn(`⚠️ IP Rate Limit - Remaining attempts: ${remaining}`);
+    feedbackMessage += ` [${remaining} IP attempts]`;
+  }
+  
+  getToast().error(feedbackMessage);
   userStore.attemptedLogins++;
 });
 
@@ -165,6 +174,19 @@ socket.on('loginLocked', (data) => {
   })
   console.error(`🔒 Account locked: ${data.message}`);
   getToast().error(`Account locked due to too many failed attempts. Try again in ${data.retryAfter} minutes.`);
+});
+
+// Topic #11: Account Lockout Handler
+socket.on('accountLocked', (data) => {
+  localStorage.setItem("username", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.error(`🔒 Account locked: ${data.message}`);
+  const retryMessage = data.minutesRemaining ? `Try again in ${data.minutesRemaining} minutes.` : `Try again later.`;
+  getToast().error(`${data.message} ${retryMessage}`);
+  userStore.attemptedLogins = 0;  // Reset login counter since account is now locked
 });
 
 socket.on('loginSessionInvalid', (username) => {

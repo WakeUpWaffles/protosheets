@@ -81,18 +81,9 @@ function clearSession(username) {
   activeSessions.delete(username);
 }
 
-// Clean up stale sessions every 30 minutes (older than 24 hours)
-setInterval(() => {
-  const now = Date.now();
-  const maxSessionAge = 24 * 60 * 60 * 1000;  // 24 hours
-  
-  for (const [username, session] of activeSessions.entries()) {
-    if (now - session.timestamp > maxSessionAge) {
-      clearSession(username);
-      console.log(`Cleaned up stale session for user ${username}`);
-    }
-  }
-}, 30 * 60 * 1000);  // Run every 30 minutes
+// Redis handles automatic session expiration with TTL
+// No manual cleanup needed - Redis automatically deletes expired sessions
+// This is more efficient than polling and doesn't burden the app with cleanup logic
 
 // Rate limiting for login attempts
 const MAX_LOGIN_ATTEMPTS = 5;
@@ -150,6 +141,135 @@ function getRemainingAttempts(ip) {
   return Math.max(0, MAX_LOGIN_ATTEMPTS - failedAttempts);
 }
 
+// ============================================================================
+// ACCOUNT LOCKOUT MECHANISM (Topic #11)
+// Locks accounts after N failed attempts for M minutes
+// Separate from IP-based rate limiting (Topic #4)
+// ============================================================================
+
+const MAX_ACCOUNT_LOCKOUT_ATTEMPTS = 5;
+const ACCOUNT_LOCKOUT_DURATION_MS = 30 * 60 * 1000;  // 30 minutes
+
+// Map to track account lockouts: username -> { failedAttempts, lockedUntil, lastAttempt }
+const accountLockouts = new Map();
+
+/**
+ * Check if an account is currently locked
+ * @param {string} username - The username to check
+ * @returns {Object|null} - Lockout info if locked, null if not locked
+ */
+function checkAccountLockout(username) {
+  const lockout = accountLockouts.get(username);
+  
+  if (!lockout) {
+    return null;  // Not locked
+  }
+  
+  const now = Date.now();
+  
+  // Only check expiration if lockout has actually been activated (lockedUntil > 0)
+  // If lockedUntil is 0, the account has failed attempts but hasn't hit the threshold yet
+  if (lockout.lockedUntil > 0 && now >= lockout.lockedUntil) {
+    accountLockouts.delete(username);
+    console.log(`✓ Account lockout expired for user: ${username}`);
+    return null;  // Not locked anymore
+  }
+  
+  // Return lockout info only if it's actually active (lockedUntil > 0 and not expired)
+  if (lockout.lockedUntil > 0 && now < lockout.lockedUntil) {
+    return lockout;
+  }
+  
+  // Account has failed attempts but no active lockout yet
+  return null;
+}
+
+/**
+ * Record a failed login attempt for an account
+ * Triggers lockout if max attempts exceeded
+ * @param {string} username - The username
+ * @returns {Object} - { isLocked: boolean, failedAttempts: number, lockoutUntil?: number }
+ */
+function recordAccountLockoutAttempt(username) {
+  let lockout = accountLockouts.get(username) || {
+    failedAttempts: 0,
+    lockedUntil: 0,
+    lastAttempt: Date.now()
+  };
+  
+  const now = Date.now();
+  
+  // If previous lockout expired (only if lockout was actually active, i.e., lockedUntil > 0), reset counter
+  if (lockout.lockedUntil > 0 && now >= lockout.lockedUntil) {
+    lockout = {
+      failedAttempts: 0,
+      lockedUntil: 0,
+      lastAttempt: now
+    };
+    console.log(`✓ Previous lockout expired, resetting attempt counter for user: ${username}`);
+  }
+  
+  // Increment failed attempts
+  lockout.failedAttempts++;
+  lockout.lastAttempt = now;
+  
+  // Lock account if threshold exceeded
+  if (lockout.failedAttempts >= MAX_ACCOUNT_LOCKOUT_ATTEMPTS) {
+    lockout.lockedUntil = now + ACCOUNT_LOCKOUT_DURATION_MS;
+    console.warn(`🔒 Account lockout triggered for user: ${username} (${lockout.failedAttempts} failed attempts)`);
+  }
+  
+  accountLockouts.set(username, lockout);
+  console.log(`📊 Account lockout attempt recorded for ${username}: ${lockout.failedAttempts}/${MAX_ACCOUNT_LOCKOUT_ATTEMPTS} attempts (Locked: ${lockout.failedAttempts >= MAX_ACCOUNT_LOCKOUT_ATTEMPTS})`);
+  console.log(`📍 Account lockouts Map size: ${accountLockouts.size}, entries: ${Array.from(accountLockouts.keys()).join(', ')}`);
+  
+  return {
+    isLocked: lockout.failedAttempts >= MAX_ACCOUNT_LOCKOUT_ATTEMPTS,
+    failedAttempts: lockout.failedAttempts,
+    lockoutUntil: lockout.lockedUntil
+  };
+}
+
+/**
+ * Get lockout status for an account
+ * @param {string} username - The username
+ * @returns {Object} - { isLocked: boolean, failedAttempts: number, minutesRemaining: number|null }
+ */
+function getAccountLockoutStatus(username) {
+  const lockout = checkAccountLockout(username);
+  
+  if (!lockout) {
+    console.log(`✓ No lockout found for user: ${username} (Map has ${accountLockouts.size} total lockouts)`);
+    return {
+      isLocked: false,
+      failedAttempts: 0,
+      minutesRemaining: null
+    };
+  }
+  
+  const now = Date.now();
+  const minutesRemaining = Math.ceil((lockout.lockedUntil - now) / 60000);
+  
+  console.warn(`🔒 Lockout ACTIVE for ${username}: ${lockout.failedAttempts}/${MAX_ACCOUNT_LOCKOUT_ATTEMPTS} attempts, ${minutesRemaining} minutes remaining`);
+  
+  return {
+    isLocked: true,
+    failedAttempts: lockout.failedAttempts,
+    minutesRemaining
+  };
+}
+
+/**
+ * Clear lockout for an account (on successful login or admin action)
+ * @param {string} username - The username
+ */
+function clearAccountLockout(username) {
+  if (accountLockouts.has(username)) {
+    accountLockouts.delete(username);
+    console.log(`✓ Account lockout cleared for user: ${username}`);
+  }
+}
+
 io.on('connection', (socket) => {
   socket.on("checkSessionId", (username) => {
     const clientIp = getClientIp(socket);
@@ -193,10 +313,30 @@ io.on('connection', (socket) => {
   });
 
   socket.on("login", (username, password) => {
+    // Trim and validate username FIRST to ensure consistent lockout tracking
+    const trimmedUsername = (username || '').trim();
+    if (!trimmedUsername) {
+      return;  // Invalid username
+    }
+    
     const clientIp = getClientIp(socket);
     const userAgent = socket.request.headers['user-agent'] || 'unknown';
     
-    // Check rate limiting
+    // Check account lockout FIRST (Topic #11)
+    // This prevents checking password for locked accounts
+    const lockoutStatus = getAccountLockoutStatus(trimmedUsername);
+    if (lockoutStatus.isLocked) {
+      socket.emit("accountLocked", {
+        message: `Account temporarily locked due to too many failed login attempts.`,
+        username: trimmedUsername,
+        minutesRemaining: lockoutStatus.minutesRemaining,
+        retryAfter: lockoutStatus.minutesRemaining
+      });
+      console.warn(`🔒 Login attempt on locked account: ${trimmedUsername} (${lockoutStatus.minutesRemaining} minutes remaining)`);
+      return;
+    }
+    
+    // Check rate limiting (by IP) (Topic #4)
     if (!checkRateLimit(clientIp)) {
       const remaining = getRemainingAttempts(clientIp);
       socket.emit("loginRateLimited", {
@@ -209,18 +349,20 @@ io.on('connection', (socket) => {
       return;
     }
     
-    validateUser(username, password, clientIp, userAgent).then(userInfo => {
+    validateUser(trimmedUsername, password, clientIp, userAgent).then(async userInfo => {
       if(userInfo !== null){
-        // Success - record successful attempt
+        // Success - record successful attempt and clear any lockout
         recordLoginAttempt(clientIp, true);
+        clearAccountLockout(trimmedUsername);  // Topic #11: Clear account lockout on successful login
+        console.log(`✓ Login successful for user: ${trimmedUsername} (account lockout cleared)`);
         
         // Store session server-side (not exposed to client)
         const sessionId = userInfo.private.sessionId;
         socket.sessionId = sessionId;
-        socket.username = username;
-        storeSession(username, sessionId, socket.id, clientIp, userAgent);
+        socket.username = trimmedUsername;
+        storeSession(trimmedUsername, sessionId, socket.id, clientIp, userAgent);
         
-        getUserSheets(username).then(userSheets => {
+        getUserSheets(trimmedUsername).then(userSheets => {
           // Send userInfo but remove sessionId from the response (it's server-side only)
           const userInfoWithoutPassword = { ...userInfo };
           delete userInfoWithoutPassword.private.sessionId;
@@ -230,24 +372,41 @@ io.on('connection', (socket) => {
           })
         });
       }else{
-        // Failed attempt - record it
+        // Failed attempt - record it and check account lockout
         recordLoginAttempt(clientIp, false);
         const remaining = getRemainingAttempts(clientIp);
         
-        socket.emit("loginInvalid", {
-          message: "Invalid username or password",
-          username: username,
-          remaining: remaining
-        });
+        // Topic #11: Record account lockout attempt
+        const lockoutResult = recordAccountLockoutAttempt(trimmedUsername);
+        const attemptsRemaining = MAX_ACCOUNT_LOCKOUT_ATTEMPTS - lockoutResult.failedAttempts;
         
-        if (remaining === 0) {
-          console.warn(`⚠️ Account lockout threshold reached for IP: ${clientIp}`);
-          socket.emit("loginLocked", {
-            message: "Account temporarily locked due to too many failed attempts. Please try again in 15 minutes.",
-            retryAfter: 15
+        if (lockoutResult.isLocked) {
+          // Account just got locked
+          console.warn(`🔒 Account locked due to too many failed attempts: ${trimmedUsername}`);
+          socket.emit("accountLocked", {
+            message: `Account locked due to too many failed login attempts. Please try again in 30 minutes.`,
+            username: trimmedUsername,
+            minutesRemaining: 30,
+            retryAfter: 30
           });
-        } else if (remaining <= 2) {
-          console.warn(`⚠️ Warning: ${remaining} login attempts remaining for IP: ${clientIp}`);
+        } else {
+          // Account still has attempts left
+          socket.emit("loginInvalid", {
+            message: "Invalid username or password",
+            username: trimmedUsername,
+            remaining: remaining,
+            accountAttemptsRemaining: Math.max(0, attemptsRemaining)
+          });
+          
+          if (attemptsRemaining === 0) {
+            console.warn(`⚠️ WARNING: Next failed attempt will lock account ${trimmedUsername}`);
+          } else if (attemptsRemaining <= 2) {
+            console.warn(`⚠️ Warning: ${attemptsRemaining} account login attempts remaining for user: ${trimmedUsername}`);
+          }
+          
+          if (remaining === 0) {
+            console.warn(`⚠️ IP rate limit threshold reached for IP: ${clientIp}`);
+          }
         }
       }
     }).catch(err => {
@@ -274,6 +433,10 @@ io.on('connection', (socket) => {
     if (result.success) {
       const clientIp = getClientIp(socket);
       const userAgent = socket.request.headers['user-agent'] || 'unknown';
+      
+      // Topic #11: Clear account lockout when user successfully authenticates
+      clearAccountLockout(username);
+      console.log(`✓ Account lockout cleared for user ${username} (successful password change)`);
       
       // Vulnerability 9 Fix: Invalidate old session and create new one
       // User has just authenticated (proved old password), so they get a new session

@@ -68,17 +68,25 @@ function validateInputFormat(input, type = 'username') {
     return input;
 }
 
-function generateSessionId(username, clientIp = null, userAgent = null){
+async function generateSessionId(username, clientIp = null, userAgent = null){
+    const sessionId = crypto.randomUUID();
+    const sessionTTL = 12 * 60 * 60;  // 12 hours in seconds
+    
     let session = {
         username: username,
-        id: crypto.randomUUID(),
+        id: sessionId,
         clientIp: clientIp,  // Session fixation protection: bind to client IP
         userAgent: userAgent,  // Session fixation protection: bind to user-agent
-        expiration: Date.now() + 43200000
+        createdAt: Date.now(),
+        ttl: sessionTTL
     };
-    // sessions.push(session);
-    client.json.ARRAPPEND('sessions', '$', session);
-    return session.id;
+    
+    // Store session in Redis with automatic TTL expiration
+    // Redis will automatically delete this key after 12 hours
+    const sessionKey = `session:${sessionId}`;
+    await client.setEx(sessionKey, sessionTTL, JSON.stringify(session));
+    
+    return sessionId;
 }
 
 export async function validateSession(username, sessionId, clientIp = null, userAgent = null){
@@ -91,16 +99,29 @@ export async function validateSession(username, sessionId, clientIp = null, user
         return null;
     }
     
-    //let session = sessions.find(sess => sess.username === username && sess.id === sessionId);
-    let strPath = '$[?(@.username == "' + sanitizedUsername + '"&&@.id == "' + sanitizedSessionId + '")]'
-    let session = await client.json.get('sessions', {
-        path: strPath
-    })
-    if(session.length === 0){
+    // Retrieve session from Redis using key-based lookup (more efficient than JSON path)
+    const sessionKey = `session:${sanitizedSessionId}`;
+    const sessionData = await client.get(sessionKey);
+    
+    if (!sessionData) {
+        // Session not found or expired (Redis TTL already cleaned it up)
+        console.log(`⚠️ Session not found or expired for sessionId: ${sanitizedSessionId}`);
         return null;
     }
     
-    const sess = session[session.length - 1];
+    let sess;
+    try {
+        sess = JSON.parse(sessionData);
+    } catch (err) {
+        console.error('❌ Error parsing session data from Redis:', err);
+        return null;
+    }
+    
+    // Verify username matches
+    if (sess.username !== sanitizedUsername) {
+        console.warn(`❌ Session username mismatch: expected ${sanitizedUsername}, got ${sess.username}`);
+        return null;
+    }
     
     // Session fixation protection: Validate IP and user-agent match
     if (clientIp && userAgent) {
@@ -114,18 +135,27 @@ export async function validateSession(username, sessionId, clientIp = null, user
         }
     }
     
-    if(sess.expiration < Date.now()){
-        return null;
-    }
-    let userStrPath = '$[?(@.username == "' + sanitizedUsername + '")]'
-    //let user = users.find(usr => usr.username === username);
+    // Session is valid - get user info
+    let userStrPath = '$[?(@.username == "' + sanitizedUsername + '")]';
     let user = await client.json.get('users', {
         path: userStrPath
-    })
+    });
+    
+    if (!user || user.length === 0) {
+        console.error(`❌ User not found: ${sanitizedUsername}`);
+        return null;
+    }
+    
     user = user[0];
     user.private.sessionId = sanitizedSessionId;
     delete user.private.password;
     return user;
+}
+
+// Helper function to invalidate a session by deleting its Redis keys
+export async function invalidateSessionById(sessionId) {
+    const sessionKey = `session:${sessionId}`;
+    await client.del(sessionKey);
 }
 
 export function getUser(userId) {
@@ -190,7 +220,8 @@ export async function validateUser(userId, userPass, clientIp = null, userAgent 
     if (!isValidPassword) return null;
 
     // Pass clientIp and userAgent for session fixation protection
-    user.private.sessionId = generateSessionId(userId, clientIp, userAgent);
+    // generateSessionId is now async (stores in Redis with TTL)
+    user.private.sessionId = await generateSessionId(userId, clientIp, userAgent);
     delete user.private.password;
     return user;
 }
