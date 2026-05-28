@@ -68,10 +68,12 @@ function validateInputFormat(input, type = 'username') {
     return input;
 }
 
-function generateSessionId(username){
+function generateSessionId(username, clientIp = null, userAgent = null){
     let session = {
         username: username,
         id: crypto.randomUUID(),
+        clientIp: clientIp,  // Session fixation protection: bind to client IP
+        userAgent: userAgent,  // Session fixation protection: bind to user-agent
         expiration: Date.now() + 43200000
     };
     // sessions.push(session);
@@ -79,7 +81,7 @@ function generateSessionId(username){
     return session.id;
 }
 
-export async function validateSession(username, sessionId){
+export async function validateSession(username, sessionId, clientIp = null, userAgent = null){
     // Validate input formats
     const sanitizedUsername = validateInputFormat(username, 'username');
     const sanitizedSessionId = validateInputFormat(sessionId, 'sessionId');
@@ -97,7 +99,22 @@ export async function validateSession(username, sessionId){
     if(session.length === 0){
         return null;
     }
-    if(session[session.length - 1].expiration < Date.now()){
+    
+    const sess = session[session.length - 1];
+    
+    // Session fixation protection: Validate IP and user-agent match
+    if (clientIp && userAgent) {
+        if (sess.clientIp !== clientIp) {
+            console.warn(`⚠️ Session IP mismatch for ${sanitizedUsername}: expected ${sess.clientIp}, got ${clientIp}`);
+            return null;
+        }
+        if (sess.userAgent !== userAgent) {
+            console.warn(`⚠️ Session user-agent mismatch for ${sanitizedUsername}`);
+            return null;
+        }
+    }
+    
+    if(sess.expiration < Date.now()){
         return null;
     }
     let userStrPath = '$[?(@.username == "' + sanitizedUsername + '")]'
@@ -118,7 +135,7 @@ export function getUser(userId) {
     return user;
 }
 
-export async function validateUser(userId, userPass){
+export async function validateUser(userId, userPass, clientIp = null, userAgent = null){
     // Validate input format
     const sanitizedId = validateInputFormat(userId, 'username');
     if (!sanitizedId) {
@@ -172,7 +189,8 @@ export async function validateUser(userId, userPass){
     
     if (!isValidPassword) return null;
 
-    user.private.sessionId = generateSessionId(userId);
+    // Pass clientIp and userAgent for session fixation protection
+    user.private.sessionId = generateSessionId(userId, clientIp, userAgent);
     delete user.private.password;
     return user;
 }

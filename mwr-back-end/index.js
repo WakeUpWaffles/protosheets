@@ -41,12 +41,34 @@ function parseCookies(cookieString) {
 }
 
 // Helper to store session server-side
-function storeSession(username, sessionId, socketId) {
+// Now includes IP and user-agent binding for session fixation protection
+function storeSession(username, sessionId, socketId, clientIp, userAgent) {
   activeSessions.set(username, {
     sessionId,
     socketId,
+    clientIp,
+    userAgent,
     timestamp: Date.now()
   });
+}
+
+// Helper to validate session by IP and user-agent
+function validateSessionBinding(username, clientIp, userAgent) {
+  const session = activeSessions.get(username);
+  if (!session) return false;
+  
+  // Session fixation protection: IP and user-agent must match
+  if (session.clientIp !== clientIp) {
+    console.warn(`⚠️ Session IP mismatch for ${username}: expected ${session.clientIp}, got ${clientIp}`);
+    return false;
+  }
+  
+  if (session.userAgent !== userAgent) {
+    console.warn(`⚠️ Session user-agent mismatch for ${username}`);
+    return false;
+  }
+  
+  return true;
 }
 
 // Helper to retrieve session
@@ -130,6 +152,9 @@ function getRemainingAttempts(ip) {
 
 io.on('connection', (socket) => {
   socket.on("checkSessionId", (username) => {
+    const clientIp = getClientIp(socket);
+    const userAgent = socket.request.headers['user-agent'] || 'unknown';
+    
     // Get sessionId from server-side session store (keyed by username, survives page refresh)
     const session = getSession(username);
     const sessionId = session ? session.sessionId : null;
@@ -139,12 +164,18 @@ io.on('connection', (socket) => {
       return;
     }
     
-    validateSession(username, sessionId).then(userInfo => {
+    // Validate session binding (session fixation protection)
+    if (!validateSessionBinding(username, clientIp, userAgent)) {
+      socket.emit("loginSessionInvalid", username);
+      return;
+    }
+    
+    validateSession(username, sessionId, clientIp, userAgent).then(userInfo => {
       if(userInfo !== null){
         // Update socket session info with new socket ID (important for fresh connections)
         socket.username = username;
         socket.sessionId = sessionId;
-        storeSession(username, sessionId, socket.id);  // Update socket mapping with new socket ID
+        storeSession(username, sessionId, socket.id, clientIp, userAgent);  // Update socket mapping
         
         getUserSheets(username).then(userSheets => {
           socket.emit("loginValid", userInfo, userSheets);
@@ -163,6 +194,7 @@ io.on('connection', (socket) => {
 
   socket.on("login", (username, password) => {
     const clientIp = getClientIp(socket);
+    const userAgent = socket.request.headers['user-agent'] || 'unknown';
     
     // Check rate limiting
     if (!checkRateLimit(clientIp)) {
@@ -177,7 +209,7 @@ io.on('connection', (socket) => {
       return;
     }
     
-    validateUser(username, password).then(userInfo => {
+    validateUser(username, password, clientIp, userAgent).then(userInfo => {
       if(userInfo !== null){
         // Success - record successful attempt
         recordLoginAttempt(clientIp, true);
@@ -186,7 +218,7 @@ io.on('connection', (socket) => {
         const sessionId = userInfo.private.sessionId;
         socket.sessionId = sessionId;
         socket.username = username;
-        storeSession(username, sessionId, socket.id);
+        storeSession(username, sessionId, socket.id, clientIp, userAgent);
         
         getUserSheets(username).then(userSheets => {
           // Send userInfo but remove sessionId from the response (it's server-side only)
@@ -240,6 +272,9 @@ io.on('connection', (socket) => {
     const result = await changeUserPassword(username, newPassword);
     
     if (result.success) {
+      const clientIp = getClientIp(socket);
+      const userAgent = socket.request.headers['user-agent'] || 'unknown';
+      
       // Vulnerability 9 Fix: Invalidate old session and create new one
       // User has just authenticated (proved old password), so they get a new session
       clearSession(username);
@@ -247,12 +282,12 @@ io.on('connection', (socket) => {
       
       // Create a new session immediately so user stays logged in
       // Get fresh user info with new sessionId
-      const freshUserInfo = await validateUser(username, newPassword);
+      const freshUserInfo = await validateUser(username, newPassword, clientIp, userAgent);
       if (freshUserInfo !== null) {
         const newSessionId = freshUserInfo.private.sessionId;
         socket.sessionId = newSessionId;
         socket.username = username;
-        storeSession(username, newSessionId, socket.id);
+        storeSession(username, newSessionId, socket.id, clientIp, userAgent);
         console.log(`✅ New session created for user ${username} after password change`);
       }
     }
@@ -267,7 +302,9 @@ io.on('connection', (socket) => {
     }
     // Get sessionId from server-side storage
     const sessionId = socket.sessionId;
-    let user = await validateSession(userId, sessionId)
+    const clientIp = getClientIp(socket);
+    const userAgent = socket.request.headers['user-agent'] || 'unknown';
+    let user = await validateSession(userId, sessionId, clientIp, userAgent)
     if(user !== null){
       socket.join(sheetId);
       getSheet(userId, sheetId).then(sheetInfo => {
@@ -286,7 +323,9 @@ io.on('connection', (socket) => {
     }
     // Get sessionId from server-side storage
     const sessionId = socket.sessionId;
-    let user = await validateSession(userId, sessionId)
+    const clientIp = getClientIp(socket);
+    const userAgent = socket.request.headers['user-agent'] || 'unknown';
+    let user = await validateSession(userId, sessionId, clientIp, userAgent)
     if(user !== null){
       socket.join(campaignId);
       getCampaignByName(campaignId).then(campaignInfo => {
@@ -300,7 +339,9 @@ io.on('connection', (socket) => {
   socket.on("getSheet", async (userId, sheetId) => {
     // Get sessionId from server-side storage
     const sessionId = socket.sessionId;
-    let user = await validateSession(userId, sessionId)
+    const clientIp = getClientIp(socket);
+    const userAgent = socket.request.headers['user-agent'] || 'unknown';
+    let user = await validateSession(userId, sessionId, clientIp, userAgent)
     if(user !== null){
       getSheet(userId, sheetId).then(sheetInfo => {
         socket.emit("returnSheet", sheetInfo[0]);
