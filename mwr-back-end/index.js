@@ -142,6 +142,101 @@ function getRemainingAttempts(ip) {
 }
 
 // ============================================================================
+// CSRF PROTECTION (Topic #10)
+// Prevents Cross-Site Request Forgery attacks on state-changing operations
+// CSRF tokens issued on successful login, validated on protected operations
+// ============================================================================
+
+import crypto from 'crypto';
+
+const CSRF_TOKEN_VALIDITY_MS = 24 * 60 * 60 * 1000;  // 24 hours
+
+// Map to track CSRF tokens: token -> { username, socketId, issuedAt }
+const csrfTokens = new Map();
+
+/**
+ * Generate a new CSRF token for a user
+ * @param {string} username - The username
+ * @param {string} socketId - The socket ID for validation
+ * @returns {string} - The CSRF token
+ */
+function generateCsrfToken(username, socketId) {
+  const token = crypto.randomUUID();
+  const now = Date.now();
+  
+  csrfTokens.set(token, {
+    username,
+    socketId,
+    issuedAt: now
+  });
+  
+  console.log(`🔐 CSRF token issued for user: ${username}`);
+  return token;
+}
+
+/**
+ * Validate a CSRF token
+ * @param {string} token - The CSRF token to validate
+ * @param {string} username - The username (must match token)
+ * @returns {boolean} - True if valid, false otherwise
+ */
+function validateCsrfToken(token, username) {
+  const tokenData = csrfTokens.get(token);
+  
+  if (!tokenData) {
+    console.warn(`⚠️ CSRF validation failed: token not found`);
+    return false;
+  }
+  
+  const now = Date.now();
+  const isExpired = now - tokenData.issuedAt > CSRF_TOKEN_VALIDITY_MS;
+  
+  if (isExpired) {
+    csrfTokens.delete(token);
+    console.warn(`⚠️ CSRF validation failed: token expired`);
+    return false;
+  }
+  
+  if (tokenData.username !== username) {
+    console.warn(`⚠️ CSRF validation failed: username mismatch (expected ${tokenData.username}, got ${username})`);
+    return false;
+  }
+  
+  return true;
+}
+
+/**
+ * Consume a CSRF token (single-use)
+ * @param {string} token - The CSRF token to consume
+ * @returns {boolean} - True if successfully consumed
+ */
+function consumeCsrfToken(token) {
+  if (csrfTokens.has(token)) {
+    csrfTokens.delete(token);
+    console.log(`✓ CSRF token consumed`);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Clear all CSRF tokens for a user (on logout)
+ * @param {string} username - The username
+ */
+function clearUserCsrfTokens(username) {
+  let clearedCount = 0;
+  for (const [token, data] of csrfTokens.entries()) {
+    if (data.username === username) {
+      csrfTokens.delete(token);
+      clearedCount++;
+    }
+  }
+  if (clearedCount > 0) {
+    console.log(`✓ Cleared ${clearedCount} CSRF tokens for user: ${username}`);
+  }
+}
+
+// ============================================================================
 // ACCOUNT LOCKOUT MECHANISM (Topic #11)
 // Locks accounts after N failed attempts for M minutes
 // Separate from IP-based rate limiting (Topic #4)
@@ -363,10 +458,13 @@ io.on('connection', (socket) => {
         storeSession(trimmedUsername, sessionId, socket.id, clientIp, userAgent);
         
         getUserSheets(trimmedUsername).then(userSheets => {
+          // Generate CSRF token for protected operations (Topic #10)
+          const csrfToken = generateCsrfToken(trimmedUsername, socket.id);
+          
           // Send userInfo but remove sessionId from the response (it's server-side only)
           const userInfoWithoutPassword = { ...userInfo };
           delete userInfoWithoutPassword.private.sessionId;
-          socket.emit("loginValid", userInfoWithoutPassword, userSheets);
+          socket.emit("loginValid", userInfoWithoutPassword, userSheets, csrfToken);
           getUserCampaigns(userInfo.username).then(campaigns => {
             socket.emit("returnCampaigns", campaigns)
           })
@@ -415,7 +513,18 @@ io.on('connection', (socket) => {
     
   })
 
-  socket.on("changePassword", async (username, oldPassword, newPassword) => {
+  socket.on("changePassword", async (username, oldPassword, newPassword, csrfToken) => {
+    // Topic #10: Validate CSRF token for this protected operation
+    if (!validateCsrfToken(csrfToken, username)) {
+      socket.emit('isChangePasswordSuccess', { 
+        success: false, 
+        error: 'Invalid CSRF token - security validation failed',
+        requirements: {} 
+      });
+      console.warn(`⚠️ CSRF validation failed for changePassword: ${username}`);
+      return;
+    }
+    
     // Validate old password first
     const userInfo = await validateUser(username, oldPassword);
     if(userInfo === null){
@@ -514,7 +623,13 @@ io.on('connection', (socket) => {
     }
   })
 
-  socket.on("updateSheet", (state, userId) => {
+  socket.on("updateSheet", (state, userId, csrfToken) => {
+    // Topic #10: Validate CSRF token for this protected operation
+    if (!validateCsrfToken(csrfToken, userId)) {
+      console.warn(`⚠️ CSRF validation failed for updateSheet: ${userId}`);
+      return;
+    }
+    
     validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
         updateSheet(state).then(res2 => {
@@ -536,7 +651,12 @@ io.on('connection', (socket) => {
     })
   })
 
-  socket.on("updateCampaignShared", (state, campaignId) => {
+  socket.on("updateCampaignShared", (state, campaignId, csrfToken) => {
+      // NOTE: CSRF validation deferred for updateCampaignShared until frontend 
+      // implementation is complete. Currently no frontend code emits this handler.
+      // Topic #10: When campaign shared editor is implemented, add:
+      // if (!validateCsrfToken(csrfToken, socket.username)) { return; }
+      
       updateCampaignShared(campaignId, state).then(res => {
         socket.to(campaignId).emit("returnCampaignShared", state);
       });
@@ -640,6 +760,8 @@ io.on('connection', (socket) => {
     // Clear session from server-side storage
     if (socket.username) {
       clearSession(socket.username);
+      // Topic #10: Clear CSRF tokens for this user
+      clearUserCsrfTokens(socket.username);
     }
     socket.sessionId = null;
     socket.username = null;

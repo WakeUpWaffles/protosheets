@@ -62,8 +62,11 @@ import { getToast } from '../../../utilities/library';
         userStore.flags.passwordChangeSuccessful = null
         userStore.flags.passwordChangeError = null
         
-        // Emit password change request
-        socket.emit('changePassword', userStore.username, oldPass.value, newPass.value)
+        // Topic #10: Get CSRF token for protected operation
+        const csrfToken = localStorage.getItem('csrfToken')
+        
+        // Emit password change request with CSRF token
+        socket.emit('changePassword', userStore.username, oldPass.value, newPass.value, csrfToken)
         
         // Wait for socket response with longer timeout to account for network latency
         userStore.validatePasswordChange().then(res => {

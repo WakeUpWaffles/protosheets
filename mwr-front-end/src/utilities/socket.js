@@ -76,7 +76,9 @@ function setupPlayerStoreSubscription() {
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet
           parserStore.$patch(parser.render(state, constantStore, userStore));
-          socket.emit("updateSheet", state, userStore.username);  
+          // Topic #10: Include CSRF token with protected operation
+          const csrfToken = localStorage.getItem('csrfToken');
+          socket.emit("updateSheet", state, userStore.username, csrfToken);  
           // Reset time for update
           lastUpdateTime = new Date();
           // Clear active timeout if present
@@ -88,7 +90,9 @@ function setupPlayerStoreSubscription() {
           lastUpdateTimeout = setTimeout(function() {
             // Update sheet & reset time after 3 sec
             parserStore.$patch(parser.render(state, constantStore, userStore));
-            socket.emit("updateSheet", state, userStore.username);
+            // Topic #10: Include CSRF token with protected operation
+            const csrfToken = localStorage.getItem('csrfToken');
+            socket.emit("updateSheet", state, userStore.username, csrfToken);
             lastUpdateTime = new Date();
           }, 500)
         }
@@ -113,9 +117,11 @@ socket.on("reconnect", () => {
   getToast.success('Reconnected to Server');
 })
 
-socket.on('loginValid', (userValue, sheetValue) => {
+socket.on('loginValid', (userValue, sheetValue, csrfToken) => {
   // SessionId is now in httpOnly cookie (not accessible to JavaScript)
   localStorage.setItem("username", userValue.username);
+  // Topic #10: Store CSRF token for protected operations
+  localStorage.setItem("csrfToken", csrfToken);
   const accessSheets = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
   userStore.$patch({
     username: userValue.username,
