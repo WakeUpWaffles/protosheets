@@ -26,8 +26,9 @@ function updateTab(tabName, event) {
     <button @click="updateTab('abilities', $event)">Abilities</button>
     <!-- <button @click="updateTab('pets', $event)">Pets</button> -->
     <button @click="updateTab('details', $event)">Details</button>
+    <button @click="updateTab('combat', $event)">Combat</button>
     <!-- <button @click="updateTab('profession', $event)">Profession</button> --> <!-- Hidden for now -->
-    <button @click="updateTab('other', $event)">Other</button>
+    <!-- <button @click="updateTab('other', $event)">Other</button> -->
   </div>
 </template>
 

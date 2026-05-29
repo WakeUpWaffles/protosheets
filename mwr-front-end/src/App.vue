@@ -19,6 +19,7 @@ import { getToast } from './utilities/library';
 import { useModal } from 'vue-final-modal';
 import ChangePasswordModal from './components/userSettings/modals/ChangePasswordModal.vue';
 import ClassTab from './components/sheets/tabs/classTab/ClassTab.vue';
+import CombatTab from './components/sheets/tabs/combatTab/CombatTab.vue';
 
 
 const playerStore = usePlayerStore();
@@ -201,9 +202,14 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
             <TextEditor/>
           </div>
 
-          <!-- Details Tab -->
+          <!-- Abilities Tab -->
           <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'abilities' && playerStore.proficiencyBonus !== NaN">
             <ClassTab></ClassTab>
+          </div>
+
+          <!-- Combat Tab -->
+          <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'combat' && playerStore.proficiencyBonus !== NaN">
+            <CombatTab></CombatTab>
           </div>
 
           <!-- Profession Tab -->
