@@ -105,7 +105,8 @@ watch(
   () => userStore.currentCampaignShared, 
   (newVal, oldVal) => {
     //console.log(newVal)
-    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+    const csrfToken = localStorage.getItem('csrfToken');
+    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign, csrfToken)
   },
   {deep: true}
 )
@@ -118,7 +119,8 @@ function backToCampaigns(){
 }
 watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
   console.log(newVal, userStore.currentCampaign, oldVal)
-  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+  const csrfToken = localStorage.getItem('csrfToken');
+  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign, csrfToken)
 },
 { deep: true})
 
