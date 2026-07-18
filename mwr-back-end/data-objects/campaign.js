@@ -267,9 +267,9 @@ export function updateCampaignShared(campaignId, sharedState) {
         return Promise.resolve(false);
     }
     
-    console.log(sanitizedId, sharedState)
+    //console.log(sanitizedId, sharedState)
     let strPath = '$[?(@.name == "' + sanitizedId + '")].shared'
-    console.log(strPath)
+    //console.log(strPath)
 
     return client.sendCommand(['JSON.SET', 'campaigns', strPath, JSON.stringify(sharedState)]).then(res => {
         if(res == 'OK'){

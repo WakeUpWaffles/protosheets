@@ -12,7 +12,7 @@ CSRF is a security vulnerability where an attacker tricks a user into performing
 
 ---
 
-## Current CSRF Flow in MythWeaver
+## Current CSRF Flow in Protosheets
 
 ### 1. Login Phase (CSRF Token Issued)
 
@@ -266,6 +266,10 @@ socket.on("updateSheet", (state, userId, csrfToken) => {
   // Token is reusable for multiple operations (valid for 24 hours)
   if (!validateCsrfToken(csrfToken, socket.username)) {
     console.warn(`⚠️ CSRF validation failed for updateSheet: ${socket.username}`);
+    socket.emit('csrfValidationFailed', {
+      error: 'Security validation failed',
+      message: 'Your session may have expired. Please refresh the page and try again.'
+    });
     return;
   }
   
