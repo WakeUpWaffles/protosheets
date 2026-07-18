@@ -314,3 +314,9 @@ socket.on('returnBackstory', (backstoryData) => {
     isApplyingRemoteUpdate = false;
   });
 })
+
+// Topic #10: CSRF Validation Error Handler
+socket.on('csrfValidationFailed', (data) => {
+  console.warn(`⚠️ CSRF validation failed: ${data.error}`);
+  getToast().error(data.message);
+})

@@ -151,21 +151,36 @@ import crypto from 'crypto';
 
 const CSRF_TOKEN_VALIDITY_MS = 24 * 60 * 60 * 1000;  // 24 hours
 
-// Map to track CSRF tokens: token -> { username, socketId, issuedAt }
+// Map to track CSRF tokens: username -> { token, socketId, issuedAt }
+// Stores ONE token per user that is reusable until expiration
+// Survives page refreshes and multiple operations
 const csrfTokens = new Map();
 
 /**
- * Generate a new CSRF token for a user
+ * Generate or retrieve a CSRF token for a user
+ * If user already has a valid token, returns the existing one
+ * Otherwise generates a new token
  * @param {string} username - The username
  * @param {string} socketId - The socket ID for validation
- * @returns {string} - The CSRF token
+ * @returns {string} - The CSRF token (new or existing)
  */
 function generateCsrfToken(username, socketId) {
-  const token = crypto.randomUUID();
   const now = Date.now();
+  const existingToken = csrfTokens.get(username);
   
-  csrfTokens.set(token, {
-    username,
+  // Reuse existing token if still valid
+  if (existingToken) {
+    const isExpired = now - existingToken.issuedAt > CSRF_TOKEN_VALIDITY_MS;
+    if (!isExpired) {
+      console.log(`🔐 CSRF token reused for user: ${username} (expires in ${Math.round((CSRF_TOKEN_VALIDITY_MS - (now - existingToken.issuedAt)) / 60000)} minutes)`);
+      return existingToken.token;
+    }
+  }
+  
+  // Generate new token
+  const token = crypto.randomUUID();
+  csrfTokens.set(username, {
+    token,
     socketId,
     issuedAt: now
   });
@@ -181,10 +196,15 @@ function generateCsrfToken(username, socketId) {
  * @returns {boolean} - True if valid, false otherwise
  */
 function validateCsrfToken(token, username) {
-  const tokenData = csrfTokens.get(token);
+  const tokenData = csrfTokens.get(username);
   
   if (!tokenData) {
-    console.warn(`⚠️ CSRF validation failed: token not found`);
+    console.warn(`⚠️ CSRF validation failed: no token found for user ${username}`);
+    return false;
+  }
+  
+  if (tokenData.token !== token) {
+    console.warn(`⚠️ CSRF validation failed: token mismatch for user ${username}`);
     return false;
   }
   
@@ -192,13 +212,8 @@ function validateCsrfToken(token, username) {
   const isExpired = now - tokenData.issuedAt > CSRF_TOKEN_VALIDITY_MS;
   
   if (isExpired) {
-    csrfTokens.delete(token);
-    console.warn(`⚠️ CSRF validation failed: token expired`);
-    return false;
-  }
-  
-  if (tokenData.username !== username) {
-    console.warn(`⚠️ CSRF validation failed: username mismatch (expected ${tokenData.username}, got ${username})`);
+    csrfTokens.delete(username);
+    console.warn(`⚠️ CSRF validation failed: token expired for user ${username}`);
     return false;
   }
   
@@ -206,33 +221,13 @@ function validateCsrfToken(token, username) {
 }
 
 /**
- * Consume a CSRF token (single-use)
- * @param {string} token - The CSRF token to consume
- * @returns {boolean} - True if successfully consumed
- */
-function consumeCsrfToken(token) {
-  if (csrfTokens.has(token)) {
-    csrfTokens.delete(token);
-    console.log(`✓ CSRF token consumed`);
-    return true;
-  }
-  return false;
-}
-
-/**
- * Clear all CSRF tokens for a user (on logout)
+ * Clear CSRF token for a user (on logout)
  * @param {string} username - The username
  */
 function clearUserCsrfTokens(username) {
-  let clearedCount = 0;
-  for (const [token, data] of csrfTokens.entries()) {
-    if (data.username === username) {
-      csrfTokens.delete(token);
-      clearedCount++;
-    }
-  }
-  if (clearedCount > 0) {
-    console.log(`✓ Cleared ${clearedCount} CSRF tokens for user: ${username}`);
+  if (csrfTokens.has(username)) {
+    csrfTokens.delete(username);
+    console.log(`✓ Cleared CSRF token for user: ${username}`);
   }
 }
 
@@ -393,7 +388,10 @@ io.on('connection', (socket) => {
         storeSession(username, sessionId, socket.id, clientIp, userAgent);  // Update socket mapping
         
         getUserSheets(username).then(userSheets => {
-          socket.emit("loginValid", userInfo, userSheets);
+          // Generate fresh CSRF token for protected operations (Topic #10)
+          const csrfToken = generateCsrfToken(username, socket.id);
+          
+          socket.emit("loginValid", userInfo, userSheets, csrfToken);
           getUserCampaigns(userInfo.username).then(campaigns => {
             socket.emit("returnCampaigns", campaigns)
           })
@@ -516,12 +514,16 @@ io.on('connection', (socket) => {
   socket.on("changePassword", async (username, oldPassword, newPassword, csrfToken) => {
     // Topic #10: Validate CSRF token for this protected operation
     if (!validateCsrfToken(csrfToken, username)) {
+      console.warn(`⚠️ CSRF validation failed for changePassword: ${username}`);
       socket.emit('isChangePasswordSuccess', { 
         success: false, 
         error: 'Invalid CSRF token - security validation failed',
         requirements: {} 
       });
-      console.warn(`⚠️ CSRF validation failed for changePassword: ${username}`);
+      socket.emit('csrfValidationFailed', {
+        error: 'Security validation failed',
+        message: 'Your session may have expired. Please refresh the page and try again.'
+      });
       return;
     }
     
@@ -625,8 +627,14 @@ io.on('connection', (socket) => {
 
   socket.on("updateSheet", (state, userId, csrfToken) => {
     // Topic #10: Validate CSRF token for this protected operation
-    if (!validateCsrfToken(csrfToken, userId)) {
-      console.warn(`⚠️ CSRF validation failed for updateSheet: ${userId}`);
+    // Use socket.username (authenticated user) instead of client-provided userId
+    // Token is reusable for multiple operations (valid for 24 hours)
+    if (!validateCsrfToken(csrfToken, socket.username)) {
+      console.warn(`⚠️ CSRF validation failed for updateSheet: ${socket.username}`);
+      socket.emit('csrfValidationFailed', {
+        error: 'Security validation failed',
+        message: 'Your session may have expired. Please refresh the page and try again.'
+      });
       return;
     }
     
@@ -652,10 +660,16 @@ io.on('connection', (socket) => {
   })
 
   socket.on("updateCampaignShared", (state, campaignId, csrfToken) => {
-      // NOTE: CSRF validation deferred for updateCampaignShared until frontend 
-      // implementation is complete. Currently no frontend code emits this handler.
-      // Topic #10: When campaign shared editor is implemented, add:
-      // if (!validateCsrfToken(csrfToken, socket.username)) { return; }
+      // Topic #10: Validate CSRF token for this protected operation
+      // NOTE: Currently no frontend code emits this handler, but validation is ready
+      if (!validateCsrfToken(csrfToken, socket.username)) {
+        console.warn(`⚠️ CSRF validation failed for updateCampaignShared: ${socket.username}`);
+        socket.emit('csrfValidationFailed', {
+          error: 'Security validation failed',
+          message: 'Your session may have expired. Please refresh the page and try again.'
+        });
+        return;
+      }
       
       updateCampaignShared(campaignId, state).then(res => {
         socket.to(campaignId).emit("returnCampaignShared", state);
