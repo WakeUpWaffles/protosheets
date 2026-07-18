@@ -97,7 +97,7 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                     </template>
                     <template v-for="level in parserStore.spells.knownSpells">
                         <template v-for="spell in level.spells">
-                            <template v-if="spell['Casting Time'] === 'Action'">
+                            <template v-if="spell['Casting Time'] === 'Action' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                 <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                             </template>
                         </template>
@@ -124,7 +124,7 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                         </template>
                         <template v-for="level in parserStore.spells.knownSpells">
                             <template v-for="spell in level.spells">
-                                <template v-if="spell['Casting Time'] === 'Bonus'">
+                                <template v-if="spell['Casting Time'] === 'Bonus' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                     <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                                 </template>
                             </template>
@@ -148,7 +148,7 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                             </template>
                             <template v-for="level in parserStore.spells.knownSpells">
                                 <template v-for="spell in level.spells">
-                                    <template v-if="spell['Casting Time'] === 'Reaction'">
+                                    <template v-if="spell['Casting Time'] === 'Reaction' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                         <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                                     </template>
                                 </template>
@@ -164,13 +164,13 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                     <div class="sectionContent">
                         <div class="itemList">
                             <template v-for="ability in parserStore.abilities">
-                                <template v-if="hasAbilityTag(ability, 'Free', 'Free Action')">
+                                <template v-if="hasAbilityTag(ability, 'Free', 'Free Action', 'Passive')">
                                     <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                                 </template>
                             </template>
                             <template v-for="level in parserStore.spells.knownSpells">
                                 <template v-for="spell in level.spells">
-                                    <template v-if="spell['Casting Time'] === 'Free'">
+                                    <template v-if="spell['Casting Time'] === 'Free' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                         <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                                     </template>
                                 </template>
