@@ -18,7 +18,7 @@ import { onMounted } from 'vue';
 
   let newUser = ''
 
-  socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheet.id);
+  socket.emit("getSheet", userStore.username, props.sheet.id);
 
   /**
    * Emits addUserAccess from the modal and adds the var newUser to the sheet's accessible user list.

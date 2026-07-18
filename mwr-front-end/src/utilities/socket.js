@@ -76,7 +76,9 @@ function setupPlayerStoreSubscription() {
         if(new Date() - lastUpdateTime > 250){
           // Push update sheet
           parserStore.$patch(parser.render(state, constantStore, userStore));
-          socket.emit("updateSheet", state, userStore.username);  
+          // Topic #10: Include CSRF token with protected operation
+          const csrfToken = localStorage.getItem('csrfToken');
+          socket.emit("updateSheet", state, userStore.username, csrfToken);  
           // Reset time for update
           lastUpdateTime = new Date();
           // Clear active timeout if present
@@ -88,7 +90,9 @@ function setupPlayerStoreSubscription() {
           lastUpdateTimeout = setTimeout(function() {
             // Update sheet & reset time after 3 sec
             parserStore.$patch(parser.render(state, constantStore, userStore));
-            socket.emit("updateSheet", state, userStore.username);
+            // Topic #10: Include CSRF token with protected operation
+            const csrfToken = localStorage.getItem('csrfToken');
+            socket.emit("updateSheet", state, userStore.username, csrfToken);
             lastUpdateTime = new Date();
           }, 500)
         }
@@ -113,41 +117,104 @@ socket.on("reconnect", () => {
   getToast.success('Reconnected to Server');
 })
 
-socket.on('loginValid', (userValue, sheetValue) => {
+socket.on('loginValid', (userValue, sheetValue, csrfToken) => {
+  // SessionId is now in httpOnly cookie (not accessible to JavaScript)
   localStorage.setItem("username", userValue.username);
-  localStorage.setItem("sessionId", userValue.private.sessionId);
+  // Topic #10: Store CSRF token for protected operations
+  localStorage.setItem("csrfToken", csrfToken);
   const accessSheets = sheetValue.map(sheet => ({'id': sheet.id, 'name': sheet.sheetName, 'role': sheet.accessableBy.find(userRole => userRole.user === userValue.username).role}))
   userStore.$patch({
     username: userValue.username,
-    sessionId: userValue.private.sessionId,
+    sessionId: userValue.username, // Store username as placeholder, not actual sessionId
     attemptedLogins: 0,
     sheets: accessSheets
   })
   
 });
 
-socket.on('loginInvalid', (username) => {
+socket.on('loginInvalid', (data) => {
   localStorage.setItem("username", '');
-  localStorage.setItem("sessionId", '');
   userStore.$patch({
     username: '',
     sessionId: ''
   })
-  console.log('Login Invalid for ' + username)
-  userStore.attemptedLogins++
+  // Handle both old string format and new object format
+  const message = typeof data === 'string' ? `Login Invalid for ${data}` : data.message;
+  const remaining = typeof data === 'object' ? data.remaining : undefined;
+  const accountAttemptsRemaining = typeof data === 'object' ? data.accountAttemptsRemaining : undefined;
+  
+  console.log(`❌ ${message}`);
+  
+  // Build detailed feedback message
+  let feedbackMessage = message;
+  if (accountAttemptsRemaining !== undefined && accountAttemptsRemaining > 0) {
+    // Topic #11: Show account lockout warning
+    feedbackMessage += ` (Account will be locked after ${accountAttemptsRemaining} more failed attempt${accountAttemptsRemaining === 1 ? '' : 's'})`;
+  }
+  
+  if (remaining !== undefined) {
+    console.warn(`⚠️ IP Rate Limit - Remaining attempts: ${remaining}`);
+    feedbackMessage += ` [${remaining} IP attempts]`;
+  }
+  
+  getToast().error(feedbackMessage);
+  userStore.attemptedLogins++;
+});
+
+socket.on('loginRateLimited', (data) => {
+  localStorage.setItem("username", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.warn(`🚫 Rate limit exceeded: ${data.message}`);
+  getToast().error(`Rate limit exceeded. Please try again in ${data.retryAfter} minutes.`);
+  userStore.attemptedLogins = data.remaining;
+});
+
+socket.on('loginLocked', (data) => {
+  localStorage.setItem("username", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.error(`🔒 Account locked: ${data.message}`);
+  getToast().error(`Account locked due to too many failed attempts. Try again in ${data.retryAfter} minutes.`);
+});
+
+// Topic #11: Account Lockout Handler
+socket.on('accountLocked', (data) => {
+  localStorage.setItem("username", '');
+  userStore.$patch({
+    username: '',
+    sessionId: ''
+  })
+  console.error(`🔒 Account locked: ${data.message}`);
+  const retryMessage = data.minutesRemaining ? `Try again in ${data.minutesRemaining} minutes.` : `Try again later.`;
+  getToast().error(`${data.message} ${retryMessage}`);
+  userStore.attemptedLogins = 0;  // Reset login counter since account is now locked
 });
 
 socket.on('loginSessionInvalid', (username) => {
   localStorage.setItem("username", '');
-  localStorage.setItem("sessionId", '');
   userStore.$patch({
     username: '',
     sessionId: ''
   })
 });
 
-socket.on('isChangePasswordSuccess', (isSuccess) => {
-  userStore.flags.passwordChangeSuccessful = isSuccess;
+socket.on('isChangePasswordSuccess', (result) => {
+  // Handle new response format from backend: { success, error, requirements }
+  if (typeof result === 'object' && result !== null) {
+    userStore.flags.passwordChangeSuccessful = result.success;
+    userStore.flags.passwordChangeError = result.error || null;
+    userStore.flags.passwordChangeRequirements = result.requirements || {};
+  } else {
+    // Fallback for boolean response
+    userStore.flags.passwordChangeSuccessful = result;
+    userStore.flags.passwordChangeError = null;
+    userStore.flags.passwordChangeRequirements = {};
+  }
 })
 
 socket.on('updateSheetList', (sheetValue) => {
@@ -246,4 +313,10 @@ socket.on('returnBackstory', (backstoryData) => {
   Promise.resolve().then(() => {
     isApplyingRemoteUpdate = false;
   });
+})
+
+// Topic #10: CSRF Validation Error Handler
+socket.on('csrfValidationFailed', (data) => {
+  console.warn(`⚠️ CSRF validation failed: ${data.error}`);
+  getToast().error(data.message);
 })

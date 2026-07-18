@@ -67,14 +67,21 @@ export const useUserStore = defineStore('user', {
         },
         async validatePasswordChange(){
             return new Promise((resolve, reject) => {
-                setTimeout(() => {
+                // Poll for socket response with multiple checks
+                let attempts = 0;
+                const maxAttempts = 50;  // 5 seconds total (50 * 100ms)
+                const interval = setInterval(() => {
+                    attempts++;
                     if(this.flags.passwordChangeSuccessful !== null){
-                        resolve(this.flags.passwordChangeSuccessful);
+                        clearInterval(interval);
+                        const result = this.flags.passwordChangeSuccessful;
                         this.flags.passwordChangeSuccessful = null;
-                    }else{
-                        reject("ERROR");
+                        resolve(result);
+                    }else if(attempts >= maxAttempts){
+                        clearInterval(interval);
+                        reject("Password change request timed out");
                     }
-                }, 100)
+                }, 100);
             })
         },
         /**
