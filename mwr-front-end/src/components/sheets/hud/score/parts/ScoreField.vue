@@ -61,7 +61,7 @@ function proficiencyChange(){
   if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
     let currentVal = playerStore.scores[props.title].proficiencies.Save;
     // 'False' fallback for lingering db values marking prof as true/false
-    if(currentVal === false || currentVal === '-'){
+    if(currentVal === false || currentVal === '-' || currentVal === ''){
       playerStore.scores[props.title].proficiencies.Save = 'P';
     // 'True' fallback for lingering db values marking prof as true/false
     }else if(currentVal === true || currentVal === 'P'){
