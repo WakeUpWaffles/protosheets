@@ -13,7 +13,7 @@ let selectedSheet = "";
  * @param {object} e <option> value in drop down of sheet name.
  */
 function populatePlayerSheet(e) {
-  socket.emit("connectToSheet", userStore.username, localStorage.getItem("sessionId"), selectedSheet, e.target.value);
+  socket.emit("connectToSheet", userStore.username, selectedSheet, e.target.value);
   selectedSheet = e.target.value;
   userStore.currentSheet = userStore.campaignSheets.find(cs => cs.id === selectedSheet);
 }

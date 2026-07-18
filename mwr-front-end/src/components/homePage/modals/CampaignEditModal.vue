@@ -14,8 +14,8 @@ import TrackerSettings from '../parts/scoreSettings/trackerSettings.vue';
   ])
 
   onMounted(() => {
-    console.log('connectToCampaign', userStore.username, userStore.sessionId, "", props.campaign.name);
-    socket.emit('connectToCampaign', userStore.username, userStore.sessionId, "", props.campaign.name);
+    console.log('connectToCampaign', userStore.username, "", props.campaign.name);
+    socket.emit('connectToCampaign', userStore.username, "", props.campaign.name);
     userStore.currentCampaign = props.campaign.name;
 })
 

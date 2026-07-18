@@ -19,6 +19,7 @@ import { getToast } from './utilities/library';
 import { useModal } from 'vue-final-modal';
 import ChangePasswordModal from './components/userSettings/modals/ChangePasswordModal.vue';
 import ClassTab from './components/sheets/tabs/classTab/ClassTab.vue';
+import CombatTab from './components/sheets/tabs/combatTab/CombatTab.vue';
 
 
 const playerStore = usePlayerStore();
@@ -50,13 +51,11 @@ function login(){
 }
 
 /**
- * Logs out the user. Sets local storage to blank values and emits logout to socket.js
- * Sets userStore to blank values.
+ * Logs out the user. Clears localStorage username and resets userStore.
+ * SessionId is cleared via httpOnly cookie expiration on backend.
  */
 function logout(){
   localStorage.setItem("username", "");
-  localStorage.setItem("sessionId", "");
-  socket.emit("checkSessionId", localStorage.getItem("username"), localStorage.getItem("sessionId"));
   userStore.$patch({
       username: '',
       sessionId: '',
@@ -75,6 +74,8 @@ function logout(){
       gearItemMove: '',
       gearItemList: []
   })
+  // Emit logout event (backend will handle cookie cleanup)
+  socket.emit("logout");
   getToast().clear();
 }
 
@@ -104,7 +105,8 @@ watch(
   () => userStore.currentCampaignShared, 
   (newVal, oldVal) => {
     //console.log(newVal)
-    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+    const csrfToken = localStorage.getItem('csrfToken');
+    socket.emit("updateCampaignShared", newVal, userStore.currentCampaign, csrfToken)
   },
   {deep: true}
 )
@@ -117,7 +119,8 @@ function backToCampaigns(){
 }
 watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
   console.log(newVal, userStore.currentCampaign, oldVal)
-  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign)
+  const csrfToken = localStorage.getItem('csrfToken');
+  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign, csrfToken)
 },
 { deep: true})
 
@@ -201,9 +204,14 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
             <TextEditor/>
           </div>
 
-          <!-- Details Tab -->
+          <!-- Abilities Tab -->
           <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'abilities' && playerStore.proficiencyBonus !== NaN">
             <ClassTab></ClassTab>
+          </div>
+
+          <!-- Combat Tab -->
+          <div id="sheetTabDetails" class='centerColContentTab' v-if="currentTab === 'combat' && playerStore.proficiencyBonus !== NaN">
+            <CombatTab></CombatTab>
           </div>
 
           <!-- Profession Tab -->
