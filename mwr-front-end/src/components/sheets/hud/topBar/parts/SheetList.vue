@@ -20,11 +20,10 @@ function populatePlayerSheet(e) {
 </script>
 
 <template>
-  <div id="sheetList">
-    <!-- I hate stacking divs like this but custom-select's width needs to not be overridden -->
-    <div class="sheetListWrapper">
-      <div class="custom-select">
-        <select @change="populatePlayerSheet">
+  <div class="w-full max-w-sm md:w-1/2 md:ml-2">
+    <div class="w-full">
+      <div class="custom-select w-full">
+        <select @change="populatePlayerSheet" class="w-full">
         <option default disabled selected value="">Select sheet...</option>
         <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
           <option :value="value.id"><b v-if="selectedSheet === value">*</b>{{ value.name }} [{{ value.role }}]</option>
@@ -38,13 +37,8 @@ function populatePlayerSheet(e) {
 
 <style scoped>
 
-#sheetList {
-  margin-left: calc(var(--colMargin) / 2);
-  width: 50%;
-}
-
-.sheetListWrapper {
-  width: 80%;
+.custom-select select {
+  width: 100%;
 }
 
 </style>
