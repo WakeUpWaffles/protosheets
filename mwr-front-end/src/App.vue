@@ -157,9 +157,7 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
 
     <main v-if="userStore.currentSheet !== ''">
       <!-- Left Column Content -->
-      <div id='leftCol'>
-        <ScoreBox></ScoreBox>
-      </div>
+      <ScoreBox></ScoreBox>
 
       <!-- Center Column Content -->
       <div id="centerCol">
@@ -246,25 +244,15 @@ main {
 
 /* Page Sections */
 
-#leftCol, #centerCol {
+#centerCol {
   display: flex;
   flex-direction: column;
+  flex: 1;
   height: calc(100% - (var(--colMargin) * 2));
   margin-top: var(--colMargin);
   margin-bottom: var(--colMargin);
-}
-
-#leftCol {
-  width: var(--leftColWidth);
-  margin: var(--colMargin);
-  background-color: var(--color-background);
-  justify-content: start;
-}
-
-#centerCol{
-  width: calc(100% - (var(--leftColWidth) + (var(--colMargin) * 2))); /* 100% - leftCol - (margin on one half) */
   margin-right: var(--colMargin);
-  margin-left: calc(var(--colMargin));
+  margin-left: var(--colMargin);
   background-color: var(--color-background);
   justify-content: space-around;
 }
