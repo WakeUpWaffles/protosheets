@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch, inject } from 'vue';
+import { computed, watch, inject, ref } from 'vue';
 import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
@@ -25,6 +25,7 @@ import CombatTab from './components/sheets/tabs/combatTab/CombatTab.vue';
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const { currentCampaign } = storeToRefs(userStore);
+const isHeaderMenuOpen = ref(false);
 
 
 const changePasswordModal = useModal({
@@ -141,19 +142,62 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
   </div>
   <!-- Sheets Page -->
   <div v-if="hasSessionId && userStore.currentCampaignActive">
-    <header id="headerRow">
-      <div id="headerRowColLeft">
-        <span id='siteTitle'><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
+    <header class="w-full h-[7vh] flex flex-row items-center bg-[var(--color-background)] border-b-2 border-[var(--color-border)] px-2 sm:px-4 md:px-6">
+      <!-- Left: Site Title (always visible) -->
+      <div class="flex flex-row items-center flex-shrink-0">
+        <span class="font-['Audiowide'] font-normal italic text-lg sm:text-2xl"><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
       </div>
-      <div id="headerRowColCenter">
-        <div class="campaignName"><span @click="backToCampaigns()" class="selectable header-3">"{{ userStore.currentCampaign }}"</span></div>
+
+      <!-- Mobile: Sheet List (visible only on mobile) -->
+      <div class="md:hidden flex-1 px-4 flex justify-center items-center">
         <SheetList></SheetList>
       </div>
-      <div id="headerRowColRight">
-        <span class="header-4 username selectable" @click="changePassword">{{ userStore.username }}</span>
-        <button class="logoutButton" @click="logout">Logout</button>
+
+      <!-- Center: Campaign Name & Sheet List (hidden on mobile, visible on md+) -->
+      <div class="hidden md:flex flex-row items-center justify-center flex-1 gap-4">
+        <div class="text-center italic"><span @click="backToCampaigns()" class="selectable cursor-pointer text-base">"{{ userStore.currentCampaign }}"</span></div>
+        <SheetList></SheetList>
+      </div>
+
+      <!-- Right: User info & Actions -->
+      <div class="flex flex-row items-center ml-auto gap-2 sm:gap-4">
+        <!-- Desktop: Show username and logout -->
+        <div class="hidden md:flex flex-row items-center gap-4">
+          <span class="text-sm cursor-pointer selectable" @click="changePassword">{{ userStore.username }}</span>
+          <button class="px-3 py-1 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity" @click="logout">Logout</button>
+        </div>
+
+        <!-- Mobile: Hamburger Menu Button -->
+        <button @click="isHeaderMenuOpen = !isHeaderMenuOpen" class="md:hidden p-2 rounded hover:bg-[var(--color-contrast)] hover:bg-opacity-10 transition-colors" title="Menu">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path v-if="!isHeaderMenuOpen" fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+            <path v-else fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+          </svg>
+        </button>
       </div>
     </header>
+
+    <!-- Mobile Menu Dropdown -->
+    <div v-if="isHeaderMenuOpen" class="md:hidden fixed left-0 right-0 top-[7vh] bg-[var(--color-background)] border-b-2 border-[var(--color-border)] flex flex-col z-50">
+      <!-- Campaign Name -->
+      <div class="px-4 py-2 text-xs">Current Campaign: <span class="italic">{{ userStore.currentCampaign }}</span></div>
+        <div class="px-4 py-3 flex flex-col gap-2">
+        <!-- Back to Campaign Button -->
+        <button @click="backToCampaigns(); isHeaderMenuOpen = false" class="w-full px-4 py-2 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity">
+          Back to Campaigns
+        </button>
+      </div>
+      <!-- User Actions -->
+      <div class="px-4 py-2 text-xs">
+        User: <span class="italic">{{ userStore.username }}</span>
+      </div>
+      <div class="px-4 py-3 flex flex-col gap-2">
+        <button @click="changePassword" class="w-full px-4 py-2 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity">
+          Change Password
+        </button>
+        <button class="w-full px-4 py-2 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity" @click="logout; isHeaderMenuOpen = false">Logout</button>
+      </div>
+    </div>
 
     <main v-if="userStore.currentSheet !== ''">
       <!-- Left Column Content -->
@@ -228,17 +272,10 @@ watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
 /* Page sections */
 /* These hard define size of each section. % & em values for all subsections */
 
-header, main {
+main {
   width: 100vw;
   display: flex;
   flex-direction: row;
-}
-
-header {
-  height: 7vh;
-}
-
-main {
   height: 93vh;
 }
 
@@ -255,11 +292,6 @@ main {
   margin-left: var(--colMargin);
   background-color: var(--color-background);
   justify-content: space-around;
-}
-
-#headerRow{
-  display: flex;
-  flex-direction: row;
 }
 
 /* Center Col Layout - prefix 'centerCol' */
@@ -291,60 +323,6 @@ main {
   height: 100%;
 }
 
-/* Header Styling */
-#headerRowColCenter, #headerRowColLeft, #headerRowColRight {
-  display: flex;
-  flex-direction: row;
-  width: calc(100% / 3);
-  background-color: var(--color-background);
-  border-bottom: 2px solid var(--color-border);
-  align-items: center;
-}
-
-#headerRowColLeft {
-  justify-content: left;
-  margin-left: var(--colMargin);
-}
-
-#headerRowColRight {
-  justify-content: right;
-  margin-right: var(--colMargin);
-}
-
-#headerRowColCenter {
-  justify-content: center;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-#siteTitle {
-  font-family: "Audiowide", sans-serif;
-  font-weight: 400;
-  font-style: italic;
-  font-size: 2em;
-}
-
-.campaignName {
-  margin-left: auto;
-  text-align: right;
-  margin-right: calc(var(--colMargin) / 2);
-  width: 50%;
-  max-width: 50%;
-  font-style: italic;
-}
-
-.campaignName span:hover {
-  color: var(--color-contrast);
-}
-
-.username {
-  align-self: center;
-  margin-right: 0.5em;
-} 
-
 /* Text Editor Layout */
 TextEditor {
   width: 100%;
@@ -372,7 +350,8 @@ TextEditor {
   height: 2rem;
 }
 
-.logoutButton {
-	padding: 10px 15px 10px 15px;
+/* Header utility classes */
+.selectable {
+  user-select: text;
 }
 </style>
