@@ -240,6 +240,7 @@ const hasAbilityTag = (ability, ...tagVariants) => {
     border: 1px solid var(--color-border);
     background-color: var(--color-background-secondary);
     overflow-y: auto;
+    min-width: 110px;
 }
 
 .reactionsRow {
