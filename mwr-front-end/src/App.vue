@@ -301,6 +301,10 @@ main {
   width: 100%;
 }
 
+#centerColTabs > * {
+  flex-shrink: 0;
+}
+
 #centerColTopRow {
   height: var(--centerColTopRowHeight);
   background-color: var(--color-background);
@@ -308,6 +312,8 @@ main {
 
 #centerColTabs {
   height: var(--centerColTabsHeight);
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 #centerColTabContent {
