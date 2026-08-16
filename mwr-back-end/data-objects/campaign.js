@@ -39,6 +39,12 @@ function validateInputFormat(input, type = 'username') {
             console.warn(`⚠️ Invalid sheetId format rejected: ${input}`);
             return null;
         }
+    } else if (type === 'sheetName') {
+        // Sheet names within a campaign's sheets list: alphanumeric, spaces, underscore, hyphen. Max 100 chars.
+        if (!/^[a-zA-Z0-9_\- ]{1,100}$/.test(input)) {
+            console.warn(`⚠️ Invalid sheetName format rejected: ${input}`);
+            return null;
+        }
     } else if (type === 'templateId') {
         // TemplateId format: similar to campaignId (alphanumeric prefix + hex)
         if (!/^[a-z]+[a-f0-9]{1,20}$/.test(input)) {
@@ -161,8 +167,8 @@ export function removeCampaignUserAccess(userId, campaignId){
 }
 
 export function updateCampaignSheetAccess(sheetId, campaignId){
-    // Validate input formats
-    const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
+    // Validate input formats (campaign.sheets stores sheet names, not sheet IDs)
+    const sanitizedSheetId = validateInputFormat(sheetId, 'sheetName');
     const sanitizedCampaignId = validateInputFormat(campaignId, 'campaignId');
     
     if (!sanitizedSheetId || !sanitizedCampaignId) {
@@ -176,8 +182,8 @@ export function updateCampaignSheetAccess(sheetId, campaignId){
 }
 
 export function removeCampaignSheetAccess(sheetId, campaignId){
-    // Validate input formats
-    const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
+    // Validate input formats (campaign.sheets stores sheet names, not sheet IDs)
+    const sanitizedSheetId = validateInputFormat(sheetId, 'sheetName');
     const sanitizedCampaignId = validateInputFormat(campaignId, 'campaignId');
     
     if (!sanitizedSheetId || !sanitizedCampaignId) {
