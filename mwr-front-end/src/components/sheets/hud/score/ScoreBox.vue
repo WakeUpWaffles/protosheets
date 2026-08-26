@@ -23,10 +23,10 @@ function updateBonus(event){
   <!-- Mobile toggle button -->
   <button
     @click="isPanelOpen = !isPanelOpen"
-    class="md:hidden fixed bottom-4 right-4 z-40 p-3 rounded-full shadow-lg transition-colors focus:outline-none toggleButton"
+    class="md:hidden fixed bottom-4 left-4 z-40 p-3 rounded-full shadow-lg transition-colors focus:outline-none toggleButton"
     :aria-label="isPanelOpen ? 'Close score panel' : 'Open score panel'"
   >
-    <span class="text-lg">{{ isPanelOpen ? '✕' : '◤' }}</span>
+    <span class="text-lg">{{ isPanelOpen ? '<' : '>' }}</span>
   </button>
 
   <!-- Side panel on mobile, normal content on desktop -->
@@ -38,15 +38,6 @@ function updateBonus(event){
         : 'hidden md:flex'
     ]"
   >
-    <!-- Close button for mobile panel -->
-    <button
-      v-if="isPanelOpen"
-      @click="isPanelOpen = false"
-      class="md:hidden absolute top-4 right-4 p-2 rounded transition-colors focus:outline-none closeButton"
-      aria-label="Close score panel"
-    >
-      <span class="text-xl">✕</span>
-    </button>
 
     <div class="flex flex-row items-center gap-2 sm:gap-3 px-2 sm:px-4 py-2 sm:py-3 w-full justify-center flex-wrap sm:flex-nowrap md:mt-0">
       <span class='subheader-1 cursor-default'>Proficiency:</span>
