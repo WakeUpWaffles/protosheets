@@ -9,7 +9,11 @@ const client = createClient({
 client.on('error', err => console.log('Redis Client Error', err));
 await client.connect();
 
-// When storing password (registration or password change)
+/**
+ * Hash a plaintext password with bcrypt for storage.
+ * @param {string} password - The plaintext password.
+ * @returns {Promise<string>} The bcrypt hash.
+ */
 export async function hashPassword(password) {
     const salt = await bcrypt.genSalt(10);
     return await bcrypt.hash(password, salt);
@@ -89,6 +93,14 @@ async function generateSessionId(username, clientIp = null, userAgent = null){
     return sessionId;
 }
 
+/**
+ * Validate a session ID against Redis-stored session data, including IP/user-agent binding.
+ * @param {string} username - The username associated with the session.
+ * @param {string} sessionId - The session UUID.
+ * @param {?string} [clientIp] - Client IP to verify against the stored session, if provided.
+ * @param {?string} [userAgent] - Client user-agent to verify against the stored session, if provided.
+ * @returns {Promise<object|null>} The user object (password stripped) if valid, otherwise null.
+ */
 export async function validateSession(username, sessionId, clientIp = null, userAgent = null){
     // Validate input formats
     const sanitizedUsername = validateInputFormat(username, 'username');
@@ -152,12 +164,22 @@ export async function validateSession(username, sessionId, clientIp = null, user
     return user;
 }
 
-// Helper function to invalidate a session by deleting its Redis keys
+/**
+ * Invalidate a session by deleting its Redis key.
+ * @param {string} sessionId - The session UUID to invalidate.
+ * @returns {Promise<void>}
+ */
 export async function invalidateSessionById(sessionId) {
     const sessionKey = `session:${sessionId}`;
     await client.del(sessionKey);
 }
 
+/**
+ * Look up a user by ID with private fields stripped.
+ * @param {string} userId - The user's ID.
+ * @returns {object} The user object without its `private` field.
+ * @todo Implementation is incomplete; `user` and `users` are undefined.
+ */
 export function getUser(userId) {
     //let user = users.find(usr => usr.username === userId);
     //TODO: Replace above
@@ -165,6 +187,14 @@ export function getUser(userId) {
     return user;
 }
 
+/**
+ * Validate a user's credentials, migrating plaintext passwords to bcrypt on success, and issue a session.
+ * @param {string} userId - The username to authenticate.
+ * @param {string} userPass - The plaintext password to check.
+ * @param {?string} [clientIp] - Client IP to bind the new session to.
+ * @param {?string} [userAgent] - Client user-agent to bind the new session to.
+ * @returns {Promise<object|null>} The user object (with new `sessionId`, password stripped) if valid, otherwise null.
+ */
 export async function validateUser(userId, userPass, clientIp = null, userAgent = null){
     // Validate input format
     const sanitizedId = validateInputFormat(userId, 'username');
@@ -226,6 +256,11 @@ export async function validateUser(userId, userPass, clientIp = null, userAgent 
     return user;
 }
 
+/**
+ * Register a new user.
+ * @param {string} userId - The new user's ID.
+ * @todo Implementation is incomplete; `users` is undefined.
+ */
 export function addUser(userId) {
     //TODO Add functionality
     users[userId] = {
@@ -233,6 +268,12 @@ export function addUser(userId) {
     }
 }
 
+/**
+ * Change a user's password after validating the new password's strength.
+ * @param {string} userId - The user's ID.
+ * @param {string} newPassword - The new plaintext password.
+ * @returns {Promise<Object>} Result of the change attempt: `{success, error, requirements}`.
+ */
 export async function changeUserPassword(userId, newPassword){
     // Validate input format
     const sanitizedId = validateInputFormat(userId, 'username');

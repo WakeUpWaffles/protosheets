@@ -27,43 +27,83 @@ function validateInputFormat(input, type = 'itemName') {
     return input;
 }
 
+/**
+ * Get all weapons from the constant data store.
+ * @returns {Promise<Array>} List of weapon objects.
+ */
 export function getWeapons() {
     let strPath = '$'
     return client.json.get('weapons');
 }
 
+/**
+ * Get all weapon upgrades from the constant data store.
+ * @returns {Promise<Array>} List of weapon upgrade objects.
+ */
 export function getWeaponUpgrades() {
     let strPath = '$'
     return client.json.get('weaponUpgrades');
 }
 
+/**
+ * Get all metals from the constant data store.
+ * @returns {Promise<Array>} List of metal objects.
+ */
 export function getMetals() {
     let strPath = '$'
     return client.json.get('metals');
 }
 
+/**
+ * Get all spells from the constant data store.
+ * @returns {Promise<Array>} List of spell objects.
+ */
 export function getSpells() {
     let strPath = '$'
     return client.json.get('spells');
 }
 
+/**
+ * Append a new spell to the spells data store.
+ * @param {object} data - The spell object to add.
+ * @returns {Promise<number>} Resulting length of the spells array.
+ */
 export function addSpell(data) {
     return client.json.ARRAPPEND('spells', '$', data);
 }
 
+/**
+ * Get all armors from the constant data store.
+ * @returns {Promise<Array>} List of armor objects.
+ */
 export function getArmors(){
     let strPath = '$';
     return client.json.get('armors')
 }
 
+/**
+ * Get all generic items from the constant data store.
+ * @returns {Promise<Array>} List of item objects.
+ */
 export function getItems(){
     return client.json.get('items')
 }
 
+/**
+ * Append a new item to the items data store.
+ * @param {object} data - The item object to add.
+ * @returns {Promise<number>} Resulting length of the items array.
+ */
 export function addItem(data){
     return client.json.ARRAPPEND('items', '$', data);
 }
 
+/**
+ * Replace an existing item (matched by name) with new data.
+ * @param {string} oldName - Name of the item to replace.
+ * @param {object} data - The new item data.
+ * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
+ */
 export function editItem(oldName, data){
     // Validate input format
     const sanitizedName = validateInputFormat(oldName, 'itemName');

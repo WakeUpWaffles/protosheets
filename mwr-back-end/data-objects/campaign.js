@@ -50,6 +50,11 @@ function validateInputFormat(input, type = 'username') {
     return input;
 }
 
+/**
+ * Get a single campaign by ID.
+ * @param {string} campaignId - The campaign's ID.
+ * @returns {Promise<Array>} Array containing the matching campaign, or empty if not found/invalid.
+ */
 export function getCampaign(campaignId){
     // Validate input format
     const sanitizedId = validateInputFormat(campaignId, 'campaignId');
@@ -64,6 +69,11 @@ export function getCampaign(campaignId){
     });
 }
 
+/**
+ * Get a single campaign by name.
+ * @param {string} campaignName - The campaign's name.
+ * @returns {Promise<Array>} Array containing the matching campaign, or empty if not found/invalid.
+ */
 export function getCampaignByName(campaignName){
     // Validate input format
     const sanitizedName = validateInputFormat(campaignName, 'campaignName');
@@ -78,6 +88,11 @@ export function getCampaignByName(campaignName){
     });
 }
 
+/**
+ * Get all campaigns a user has access to.
+ * @param {string} userId - The user's ID.
+ * @returns {Promise<Array>} List of campaigns the user can access.
+ */
 export function getUserCampaigns(userId){
     // Validate input format
     const sanitizedId = validateInputFormat(userId, 'username');
@@ -92,6 +107,11 @@ export function getUserCampaigns(userId){
     });
 }
 
+/**
+ * Get a campaign template by ID.
+ * @param {string} templateId - The template's ID.
+ * @returns {Promise<Array>} Array containing the matching template, or empty if not found/invalid.
+ */
 export function getTemplate(templateId){
     // Validate input format
     const sanitizedId = validateInputFormat(templateId, 'templateId');
@@ -106,6 +126,12 @@ export function getTemplate(templateId){
     });
 }
 
+/**
+ * Grant a user 'Read' access to a campaign.
+ * @param {string} userId - The user's ID to grant access to.
+ * @param {string} campaignId - The campaign's ID.
+ * @returns {Promise<void>}
+ */
 export function addCampaignUserAccess(userId, campaignId){
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -121,6 +147,13 @@ export function addCampaignUserAccess(userId, campaignId){
     });
 }
 
+/**
+ * Update a user's role on a campaign.
+ * @param {string} userId - The user's ID.
+ * @param {string} campaignId - The campaign's ID.
+ * @param {string} role - The new role to assign.
+ * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
+ */
 export function updateCampaignUserAccess(userId, campaignId, role){
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -143,6 +176,12 @@ export function updateCampaignUserAccess(userId, campaignId, role){
     })
 }
 
+/**
+ * Revoke a user's access to a campaign.
+ * @param {string} userId - The user's ID to remove.
+ * @param {string} campaignId - The campaign's ID.
+ * @returns {Promise<void>}
+ */
 export function removeCampaignUserAccess(userId, campaignId){
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -160,6 +199,12 @@ export function removeCampaignUserAccess(userId, campaignId){
     });
 }
 
+/**
+ * Add a sheet to a campaign's sheet list.
+ * @param {string} sheetId - The sheet's ID.
+ * @param {string} campaignId - The campaign's ID.
+ * @returns {Promise<void>}
+ */
 export function updateCampaignSheetAccess(sheetId, campaignId){
     // Validate input formats
     const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
@@ -175,6 +220,12 @@ export function updateCampaignSheetAccess(sheetId, campaignId){
     });
 }
 
+/**
+ * Remove a sheet from a campaign's sheet list.
+ * @param {string} sheetId - The sheet's ID.
+ * @param {string} campaignId - The campaign's ID.
+ * @returns {Promise<void>}
+ */
 export function removeCampaignSheetAccess(sheetId, campaignId){
     // Validate input formats
     const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
@@ -190,6 +241,12 @@ export function removeCampaignSheetAccess(sheetId, campaignId){
     });
 }
 
+/**
+ * Create a new blank campaign owned by a user and append it to the store.
+ * @param {string} userId - The owning user's ID.
+ * @param {string} campaignName - Display name for the new campaign.
+ * @returns {Promise<void>}
+ */
 export function addCampaign(userId, campaignName){
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -222,6 +279,13 @@ export function addCampaign(userId, campaignName){
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
 
+/**
+ * Create a new campaign owned by a user, seeded with shared data from a template.
+ * @param {string} userId - The owning user's ID.
+ * @param {string} campaignName - Display name for the new campaign.
+ * @param {string} templateId - ID of the template to seed shared data from.
+ * @returns {Promise<void>}
+ */
 export async function addCampaignFromTemplate(userId, campaignName, templateId){
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -259,6 +323,12 @@ export async function addCampaignFromTemplate(userId, campaignName, templateId){
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
 
+/**
+ * Replace the shared state of a campaign, looked up by name.
+ * @param {string} campaignId - The campaign's name (note: matched against the `name` field, not `id`).
+ * @param {object} sharedState - The new shared state data.
+ * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
+ */
 export function updateCampaignShared(campaignId, sharedState) {
     // Validate input format
     const sanitizedId = validateInputFormat(campaignId, 'campaignName');
