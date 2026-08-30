@@ -178,6 +178,7 @@ function deleteItem() {
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
   margin-top: calc(var(--colMargin) / 2);
 }
 
@@ -204,6 +205,7 @@ function deleteItem() {
 
 .itemDescWrapper {
   flex: 1;
+  min-width: 0;
   position: relative;
 }
 
