@@ -144,9 +144,9 @@ function setCount(val){
         <div class="row prevent-highlight">
             <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="weapon.equipped" @click="setEquipped(false)">Equipped</div>
             <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!weapon.equipped && !weapon.disabled" @click="setEquipped(true)">Unequipped</div>
-            <template v-for="property in weapon.propertiesVal">
+            <template v-for="(property, idx) in weapon.propertiesVal">
                 <template v-if="property.nameVal">
-                    <WeaponAttributeItem :name="property.nameVal" :desc="property.descVal" :selectable="property.selectableVal" :enabled="property.selectedVal" @update="updateVals"></WeaponAttributeItem>
+                    <WeaponAttributeItem :key="weapon.id + property.nameVal + idx" :name="property.nameVal" :desc="property.descVal" :selectable="property.selectableVal" :enabled="property.selectedVal" @update="updateVals"></WeaponAttributeItem>
                 </template>
             </template>
             <!-- <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>

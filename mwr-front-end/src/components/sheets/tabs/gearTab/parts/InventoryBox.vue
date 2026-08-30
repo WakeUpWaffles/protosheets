@@ -14,14 +14,17 @@ import { useConstantStore } from '../../../../../stores/constant';
 import { computed, ref, markRaw, onMounted } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 import GenericIcon from '@/components/generic/GenericIcon.vue';
+import GenericPopup from '@/components/generic/GenericPopup.vue';
 import { useParserStore } from '../../../../../stores/parser';
+import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
 
 const playerStore = usePlayerStore();
 const parserStore = useParserStore();
 const userStore = useUserStore();
 const constantStore = useConstantStore();
 
-const showAttunements = ref(false);
+const attunedLabelEl = ref(null);
+const { show: showAttunements, schedule: scheduleAttunements, cancel: hideAttunements } = useHoverDelay();
 
 // Client-side storage for container collapsed/expanded states
 const containerStates = ref(new Map());
@@ -80,15 +83,6 @@ function setContainerClosed(containerId, isClosed) {
 onMounted(() => {
   loadContainerStates();
 });
-
-function setPopupDisplay(display, event) {
-    showAttunements.value = display;
-    let attrBounding = event.target.getBoundingClientRect();
-    let popup = event.target.nextElementSibling;
-    
-    popup.style.top = (attrBounding.bottom + 10) + "px";
-    popup.style.left = (attrBounding.left) + "px";
-}
 
 // const addItemModalOLD = useModal({
 //   component: AddItemModal,
@@ -229,12 +223,12 @@ function deleteContainer(containerId) {
     <div class="row">
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addItemModal.open()">Add New Item</button>
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
-      <span @mouseover="setPopupDisplay(true, $event)" @mouseleave="setPopupDisplay(false, $event)">Attuned: {{ playerStore.attunedItems.length }}</span>
-      <div class="popup" v-show="showAttunements"> 
+      <span ref="attunedLabelEl" @mouseover="scheduleAttunements" @mouseleave="hideAttunements">Attuned: {{ playerStore.attunedItems.length }}</span>
+      <GenericPopup :show="showAttunements" :anchor-el="attunedLabelEl" placement="below">
         <div v-for="aItem in parserStore.attunedItems">
           - {{ aItem.name }}
         </div>
-      </div>
+      </GenericPopup>
       <CurrencyBox></CurrencyBox>
     </div>
 
