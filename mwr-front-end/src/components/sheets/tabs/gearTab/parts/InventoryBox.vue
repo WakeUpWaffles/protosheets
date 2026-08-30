@@ -298,6 +298,8 @@ function deleteContainer(containerId) {
     flex-direction: column;
     justify-content: end;
     align-items: center;
+    min-width: 0;
+    width: 100%;
 }
 
 .inventoryWrapper{
@@ -307,6 +309,7 @@ function deleteContainer(containerId) {
   overflow-x: hidden;
   height: 100%;
   width: 100%;
+  min-width: 0;
 }
 
 .containerWrapper {
@@ -316,6 +319,7 @@ function deleteContainer(containerId) {
   border-radius: var(--cornerRadius);
   margin-bottom: 1em;
   padding: 10px;
+  min-width: 0;
 }
 
 .containerWrapperShared {

@@ -285,6 +285,7 @@ main {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   height: calc(100% - (var(--colMargin) * 2));
   margin-top: var(--colMargin);
   margin-bottom: var(--colMargin);
@@ -321,12 +322,14 @@ main {
   overflow-x: hidden;
   overflow-y: auto;
   background-color: var(--color-background);
+  min-width: 0;
 }
 
 /* Sheet Tabs */
 .centerColContentTab {
   width: 100%;
   height: 100%;
+  min-width: 0;
 }
 
 /* Text Editor Layout */
