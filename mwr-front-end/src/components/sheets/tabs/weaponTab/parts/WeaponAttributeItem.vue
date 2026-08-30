@@ -1,5 +1,7 @@
 <script setup>
 import { computed, ref, getCurrentInstance } from 'vue'
+import GenericPopup from '@/components/generic/GenericPopup.vue';
+import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
 
 
 const thisInstance = getCurrentInstance();
@@ -13,26 +15,12 @@ const props = defineProps({
 
 const emit = defineEmits(['update'])
 
-let displayDesc = ref(false);
+const attrEl = ref(null);
+const { show: displayDesc, schedule: scheduleDesc, cancel: hideDesc } = useHoverDelay();
 
 const showDesc = computed(() => {
     return props.desc && displayDesc.value
 })
-
-/**
- * Opens a bounding box with the display content underneath and left of
- * the attribute box. CSS handled locally below.
- * @param {string} display Content to display
- * @param {object} event Hover event on object to place the box relative to. 
- */
-function setPopupDisplay(display, event) {
-    displayDesc.value = display;
-    let attrBounding = event.target.getBoundingClientRect();
-    let popup = event.target.nextElementSibling;
-    
-    popup.style.top = (attrBounding.bottom + 10) + "px";
-    popup.style.left = (attrBounding.left) + "px";
-}
 
 let versatileEnabled = ref(props.enabled);
 function versatileClick(){
@@ -48,10 +36,12 @@ function versatileClick(){
 </script>
 
 <template>
-    <div :class="{'wepAttrBox': true, 'wepAttrBoxHover': props.selectable, 'attrEnabled': versatileEnabled}" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false" @click="versatileClick()">
+    <div ref="attrEl" :class="{'wepAttrBox': true, 'wepAttrBoxHover': props.selectable, 'attrEnabled': versatileEnabled}" @mouseover="scheduleDesc" @mouseleave="hideDesc" @click="versatileClick()">
         {{ props.name }}
     </div>
-    <div class="popup" v-show="showDesc"> {{ desc }}</div>
+    <GenericPopup :show="displayDesc && !!props?.desc" :anchor-el="attrEl" placement="below">
+        {{ props.desc }}
+    </GenericPopup>
 </template>
 
 <style scoped>
