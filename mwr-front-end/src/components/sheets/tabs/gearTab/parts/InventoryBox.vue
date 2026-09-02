@@ -323,7 +323,7 @@ function deleteContainer(containerId) {
 }
 
 .containerWrapperShared {
-  background-color: darkorchid;
+  background-color: #2a4a5a;
 }
 
 .containerCapacity {
