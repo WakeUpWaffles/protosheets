@@ -5,6 +5,8 @@
     import { usePlayerStore } from '../../../../../stores/player';
     import { useUserStore } from '../../../../../stores/user';
     import { defineAsyncComponent } from 'vue'
+    import GenericPopup from '../../../../generic/GenericPopup.vue';
+    import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
     
     const props = defineProps({
         abilityName: String,
@@ -14,38 +16,26 @@
     const playerStore = usePlayerStore();
     const userStore = useUserStore();
 
-    
-    let displayDesc = ref(false);
-    let popupStyle = ref({ top: '0px', left: '0px' });
-    let popupRef = ref(null);
+    let rowEl = ref(null);
+    const { show: displayDesc, schedule: scheduleDesc, cancel: hideDesc } = useHoverDelay();
 
     const showDesc = computed(() => {
         return props.abilityFields.full && displayDesc.value
     })
 
     /**
-     * Opens a bounding box with the display content underneath and left of
-     * the attribute box. CSS handled locally below.
-     * @param {boolean} display Whether to display the popup
+     * Shows the ability description popup below the row. Ignores hover events
+     * originating from img elements (icons) so their own tooltips/clicks aren't affected.
      * @param {object} event Hover event on object to place the box relative to. 
     */
-    function setPopupDisplay(display, event) {
+    function showPopup(event) {
         // Ignore events from img elements or their parents
         if (event.target.tagName === 'IMG' || event.target.closest('img')) {
-            displayDesc.value = false;
+            hideDesc();
             return;
         }
-        
-        displayDesc.value = display;
-        
-        if (display && popupRef.value) {
-            const rowElement = event.currentTarget;
-            const attrBounding = rowElement.getBoundingClientRect();
-            popupStyle.value = {
-                top: `${attrBounding.bottom + 10}px`,
-                left: `${attrBounding.left}px`
-            };
-        }
+
+        scheduleDesc();
     }
 
 
@@ -91,7 +81,7 @@
 
 <template>
     <div class="abilityRow">
-        <div class="row" @mouseover="setPopupDisplay(true, $event)" @mouseleave="displayDesc = false">
+        <div class="row" ref="rowEl" @mouseover="showPopup($event)" @mouseleave="hideDesc">
             <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
             <span class="ablName">{{props.abilityName}}</span>
             <img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal()" v-bind:style="'margin-left: auto'">
@@ -104,9 +94,9 @@
         <div class="row prevent-highlight">
             <div class="wepAttrBox" v-for="(value, name) in props.abilityFields.tags">{{ name }}</div>
         </div>
-        <div class="popup" ref="popupRef" v-show="showDesc" :style="popupStyle"> 
+        <GenericPopup :show="displayDesc && !!props?.abilityFields.full" :anchor-el="rowEl" placement="below">
             {{ props.abilityFields.full }}
-        </div>
+        </GenericPopup>
     </div>
 </template>
 
@@ -124,17 +114,6 @@
 
 .ablName {
     margin-right: 1em;
-}
-
-.popup {
-    position: fixed;
-    height: auto;
-    max-width: 800px;
-    max-height: none;
-    word-wrap: break-word;
-    white-space: pre-wrap;
-    overflow: visible;
-    z-index: 1000;
 }
 
 .simpleDesc {

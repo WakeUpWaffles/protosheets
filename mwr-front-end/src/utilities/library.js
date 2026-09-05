@@ -63,6 +63,42 @@ export function sanitize(html){
     return DOMPurify.sanitize(html);
 }
 
+/**
+ * Parse an item database description into an ordered list of text/table sections.
+ * Tables are delimited by <table>...</table> with comma-separated rows separated by newlines,
+ * the first and last rows of which are discarded (opening/closing markers).
+ * @param {string} desc Raw description string from the item database.
+ * @returns {Array<{type: 'text'|'table', body: string|string[][]}>} Ordered list of sections to render.
+ */
+export function formatDescription(desc){
+    let entries = []
+
+    if(!desc){
+        return entries;
+    }
+
+    if(desc.indexOf("<table>") !== -1){
+        while(desc.indexOf("<table>", 0) >= 0){
+            entries.push({'type': 'text', 'body': desc.substring(0, desc.indexOf('<table>'))})
+            desc = desc.replace(desc.substring(0, desc.indexOf('<table>')), '')
+            let subTable = desc.substring(desc.indexOf("<table>"), desc.indexOf("</table>") + 8)
+            desc = desc.replace(subTable, '')
+            let tableArray = subTable.split('\n');
+            for(let row in tableArray){
+
+                tableArray[row] = tableArray[row].split(',')
+            }
+            tableArray.shift();
+            tableArray.pop();
+            entries.push({'type': 'table', 'body': tableArray})
+        }
+        entries.push({'type': 'text', 'body': desc})
+    }else{
+        entries.push({'type': 'text', 'body': desc})
+    }
+    return entries;
+}
+
 let toast = undefined
 /**
  * Singleton to use the vue toast notification across the app

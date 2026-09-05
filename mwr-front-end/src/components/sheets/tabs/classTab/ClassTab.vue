@@ -40,7 +40,7 @@ const simpleAddAbilityModal = useModal({
             <button class='buttonMajor' :disabled="userStore.currentSheet.role === 'Read'" @click="simpleAddAbilityModal.open()">Add Ability</button>
         </div>
         <VueDraggable v-model="playerStore.abilities" handle=".handle" :animation="150" :key="playerStore.abilities" :disabled="userStore.currentSheet.role === 'Read'" class="columns-1 md:columns-2 lg:columns-3 gap-4">
-            <div v-for="(ability, idx) in parserStore.abilities" :key="idx" class="break-inside-avoid mb-4">
+            <div v-for="ability in parserStore.abilities" :key="ability.name" class="break-inside-avoid mb-4">
                 <AbilityRow :abilityName="ability.name" :abilityFields="ability"></AbilityRow>
             </div>
         </VueDraggable>
