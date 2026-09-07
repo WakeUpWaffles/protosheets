@@ -143,10 +143,7 @@ jobs:
           curl -X POST ${{ secrets.WEBHOOK_URL }} \
             -H 'Content-Type: application/json' \
             -d '{
-              "status": "success",
-              "branch": "Live",
-              "commit": "${{ github.sha }}",
-              "message": "Deployment to mwrPROD completed successfully"
+              "content": "✅ **Deployment Successful**\nBranch: Live\nCommit: ${{ github.sha }}\nDeployment to mwrPROD completed successfully"
             }'
       
       - name: Notify webhook on failure
@@ -155,8 +152,5 @@ jobs:
           curl -X POST ${{ secrets.WEBHOOK_URL }} \
             -H 'Content-Type: application/json' \
             -d '{
-              "status": "failed",
-              "branch": "Live",
-              "commit": "${{ github.sha }}",
-              "message": "Deployment to mwrPROD failed"
+              "content": "❌ **Deployment Failed**\nBranch: Live\nCommit: ${{ github.sha }}\nDeployment to mwrPROD failed - check workflow logs"
             }'
