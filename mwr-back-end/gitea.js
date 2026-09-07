@@ -22,7 +22,8 @@ export async function createGiteaIssue(title, body) {
         headers: {
             Authorization: `token ${GITEA_TOKEN}`,
             'Content-Type': 'application/json'
-        }
+        },
+        timeout: 5000 // fail fast instead of hanging the webhook request
     })
 
     return response.data
