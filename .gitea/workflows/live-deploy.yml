@@ -80,11 +80,11 @@ jobs:
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
             echo "Extracting backend archive..."
             cd "$BACKEND_DEPLOY_PATH"
-            tar -xzf backend.tar.gz
-            cd mwr-back-end
+            # --strip-components=1 drops the mwr-back-end/ wrapper so files land flat, matching ExecStart's path
+            tar -xzf backend.tar.gz --strip-components=1
             npm install
             # Restart backend service
-            sudo systemctl restart mwr-backend || sudo service mwr-backend restart || true
+            sudo systemctl restart mwrBackend
           EOF
           
           rm ~/.ssh/deploy_key
