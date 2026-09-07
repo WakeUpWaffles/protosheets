@@ -56,18 +56,35 @@ jobs:
           
           # Create backend archive
           tar -czf backend.tar.gz mwr-back-end/
+          echo "Backend archive created, size: $(ls -lh backend.tar.gz | awk '{print $5}')"
           
-          # Upload backend to server
-          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no backend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz"
+          # Verify file exists locally
+          if [ ! -f backend.tar.gz ]; then
+            echo "ERROR: backend.tar.gz not found locally!"
+            exit 1
+          fi
+          
+          # Create directory on remote first
+          echo "Creating deploy directory..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $BACKEND_DEPLOY_PATH"
+          
+          # Upload backend to server with verbose output
+          echo "Uploading to $DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz"
+          scp -v -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no backend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz" || { echo "SCP failed!"; exit 1; }
+          
+          # Verify file exists on remote
+          echo "Verifying upload..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "ls -lh $BACKEND_DEPLOY_PATH/backend.tar.gz"
           
           # Extract and restart backend
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOF'
-            cd $BACKEND_DEPLOY_PATH
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            echo "Extracting backend archive..."
+            cd "$BACKEND_DEPLOY_PATH"
             tar -xzf backend.tar.gz
             cd mwr-back-end
             npm install
             # Restart backend service
-            systemctl restart mwr-backend || service mwr-backend restart
+            sudo systemctl restart mwr-backend || sudo service mwr-backend restart || true
           EOF
           
           rm ~/.ssh/deploy_key
@@ -87,17 +104,34 @@ jobs:
           
           # Create frontend archive (dist folder)
           tar -czf frontend.tar.gz mwr-front-end/dist/
+          echo "Frontend archive created, size: $(ls -lh frontend.tar.gz | awk '{print $5}')"
           
-          # Upload frontend to server
-          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no frontend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz"
+          # Verify file exists locally
+          if [ ! -f frontend.tar.gz ]; then
+            echo "ERROR: frontend.tar.gz not found locally!"
+            exit 1
+          fi
+          
+          # Create directory on remote first
+          echo "Creating deploy directory..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $FRONTEND_DEPLOY_PATH"
+          
+          # Upload frontend to server with verbose output
+          echo "Uploading to $DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz"
+          scp -v -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no frontend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz" || { echo "SCP failed!"; exit 1; }
+          
+          # Verify file exists on remote
+          echo "Verifying upload..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "ls -lh $FRONTEND_DEPLOY_PATH/frontend.tar.gz"
           
           # Extract to web root
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOF'
-            cd $FRONTEND_DEPLOY_PATH
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            echo "Extracting frontend archive..."
+            cd "$FRONTEND_DEPLOY_PATH"
             tar -xzf frontend.tar.gz
             # Move dist contents to web root
             mv mwr-front-end/dist/* ./ || true
-            rm -rf mwr-front-end/
+            rm -rf mwr-front-end/ || true
           EOF
           
           rm ~/.ssh/deploy_key
