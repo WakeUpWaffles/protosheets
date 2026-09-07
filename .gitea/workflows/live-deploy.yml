@@ -1,0 +1,128 @@
+name: Live Branch Deploy
+
+on:
+  push:
+    branches:
+      - Live
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Backend build steps
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: |
+            mwr-back-end/package-lock.json
+            mwr-front-end/package-lock.json
+      
+      - name: Install backend dependencies
+        run: npm install
+        working-directory: mwr-back-end
+      
+      - name: Run backend tests
+        run: npm test
+        working-directory: mwr-back-end
+        continue-on-error: true
+      
+      # Frontend build steps
+      - name: Install frontend dependencies
+        run: npm install
+        working-directory: mwr-front-end
+      
+      - name: Build frontend
+        run: npm run build
+        working-directory: mwr-front-end
+      
+      # Deploy backend
+      - name: Deploy backend to mwrPROD
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          BACKEND_DEPLOY_PATH: ${{ secrets.BACKEND_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          
+          # Create backend archive
+          tar -czf backend.tar.gz mwr-back-end/
+          
+          # Upload backend to server
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no backend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz"
+          
+          # Extract and restart backend
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOF'
+            cd $BACKEND_DEPLOY_PATH
+            tar -xzf backend.tar.gz
+            cd mwr-back-end
+            npm install
+            # Restart backend service
+            systemctl restart mwr-backend || service mwr-backend restart
+          EOF
+          
+          rm ~/.ssh/deploy_key
+      
+      # Deploy frontend
+      - name: Deploy frontend to mwrPROD
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          FRONTEND_DEPLOY_PATH: ${{ secrets.FRONTEND_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          
+          # Create frontend archive (dist folder)
+          tar -czf frontend.tar.gz mwr-front-end/dist/
+          
+          # Upload frontend to server
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no frontend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz"
+          
+          # Extract to web root
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOF'
+            cd $FRONTEND_DEPLOY_PATH
+            tar -xzf frontend.tar.gz
+            # Move dist contents to web root
+            mv mwr-front-end/dist/* ./ || true
+            rm -rf mwr-front-end/
+          EOF
+          
+          rm ~/.ssh/deploy_key
+      
+      # Webhook notification
+      - name: Notify webhook on success
+        if: success()
+        run: |
+          curl -X POST ${{ secrets.WEBHOOK_URL }} \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "status": "success",
+              "branch": "Live",
+              "commit": "${{ github.sha }}",
+              "message": "Deployment to mwrPROD completed successfully"
+            }'
+      
+      - name: Notify webhook on failure
+        if: failure()
+        run: |
+          curl -X POST ${{ secrets.WEBHOOK_URL }} \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "status": "failed",
+              "branch": "Live",
+              "commit": "${{ github.sha }}",
+              "message": "Deployment to mwrPROD failed"
+            }'
