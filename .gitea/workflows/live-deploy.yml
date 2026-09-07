@@ -129,9 +129,10 @@ jobs:
             echo "Extracting frontend archive..."
             cd "$FRONTEND_DEPLOY_PATH"
             tar -xzf frontend.tar.gz
-            # Move dist contents to web root
-            mv mwr-front-end/dist/* ./ || true
-            rm -rf mwr-front-end/ || true
+            # Remove old assets first so mv doesn't nest new assets/ inside a pre-existing assets/ dir
+            rm -rf assets/
+            mv mwr-front-end/dist/* ./
+            rm -rf mwr-front-end/ frontend.tar.gz
           EOF
           
           rm ~/.ssh/deploy_key
