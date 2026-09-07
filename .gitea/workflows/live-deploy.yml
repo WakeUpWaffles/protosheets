@@ -61,13 +61,13 @@ jobs:
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no backend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz"
           
           # Extract and restart backend
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOF'
-            cd $BACKEND_DEPLOY_PATH
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            cd "$BACKEND_DEPLOY_PATH"
             tar -xzf backend.tar.gz
             cd mwr-back-end
             npm install
             # Restart backend service
-            systemctl restart mwr-backend || service mwr-backend restart
+            sudo systemctl restart mwr-backend || sudo service mwr-backend restart || true
           EOF
           
           rm ~/.ssh/deploy_key
@@ -92,12 +92,12 @@ jobs:
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no frontend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz"
           
           # Extract to web root
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" << 'EOF'
-            cd $FRONTEND_DEPLOY_PATH
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            cd "$FRONTEND_DEPLOY_PATH"
             tar -xzf frontend.tar.gz
             # Move dist contents to web root
             mv mwr-front-end/dist/* ./ || true
-            rm -rf mwr-front-end/
+            rm -rf mwr-front-end/ || true
           EOF
           
           rm ~/.ssh/deploy_key
