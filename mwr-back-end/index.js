@@ -1,6 +1,8 @@
 import cors from 'cors'
+import crypto from 'crypto'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
+import { createGiteaIssue } from './gitea.js'
 import { getSheet, getUserSheets, updateSheet, updateBackstory, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, editItem, addItem } from './constant.js'
@@ -8,7 +10,66 @@ import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, rem
 import { validateRole } from './functions.js'
 
 
-const httpServer = createServer()
+// Tally sends a HMAC-SHA256 signature of the raw body in the tally-signature header,
+// signed with the secret configured in the Tally webhook settings.
+const TALLY_WEBHOOK_SECRET = process.env.TALLY_WEBHOOK_SECRET
+
+function verifyTallySignature(rawBody, signatureHeader) {
+  if (!TALLY_WEBHOOK_SECRET || !signatureHeader) return false
+  const expected = crypto.createHmac('sha256', TALLY_WEBHOOK_SECRET).update(rawBody).digest('base64')
+  const expectedBuf = Buffer.from(expected)
+  const givenBuf = Buffer.from(signatureHeader)
+  return expectedBuf.length === givenBuf.length && crypto.timingSafeEqual(expectedBuf, givenBuf)
+}
+
+// Extracts a readable title/body from a Tally "form response" webhook payload.
+function formatTallySubmission(payload) {
+  const fields = payload?.data?.fields || []
+  const lines = fields.map(field => {
+    const value = Array.isArray(field.value) ? field.value.join(', ') : (field.value ?? '')
+    return `**${field.label}**: ${value}`
+  })
+  const formName = payload?.data?.formName || 'Tally form'
+  return {
+    title: `[${formName}] New submission`,
+    body: lines.join('\n') || 'No fields submitted.'
+  }
+}
+
+const httpServer = createServer((req, res) => {
+  if (req.method === 'POST' && req.url === '/webhooks/tally-issue') {
+    let rawBody = ''
+    req.on('data', chunk => {
+      rawBody += chunk
+      if (rawBody.length > 1e6) req.destroy() // guard against oversized payloads
+    })
+    req.on('end', async () => {
+      try {
+        const signature = req.headers['tally-signature']
+        if (!verifyTallySignature(rawBody, signature)) {
+          res.writeHead(401, { 'Content-Type': 'application/json' })
+          res.end(JSON.stringify({ error: 'Invalid signature' }))
+          return
+        }
+
+        const payload = JSON.parse(rawBody)
+        const { title, body } = formatTallySubmission(payload)
+        const issue = await createGiteaIssue(title, body)
+
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok: true, issue: issue.number }))
+      } catch (err) {
+        console.error('Failed to process Tally webhook:', err.message)
+        res.writeHead(500, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ error: 'Internal error' }))
+      }
+    })
+    return
+  }
+
+  res.writeHead(404)
+  res.end()
+})
 
 const io = new Server(httpServer, {
   cors: {
@@ -146,8 +207,6 @@ function getRemainingAttempts(ip) {
 // Prevents Cross-Site Request Forgery attacks on state-changing operations
 // CSRF tokens issued on successful login, validated on protected operations
 // ============================================================================
-
-import crypto from 'crypto';
 
 const CSRF_TOKEN_VALIDITY_MS = 24 * 60 * 60 * 1000;  // 24 hours
 
