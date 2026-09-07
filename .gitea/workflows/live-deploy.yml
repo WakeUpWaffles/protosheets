@@ -56,13 +56,20 @@ jobs:
           
           # Create backend archive
           tar -czf backend.tar.gz mwr-back-end/
+          echo "Backend archive created, size: $(ls -lh backend.tar.gz | awk '{print $5}')"
           
           # Upload backend to server
+          echo "Uploading to $DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/"
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no backend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz"
           
           # Extract and restart backend
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            echo "Checking if directory exists: $BACKEND_DEPLOY_PATH"
+            mkdir -p "$BACKEND_DEPLOY_PATH"
             cd "$BACKEND_DEPLOY_PATH"
+            echo "Current directory: \$(pwd)"
+            echo "Files in directory:"
+            ls -la
             tar -xzf backend.tar.gz
             cd mwr-back-end
             npm install
