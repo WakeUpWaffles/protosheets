@@ -175,8 +175,15 @@ jobs:
           BODY=$(git log -1 --pretty=format:'%s%n%n%b' "${{ github.sha }}")
 
           echo "Creating release: $RELEASE_NAME"
-          PAYLOAD=$(jq -n --arg tag "$RELEASE_NAME" --arg name "$RELEASE_NAME" --arg target "${{ github.sha }}" --arg body "$BODY" \
-            '{tag_name: $tag, name: $name, target_commitish: $target, body: $body}')
+          # jq isn't available on the runner; use node (already set up earlier) for safe JSON encoding
+          PAYLOAD=$(RELEASE_NAME="$RELEASE_NAME" TARGET_SHA="${{ github.sha }}" BODY="$BODY" node -e '
+            console.log(JSON.stringify({
+              tag_name: process.env.RELEASE_NAME,
+              name: process.env.RELEASE_NAME,
+              target_commitish: process.env.TARGET_SHA,
+              body: process.env.BODY
+            }))
+          ')
           curl -s -X POST -H "Authorization: token $GITEA_TOKEN" -H "Content-Type: application/json" \
             "$API_URL/repos/$REPO/releases" \
             -d "$PAYLOAD"
