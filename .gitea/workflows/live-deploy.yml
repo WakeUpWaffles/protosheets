@@ -12,6 +12,7 @@ jobs:
     permissions:
       contents: read
       releases: write
+      pull-requests: read
     
     steps:
       - name: Checkout code
@@ -171,8 +172,19 @@ jobs:
             RELEASE_NAME="${TODAY}_${NEXT}"
           fi
 
-          # Use the merged PR's title/description as the release notes (readable by business and engineers alike)
-          BODY=$(git log -1 --pretty=format:'%s%n%n%b' "${{ github.sha }}")
+          # Use the merged PR's title/description as the release notes (readable by business and engineers alike).
+          # The merge commit body only has "Reviewed-on: #N", so fetch the actual PR content from the API.
+          COMMIT_SUBJECT=$(git log -1 --pretty=format:'%s' "${{ github.sha }}")
+          PR_NUMBER=$(echo "$COMMIT_SUBJECT" | grep -oP '#\K[0-9]+' | head -1)
+
+          if [ -n "$PR_NUMBER" ]; then
+            PR_JSON=$(curl -s -H "Authorization: token $GITEA_TOKEN" "$API_URL/repos/$REPO/pulls/$PR_NUMBER")
+            PR_TITLE=$(node -e 'console.log(JSON.parse(process.argv[1]).title || "")' "$PR_JSON")
+            PR_BODY=$(node -e 'console.log(JSON.parse(process.argv[1]).body || "")' "$PR_JSON")
+            BODY=$(printf '%s\n\n%s' "$PR_TITLE" "$PR_BODY")
+          else
+            BODY=$(git log -1 --pretty=format:'%s%n%n%b' "${{ github.sha }}")
+          fi
 
           echo "Creating release: $RELEASE_NAME"
           # jq isn't available on the runner; use node (already set up earlier) for safe JSON encoding
