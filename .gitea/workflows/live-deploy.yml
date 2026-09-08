@@ -171,10 +171,15 @@ jobs:
             RELEASE_NAME="${TODAY}_${NEXT}"
           fi
 
+          # Use the merged PR's title/description as the release notes (readable by business and engineers alike)
+          BODY=$(git log -1 --pretty=format:'%s%n%n%b' "${{ github.sha }}")
+
           echo "Creating release: $RELEASE_NAME"
+          PAYLOAD=$(jq -n --arg tag "$RELEASE_NAME" --arg name "$RELEASE_NAME" --arg target "${{ github.sha }}" --arg body "$BODY" \
+            '{tag_name: $tag, name: $name, target_commitish: $target, body: $body}')
           curl -s -X POST -H "Authorization: token $GITEA_TOKEN" -H "Content-Type: application/json" \
             "$API_URL/repos/$REPO/releases" \
-            -d "{\"tag_name\": \"$RELEASE_NAME\", \"name\": \"$RELEASE_NAME\", \"target_commitish\": \"${{ github.sha }}\"}"
+            -d "$PAYLOAD"
       
       # Webhook notification
       - name: Notify webhook on success
