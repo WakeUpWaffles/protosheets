@@ -8,6 +8,10 @@ on:
 jobs:
   build-and-deploy:
     runs-on: linux_amd64
+    # Restrict the auto-issued GITEA_TOKEN to only what this workflow needs
+    permissions:
+      contents: read
+      releases: write
     
     steps:
       - name: Checkout code
@@ -136,6 +140,41 @@ jobs:
           EOF
           
           rm ~/.ssh/deploy_key
+
+      # Create a dated release, appending _N if multiple releases happen the same day
+      - name: Create Gitea release
+        if: success()
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          API_URL="${{ gitea.server_url }}/api/v1"
+          REPO="${{ gitea.repository }}"
+          TODAY=$(date +%Y.%m.%d)
+
+          TAGS=$(curl -s -H "Authorization: token $GITEA_TOKEN" "$API_URL/repos/$REPO/releases?limit=50" | grep -oP '"tag_name":\s*"\K[^"]+')
+
+          MAX=0
+          FOUND_BARE=0
+          for tag in $TAGS; do
+            if [ "$tag" = "$TODAY" ]; then
+              FOUND_BARE=1
+            elif [[ "$tag" =~ ^${TODAY}_([0-9]+)$ ]]; then
+              n="${BASH_REMATCH[1]}"
+              if [ "$n" -gt "$MAX" ]; then MAX=$n; fi
+            fi
+          done
+
+          if [ "$FOUND_BARE" -eq 0 ] && [ "$MAX" -eq 0 ]; then
+            RELEASE_NAME="$TODAY"
+          else
+            NEXT=$((MAX + 1))
+            RELEASE_NAME="${TODAY}_${NEXT}"
+          fi
+
+          echo "Creating release: $RELEASE_NAME"
+          curl -s -X POST -H "Authorization: token $GITEA_TOKEN" -H "Content-Type: application/json" \
+            "$API_URL/repos/$REPO/releases" \
+            -d "{\"tag_name\": \"$RELEASE_NAME\", \"name\": \"$RELEASE_NAME\", \"target_commitish\": \"${{ github.sha }}\"}"
       
       # Webhook notification
       - name: Notify webhook on success
