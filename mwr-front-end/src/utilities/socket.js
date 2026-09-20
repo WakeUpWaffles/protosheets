@@ -275,6 +275,9 @@ socket.on('returnSheet', (data) => {
 
 socket.on('clearSheet', () => {
   playerStore.$reset()
+  // Reset parserStore too, otherwise stale rendered data (abilities, Backstory, etc.)
+  // from the previous sheet lingers until returnSheet's diff decides to patch it.
+  parserStore.$reset()
 })
 
 socket.on('appendConstant', (type, data) => {
