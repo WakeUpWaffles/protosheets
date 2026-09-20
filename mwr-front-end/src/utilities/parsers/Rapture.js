@@ -306,10 +306,12 @@ function currentWeight(armors) {
  * @return {number} Total attribute bonus 
  */
 function attrCalc(state, userStore, title, score){
+    // Score category may only exist in campaign shared config, not yet on the sheet; default blank score to 0 for math.
+    let baseScore = Number(state.scores[title]?.score) || 0;
     if(!userStore.currentCampaignShared?.skillCalc){
         return 0;
     }else if(userStore.currentCampaignShared.skillCalc && userStore.currentCampaignShared.skillCalc === 'Proficiency'){
-        let modVal = Math.floor((state.scores[title].score/2) - 5);
+        let modVal = Math.floor((baseScore/2) - 5);
         let profVal = 0
         if(score === 'P' || score === true){
             profVal = state.proficiencyBonus
@@ -319,7 +321,7 @@ function attrCalc(state, userStore, title, score){
         return modVal + profVal;
     }else{
         // Calculate the core stat modifier
-        let modVal = Math.min(Math.floor((state.scores[title].score/2) - 5), 2);
+        let modVal = Math.min(Math.floor((baseScore/2) - 5), 2);
         // Init the proficiency value
         let profVal = getSuccessMod(score);
         return modVal + profVal;
@@ -509,13 +511,26 @@ export default {
         }
 
         //Scores
+        // Campaign shared skills config is the source of truth for which score categories/abilities exist;
+        // the sheet's own state.scores is the source of truth for values. Merge them so a score category
+        // defined in the campaign but missing from the sheet still renders with blank/default values.
         obj['scores'] = {...state.scores}
-        for(let score in obj['scores']){
+        let sharedSkills = userStore.currentCampaignShared?.skills || {};
+        for(let score of new Set([...Object.keys(obj['scores']), ...Object.keys(sharedSkills)])){
+            if(!obj['scores'][score]){
+                obj['scores'][score] = {
+                    score: '',
+                    proficiencies: {
+                        Save: ''
+                    }
+                };
+            }
             obj['scores'][score]['scoreVal'] = obj['scores'][score]['score']
-            let modVal = Math.floor((obj['scores'][score]['scoreVal']/2) - 5);
+            // Coerce blank/missing score to 0 for math, while scoreVal above keeps the blank display value
+            let modVal = Math.floor(((Number(obj['scores'][score]['scoreVal']) || 0)/2) - 5);
             
             let profVal = 0;
-            let currentVal = state.scores[score].proficiencies.Save
+            let currentVal = obj['scores'][score].proficiencies.Save
             if(currentVal === true || currentVal === 'P') {
                 profVal = state.proficiencyBonus;
             } else if (currentVal === 'E') {
@@ -534,8 +549,8 @@ export default {
 
 
             obj['scores'][score].ability = {}
-            for(let ability in userStore.currentCampaignShared.skills[score]){
-                if(!userStore.currentCampaignShared.skills[score][ability].isFlex){
+            for(let ability in sharedSkills[score]){
+                if(!sharedSkills[score][ability].isFlex){
                     let skillScore = 0
                     let val = attrCalc(state, userStore, score, skillScore)
                     obj['scores'][score].ability[ability] = {
@@ -547,7 +562,7 @@ export default {
 
             for(let ability in obj['scores'][score].proficiencies){
                 if(Array.isArray(obj['scores'][score].proficiencies[ability])){
-                    let temp = userStore.currentCampaignShared.skills[score];
+                    let temp = sharedSkills[score];
                     if(temp && temp[ability]){
                         for(let subAbility of obj['scores'][score].proficiencies[ability]){
                             let skillScore = subAbility[1]
@@ -559,7 +574,7 @@ export default {
                         }
                     }
                 }else{
-                    let temp = userStore.currentCampaignShared.skills[score];
+                    let temp = sharedSkills[score];
                     if(temp && temp[ability]){
                         let skillScore = obj['scores'][score].proficiencies[ability]
                         let val = attrCalc(state, userStore, score, skillScore)

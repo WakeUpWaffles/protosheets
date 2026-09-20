@@ -65,7 +65,7 @@ function handleKeydown(e, index) {
 
 <template>
   <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
-    <VueDraggable v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
+    <VueDraggable v-if="props.trackers" v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
             <div v-for="(column, index) in props.trackers" :key="column" class="relative group">
                 <template v-if="column.data.length === 1">
                     <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">

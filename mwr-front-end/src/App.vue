@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch, inject, ref } from 'vue';
+import { computed, watch, inject, ref, nextTick } from 'vue';
 import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
@@ -20,6 +20,7 @@ import { useModal } from 'vue-final-modal';
 import ChangePasswordModal from './components/userSettings/modals/ChangePasswordModal.vue';
 import ClassTab from './components/sheets/tabs/classTab/ClassTab.vue';
 import CombatTab from './components/sheets/tabs/combatTab/CombatTab.vue';
+import { suppressCampaignSharedSync } from './utilities/library';
 
 
 const playerStore = usePlayerStore();
@@ -105,7 +106,8 @@ watch(currentCampaign, (newVal, oldVal)=> {
 watch(
   () => userStore.currentCampaignShared, 
   (newVal, oldVal) => {
-    //console.log(newVal)
+    // Skip syncing changes caused by programmatic resets/remote patches (see backToCampaigns, CampaignEditModal, socket.js)
+    if (suppressCampaignSharedSync.value) return;
     const csrfToken = localStorage.getItem('csrfToken');
     socket.emit("updateCampaignShared", newVal, userStore.currentCampaign, csrfToken)
   },
@@ -113,17 +115,19 @@ watch(
 )
 
 function backToCampaigns(){
+  suppressCampaignSharedSync.value = true;
   userStore.currentCampaign = ''
   userStore.currentSheet = ''
   userStore.currentCampaignActive = false;
-  userStore.currentCampaignShared = {}
+  userStore.currentCampaignShared = {
+    gear: [],
+    skills: {},
+    trackers: []
+  }
+  nextTick(() => {
+    suppressCampaignSharedSync.value = false;
+  })
 }
-watch(() => userStore.currentCampaignShared, (newVal, oldVal) => {
-  console.log(newVal, userStore.currentCampaign, oldVal)
-  const csrfToken = localStorage.getItem('csrfToken');
-  socket.emit("updateCampaignShared", newVal, userStore.currentCampaign, csrfToken)
-},
-{ deep: true})
 
 
 </script>
