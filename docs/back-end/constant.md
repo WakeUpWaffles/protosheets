@@ -37,8 +37,7 @@ Uses whitelist approach - only allows expected character patterns</p>
 <a name="validateInputFormat"></a>
 
 ## validateInputFormat(input, type) ⇒ <code>string</code> \| <code>null</code>
-Validate input format to prevent Redis JSON query injection
-Uses whitelist approach - only allows expected character patterns
+Validate input format to prevent Redis JSON query injectionUses whitelist approach - only allows expected character patterns
 
 **Kind**: global function  
 **Returns**: <code>string</code> \| <code>null</code> - - Validated input or null if invalid  

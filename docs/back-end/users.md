@@ -48,9 +48,7 @@ Hash a plaintext password with bcrypt for storage.
 <a name="validatePasswordStrength"></a>
 
 ## validatePasswordStrength(password) ⇒ <code>Object</code>
-Validate password strength requirements
-Requirements: 8+ chars, uppercase, lowercase, number, special char
-Must meet at least 4 requirements to be valid
+Validate password strength requirementsRequirements: 8+ chars, uppercase, lowercase, number, special charMust meet at least 4 requirements to be valid
 
 **Kind**: global function  
 **Returns**: <code>Object</code> - - { isValid: boolean, score: number, requirements: {} }  
@@ -62,8 +60,7 @@ Must meet at least 4 requirements to be valid
 <a name="validateInputFormat"></a>
 
 ## validateInputFormat(input, type) ⇒ <code>string</code> \| <code>null</code>
-Validate input format to prevent Redis JSON query injection
-Uses whitelist approach - only allows expected character patterns
+Validate input format to prevent Redis JSON query injectionUses whitelist approach - only allows expected character patterns
 
 **Kind**: global function  
 **Returns**: <code>string</code> \| <code>null</code> - - Sanitized input or null if invalid  
