@@ -19,12 +19,28 @@ const isCooling = ref(false);
 const editValue = ref('')
 
 /**
+ * Ensure the sheet has an entry for this score category before mutating it.
+ * A category may exist only in the campaign's shared skills config until a value is first edited.
+ */
+function ensureScoreExists(){
+  if(!playerStore.scores[props.title]){
+    playerStore.scores[props.title] = {
+      score: '',
+      proficiencies: {
+        Save: ''
+      }
+    };
+  }
+}
+
+/**
  * Sets the current level of proficiency for the attribute. Cycles through levels: -, P, E.
  * Function call skipped if user's role is 'Read'
  */
 function proficiencyChange(event){
   // Safety check to prevent user's with Read-Only access.
   if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
+    ensureScoreExists();
     let splitArr = props.type.split(": ")
     if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
       parserStore.scores[props.title].ability[props.type].rawVal = event.target.value
@@ -46,6 +62,7 @@ function proficiencyQuickChange(){
     //set cool down time
     isCooling.value = true;
 
+    ensureScoreExists();
     let splitArr = props.type.split(": ")
     if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
       parserStore.scores[props.title].ability[props.type].rawVal++
@@ -67,6 +84,7 @@ function proficiencyQuickChange(){
 
 function addValue(){
   if(editValue.value !== ''){
+    ensureScoreExists();
     if(!Array.isArray(playerStore.scores[props.title].proficiencies[props.type])){
       playerStore.scores[props.title].proficiencies[props.type] = []
     }

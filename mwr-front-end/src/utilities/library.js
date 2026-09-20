@@ -1,5 +1,12 @@
 import DOMPurify from 'dompurify';
 import { useToast } from 'vue-toast-notification';
+import { ref } from 'vue';
+
+// Shared flag to suppress the currentCampaignShared -> server sync watcher.
+// Set to true before programmatically resetting/patching currentCampaignShared
+// (e.g. leaving a campaign, closing the edit modal, applying a remote update)
+// so those non-user-driven changes aren't echoed back to the server as saves.
+export const suppressCampaignSharedSync = ref(false);
 
 /**
  * Sets an element's class to activeClass, removing the class from all other elements

@@ -4,8 +4,9 @@
   import { socket } from "@/utilities/socket";
   import ScoreSettingsMain from '../parts/scoreSettings/scoreSettingsMain.vue';
   import CurrencySettings from '../parts/scoreSettings/currencySettings.vue'
-  import { onMounted, onUnmounted, ref } from "vue";
+  import { onMounted, onUnmounted, ref, nextTick } from "vue";
 import TrackerSettings from '../parts/scoreSettings/trackerSettings.vue';
+import { suppressCampaignSharedSync } from '@/utilities/library';
 
   const userStore = useUserStore();
 
@@ -20,11 +21,16 @@ import TrackerSettings from '../parts/scoreSettings/trackerSettings.vue';
 })
 
   onUnmounted(() => {
+      suppressCampaignSharedSync.value = true;
       userStore.currentCampaign = '';
       userStore.currentCampaignShared = {
           gear: [],
-          skills: {}
+          skills: {},
+          trackers: []
       };
+      nextTick(() => {
+        suppressCampaignSharedSync.value = false;
+      })
   })
 
   let newUser = ''
