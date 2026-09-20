@@ -16,9 +16,22 @@
 
 See the `docs/` folder for detailed guides:
 
-- **[CSRF_IMPLEMENTATION.md](../docs/CSRF_IMPLEMENTATION.md)** — CSRF token handling and backend validation.
+### Security & Authentication
 - **[AUTH_SECURITY_ASSESSMENT.md](../docs/AUTH_SECURITY_ASSESSMENT.md)** — Authentication, session security, and access control.
-- **[GENERIC_POPUPS.md](../docs/GENERIC_POPUPS.md)** — Reusable popup and modal component patterns.
+- **[CSRF_IMPLEMENTATION.md](../docs/CSRF_IMPLEMENTATION.md)** — CSRF token handling and backend validation.
+
+### Back-end (Node.js / Express)
+- **[DATABASE.md](../docs/DATABASE.md)** — Redis schema, keys, data structures, and debugging commands.
+- **[index.md](../docs/back-end/index.md)** — Socket.IO events and connection helpers.
+- **[sheet.md](../docs/back-end/sheet.md)** — Character sheet CRUD and access control.
+- **[campaign.md](../docs/back-end/campaign.md)** — Campaign CRUD and access control.
+- **[users.md](../docs/back-end/users.md)** — Authentication, sessions, password management.
+- **[constant.md](../docs/back-end/constant.md)** — Reference data (weapons, armors, spells, metals).
+- **[functions.md](../docs/back-end/functions.md)** — Shared helper functions.
+
+### Front-end (Vue 3 / Vite)
+- **[GENERIC_POPUPS.md](../docs/front-end/GENERIC_POPUPS.md)** — Reusable popup and modal component patterns.
+- **[GENERIC_MODALS.md](../docs/front-end/GENERIC_MODALS.md)** — Modal implementation details.
 
 ## Quick Navigation
 
