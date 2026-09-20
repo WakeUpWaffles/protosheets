@@ -1,6 +1,8 @@
 import cors from 'cors'
+import crypto from 'crypto'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
+import { createGiteaIssue, attachFileToIssue } from './gitea.js'
 import { getSheet, getUserSheets, updateSheet, updateBackstory, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, editItem, addItem } from './constant.js'
@@ -8,7 +10,115 @@ import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, rem
 import { validateRole } from './functions.js'
 
 
-const httpServer = createServer()
+// Tally sends a HMAC-SHA256 signature of the raw body in the tally-signature header,
+// signed with the secret configured in the Tally webhook settings.
+const TALLY_WEBHOOK_SECRET = process.env.TALLY_WEBHOOK_SECRET
+
+function verifyTallySignature(rawBody, signatureHeader) {
+  if (!TALLY_WEBHOOK_SECRET || !signatureHeader) return false
+  const expected = crypto.createHmac('sha256', TALLY_WEBHOOK_SECRET).update(rawBody).digest('base64')
+  const expectedBuf = Buffer.from(expected)
+  const givenBuf = Buffer.from(signatureHeader)
+  return expectedBuf.length === givenBuf.length && crypto.timingSafeEqual(expectedBuf, givenBuf)
+}
+
+function findField(fields, labelPattern) {
+  return fields.find(f => labelPattern.test(f.label))
+}
+
+// Resolves a field's value to display text, mapping choice/dropdown option ids to their labels.
+function fieldText(field) {
+  if (!field) return ''
+  const ids = Array.isArray(field.value) ? field.value : [field.value]
+  if (field.options) {
+    return ids
+      .map(id => field.options.find(o => o.id === id)?.text ?? id)
+      .filter(Boolean)
+      .join(', ')
+  }
+  return ids.filter(v => v != null).join(', ')
+}
+
+// Extracts title, body, tags, and file attachments from a Tally "form response" webhook payload.
+function formatTallySubmission(payload) {
+  const fields = payload?.data?.fields || []
+
+  const reporter = fieldText(findField(fields, /reporter/i))
+  const issueType = fieldText(findField(fields, /issue type/i)).toLowerCase()
+  const headline = fieldText(findField(fields, /brief headline/i))
+  const otherExplain = fieldText(findField(fields, /if other, explain/i))
+  const idea = fieldText(findField(fields, /describe.*idea in detail/i))
+  const bugContext = fieldText(findField(fields, /what were you doing/i))
+  const bugExpectation = fieldText(findField(fields, /what did you expect/i))
+
+  const sections = [`**Reporter**: ${reporter || 'Unknown'}`]
+
+  if (issueType === 'other') {
+    sections.push(`**Details**\n${otherExplain}`)
+    sections.push(`**Please describe your idea in detail**\n${idea}`)
+  } else if (issueType === 'bug') {
+    sections.push(`**What were you doing when the bug happened?**\n${bugContext}`)
+    sections.push(`**What did you expect to happen, and what actually happened?**\n${bugExpectation}`)
+  } else if (issueType === 'feature') {
+    sections.push(`**Please describe your idea in detail**\n${idea}`)
+  }
+
+  const attachments = fields
+    .filter(f => f.type === 'FILE_UPLOAD' || f.type === 'SIGNATURE')
+    .flatMap(f => Array.isArray(f.value) ? f.value : [])
+
+  const tags = [...(['bug', 'feature', 'other'].includes(issueType) ? [issueType] : []), 'New Intake']
+
+  return {
+    title: headline || payload?.data?.formName || 'New submission',
+    body: sections.join('\n\n'),
+    tags,
+    attachments
+  }
+}
+
+const httpServer = createServer((req, res) => {
+  if (req.method === 'POST' && req.url === '/webhooks/tally-issue') {
+    let rawBody = ''
+    req.on('data', chunk => {
+      rawBody += chunk
+      if (rawBody.length > 1e6) req.destroy() // guard against oversized payloads
+    })
+    req.on('end', async () => {
+      try {
+        const signature = req.headers['tally-signature']
+        if (!verifyTallySignature(rawBody, signature)) {
+          res.writeHead(401, { 'Content-Type': 'application/json' })
+          res.end(JSON.stringify({ error: 'Invalid signature' }))
+          return
+        }
+
+        const payload = JSON.parse(rawBody)
+        const { title, body, tags, attachments } = formatTallySubmission(payload)
+        const issue = await createGiteaIssue(title, body, tags)
+
+        for (const file of attachments) {
+          try {
+            await attachFileToIssue(issue.number, file)
+          } catch (attachErr) {
+            console.error(`Failed to attach file "${file.name}" to issue #${issue.number}:`, attachErr.message)
+          }
+        }
+
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok: true, issue: issue.number }))
+      } catch (err) {
+        console.error('Failed to process Tally webhook:', err.message)
+        res.writeHead(500, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ error: 'Internal error' }))
+      }
+    })
+    return
+  }
+
+  res.writeHead(404)
+  res.end()
+})
 
 const io = new Server(httpServer, {
   cors: {
@@ -146,8 +256,6 @@ function getRemainingAttempts(ip) {
 // Prevents Cross-Site Request Forgery attacks on state-changing operations
 // CSRF tokens issued on successful login, validated on protected operations
 // ============================================================================
-
-import crypto from 'crypto';
 
 const CSRF_TOKEN_VALIDITY_MS = 24 * 60 * 60 * 1000;  // 24 hours
 

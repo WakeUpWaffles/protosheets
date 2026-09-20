@@ -3,6 +3,7 @@ import { VueFinalModal } from 'vue-final-modal';
 import { reactive, ref, watch} from 'vue'
 import { usePlayerStore } from '@/stores/player';
 import { socket } from '@/utilities/socket';
+import ItemDescriptionSections from '@/components/generic/ItemDescriptionSections.vue';
 
 const playerStore = usePlayerStore();
 
@@ -28,33 +29,6 @@ watch(selectedContainer, () => {
 watch(selectedCount, () => {
     emit('update', selectedContainer.value, selectedCount.value)
 })
-
-function formatDescription(){
-    let entries = []
-    let desc = props.selectedItem.description;
-
-    if(desc.indexOf("<table>") !== -1){
-        while(desc.indexOf("<table>", 0) >= 0){
-            entries.push({'type': 'text', 'body': desc.substring(0, desc.indexOf('<table>'))})
-            desc = desc.replace(desc.substring(0, desc.indexOf('<table>')), '')
-            let subTable = desc.substring(desc.indexOf("<table>"), desc.indexOf("</table>") + 8)
-            desc = desc.replace(subTable, '')
-            let tableArray = subTable.split('\n');
-            for(let row in tableArray){
-                
-                tableArray[row] = tableArray[row].split(',')
-            }
-            tableArray.shift();
-            tableArray.pop();
-            entries.push({'type': 'table', 'body': tableArray})
-        }
-        entries.push({'type': 'text', 'body': desc})
-    }else{
-        entries.push({'type': 'text', 'body': desc})
-    }
-    //console.log(entries)
-    return entries;
-}
 
 function editDbItem(){
     console.log('oldVal: ', baseItem);
@@ -91,23 +65,7 @@ function cancelEdit(){
         <div class="row">
             Description: 
         </div>
-        <div v-for="section in formatDescription()">
-            <div class="row formatting" v-if="section.type === 'text'">
-                {{ section.body }}
-            </div>
-            <div class="row" v-else-if="section.type === 'table'">
-                <table>
-                    <tr v-for="row in section.body">
-                        <td v-for="col in row">
-                            {{ col }}
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            <div class="row" v-else>
-                ERROR
-            </div>
-        </div>
+        <ItemDescriptionSections :description="props.selectedItem.description" rowLayout />
         <div class="row">
             Type: {{ props.selectedItem.type }}
         </div>
@@ -173,8 +131,5 @@ function cancelEdit(){
 </template>
 
 <style scoped>
-    .formatting{
-        white-space: pre-wrap;
-    }
 </style>
 

@@ -1,12 +1,17 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user';
+import { useConstantStore } from '@/stores/constant';
 import GenericIcon from '../../../../generic/GenericIcon.vue';
+import ItemDescriptionSections from '../../../../generic/ItemDescriptionSections.vue';
+import GenericPopup from '../../../../generic/GenericPopup.vue';
+import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
 import { computed, ref, watch } from 'vue';
 import DOMPurify from 'dompurify';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
+const constantStore = useConstantStore();
 
 const props = defineProps([
     'name',
@@ -24,6 +29,13 @@ const emit = defineEmits([
 
 const descActive = ref(false);
 const notesInput = ref(null);
+const descWrapper = ref(null);
+const { show: showDbDescription, schedule: scheduleDbDescription, cancel: hideDbDescription } = useHoverDelay();
+
+/**
+ * The matching item from the item database (constant store), used to show its description on hover.
+ */
+const dbItem = computed(() => constantStore.items.find(item => item.name === props.data.name));
 
 // Auto-focus the input when it appears
 watch(descActive, (newVal) => {
@@ -146,7 +158,13 @@ function deleteItem() {
      <input class="itemName" type="text" :value="data.name" @change="updateName">
     #<input class="itemNumber itemCount" type="text" :value="data.count" @change="updateCount">
      <input class="itemNumber itemWeight" type="text" :value="data.weight" @change="updateWeight">lbs
-     <div v-if="!descActive" class="itemDesc" @click="descActive = true" v-html="parseUrls(data.notes)">
+     <div v-if="!descActive" class="itemDescWrapper" ref="descWrapper">
+       <div class="itemDesc" @click="descActive = true" @mouseenter="scheduleDbDescription" @mouseleave="hideDbDescription" v-html="parseUrls(data.notes)"></div>
+       <GenericPopup :show="showDbDescription && !!dbItem?.description" :anchor-el="descWrapper">
+         <div class="itemDbDescriptionContent">
+           <ItemDescriptionSections :description="dbItem?.description" />
+         </div>
+       </GenericPopup>
      </div>
      <input v-if="descActive" ref="notesInput" class="itemNotes" type="text" :value="data.notes" @change="updateNotes" @blur="descActive = false" @keydown.escape="descActive = false">
      <input v-if="data.attuned !== undefined" type="checkbox" title="Is Attuned?" v-model="data.attuned">&nbsp;
@@ -160,6 +178,7 @@ function deleteItem() {
   display: flex;
   align-items: center;
   width: 100%;
+  min-width: 0;
   margin-top: calc(var(--colMargin) / 2);
 }
 
@@ -169,7 +188,7 @@ function deleteItem() {
   font-size: 0.75em;
 }
 
-.itemName, .itemNotes, .itemDesc {
+.itemName, .itemNotes {
   margin: 0px 10px;
   padding: 10px;
 }
@@ -184,14 +203,28 @@ function deleteItem() {
   flex: 1;
 }
 
-.itemDesc {
+.itemDescWrapper {
   flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.itemDesc {
+  margin: 0px 10px;
+  padding: 10px;
   background-color: var(--color-background);
   border-radius: 10px;
   font-size: 0.75em;
   height: 2.25rem;
   display: flex;
   align-items: center;
+}
+
+.itemDbDescriptionContent {
+  max-width: 40rem;
+  white-space: normal;
+  font-size: 0.85em;
+  line-height: 1.3em;
 }
 
 .itemNumber{

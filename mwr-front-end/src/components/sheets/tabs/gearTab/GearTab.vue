@@ -8,3 +8,9 @@ import InventoryBox from './parts/InventoryBox.vue';
         <InventoryBox></InventoryBox>
     </div>
 </template>
+
+<style scoped>
+#gearTab {
+    min-width: 0;
+}
+</style>

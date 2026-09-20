@@ -1,6 +1,6 @@
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { computed, reactive, ref, watch, markRaw } from 'vue'
+import { computed, reactive, ref, watch, markRaw, nextTick } from 'vue'
 import { sanitize, setElemActive } from '@/utilities/library.js';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
@@ -18,6 +18,7 @@ let searchedContent = ref("");
 let filters = props.filters ? reactive(props.filters) : undefined;
 
 let isSearchOpen = ref(false);
+let searchInput = ref(null);
 
 /**
  * tabList is the content of the tab. It is filtered by a number of things. 
@@ -185,14 +186,13 @@ function hasWhitelistEnabled(object) {
  */
 function toggleSearchBar() {
     isSearchOpen.value = !isSearchOpen.value
-    // let sb = document.getElementById('tabHeaderSearchContainer');
-    // if (sb.classList.contains('closed')) {
-    //     sb.classList.remove('closed');
-    //     sb.classList.add('opened');
-    // } else {
-    //     sb.classList.remove('opened');
-    //     sb.classList.add('closed');
-    // }
+    // Wait for the width transition to apply before focusing, or focus can be ignored on a 0-width input
+    if (isSearchOpen.value) {
+        nextTick(() => searchInput.value?.focus());
+    } else {
+        searchedContent.value = "";
+        searchInput.value?.blur();
+    }
 }
 </script>
 
@@ -216,7 +216,7 @@ function toggleSearchBar() {
             <!-- <div class="tabHeaderSpace"></div> -->
             <div :class='{"tabHeaderSection": true, "tabHeaderButtons": true, "tabHeaderButtonsSearchOpen": isSearchOpen}'>
                 <div :class="{'tabHeaderSearchContainer': true, 'tabHeaderSearchClear': !isSearchOpen}">
-                    <input :class="{'tabHeaderSearchContainerInput': true, 'tabHeaderSearchClear': !isSearchOpen}" type="text" placeholder="Search" v-model="searchedContent">
+                    <input ref="searchInput" :class="{'tabHeaderSearchContainerInput': true, 'tabHeaderSearchClear': !isSearchOpen}" type="text" placeholder="Search" v-model="searchedContent">
                 </div>
                 <div @click="toggleSearchBar()" v-if="props.hasSearch" class="tabHeader selectable prevent-highlight searchTab">
                     <img src="../../../assets/icons/search.svg">
@@ -312,6 +312,11 @@ function toggleSearchBar() {
     width:35%;
 }
 
+.tabHeaderButtons .tabHeader,
+.tabHeaderButtons a {
+    flex-shrink: 0;
+}
+
 .tabHeaderSpace {
     width: 2%;
 }
@@ -339,6 +344,7 @@ function toggleSearchBar() {
     border-bottom: 2px solid var(--color-border);
     display: flex;
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .tabHeader:hover {
@@ -369,15 +375,36 @@ function toggleSearchBar() {
 .tabHeaderSearchContainer {
     height: 100%;
     width: 100%;
+    box-sizing: border-box;
+    margin-top: auto;
     background-color: var(--color-border);
-    border-radius: 5px 0px 0px 0px;
+    border-radius: 5px 0px 0px 5px;
+    border-top: 2px solid var(--color-border);
+    border-bottom: 2px solid var(--color-border);
+    border-left: 2px solid var(--color-border);
+    transition: width 0.5s ease;
+}
+
+/* Flatten the search button's corner while the bar is open; only re-round once the width transition has fully closed the bar */
+.searchTab {
+    transition: border-top-left-radius 0s linear 0.5s;
+}
+.tabHeaderSearchContainer:not(.tabHeaderSearchClear) + .searchTab {
+    transition-delay: 0s;
+    border-top-left-radius: 0px;
 }
 
 .tabHeaderSearchContainerInput {
     background-color: var(--color-background);
     width: 100%;
-    margin: 0px 0px 0px 10px;
-    transition: all 0.5s ease;
+    height: 100%;
+    box-sizing: border-box;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 5px 0px 0px 5px;
+    padding-left: 8px;
+    transition: background-color 0.5s ease, width 0.5s ease;
 }
 
 .tabHeaderSearchClear {
