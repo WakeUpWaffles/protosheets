@@ -25,10 +25,26 @@ watch(() => parserStore.scores[props.title]?.ability, (newVal, oldVal) => {
   proficienciesLength = newVal ? Object.keys(newVal).length : 0;
 })
 /**
+ * Ensure the sheet has an entry for this score category before mutating it.
+ * A category may exist only in the campaign's shared skills config until a value is first edited.
+ */
+function ensureScoreExists(){
+  if(!playerStore.scores[props.title]){
+    playerStore.scores[props.title] = {
+      score: '',
+      proficiencies: {
+        Save: ''
+      }
+    };
+  }
+}
+
+/**
  * Update playerStore with value from core stat input.
  * @param {object} event New value to save as core stat value
  */
 function updateScore(event) {
+  ensureScoreExists();
   playerStore.scores[props.title].score = Number(event.target.value);
 
   // If strength is being updated, call for update of user's max carry weight.
@@ -43,7 +59,7 @@ function updateScore(event) {
  * @return {string} Value of proficiency to display -/P
  */
 function proficiencyDisplay(){
-  let val = playerStore.scores[props.title].proficiencies.Save;
+  let val = playerStore.scores[props.title]?.proficiencies?.Save;
   if(val === false){
     val = '-'
   }else if(val === true){
@@ -59,6 +75,7 @@ function proficiencyDisplay(){
 function proficiencyChange(){
   // Safety check to prevent user's with Read-Only access.
   if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
+    ensureScoreExists();
     let currentVal = playerStore.scores[props.title].proficiencies.Save;
     // 'False' fallback for lingering db values marking prof as true/false
     if(currentVal === false || currentVal === '-' || currentVal === ''){

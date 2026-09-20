@@ -181,7 +181,7 @@ jobs:
             PR_JSON=$(curl -s -H "Authorization: token $GITEA_TOKEN" "$API_URL/repos/$REPO/pulls/$PR_NUMBER")
             PR_TITLE=$(node -e 'console.log(JSON.parse(process.argv[1]).title || "")' "$PR_JSON")
             PR_BODY=$(node -e 'console.log(JSON.parse(process.argv[1]).body || "")' "$PR_JSON")
-            BODY=$(printf '%s\n\n%s' "$PR_TITLE" "$PR_BODY")
+            BODY=$(printf '%s:\n\n%s' "$PR_TITLE" "$PR_BODY")
           else
             BODY=$(git log -1 --pretty=format:'%s%n%n%b' "${{ github.sha }}")
           fi
