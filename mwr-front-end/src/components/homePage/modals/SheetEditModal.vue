@@ -26,7 +26,7 @@ import { onMounted } from 'vue';
    */
   function addUser(){
     playerStore.accessableBy.push({'user': newUser, 'role': 'Read'});
-    socket.emit("addUserAccess", newUser, playerStore.id);
+    socket.emit("addUserAccess", newUser, playerStore.id, 'Read');
   }
 
   /**

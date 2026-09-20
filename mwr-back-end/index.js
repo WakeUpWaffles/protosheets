@@ -806,8 +806,8 @@ io.on('connection', (socket) => {
     socket.emit("returnCampaigns", campaigns);
   })
 
-  socket.on("addUserAccess", (userId, sheetId) => {
-    addUserAccess(userId, sheetId);
+  socket.on("addUserAccess", (userId, sheetId, role) => {
+    addUserAccess(userId, sheetId, role);
   })
 
   socket.on("removeUserAccess", (userRemoving, userToRemove, sheetId) => {
