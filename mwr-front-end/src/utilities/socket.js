@@ -109,12 +109,19 @@ socket.on("connect", () => {
     // Don't set up subscription yet - wait for sheet data first
 });
 
+let disconnectToast = null;
+
 socket.on("disconnect", () => {
-  getToast().error('Disconnected from Server');
+  disconnectToast = getToast().error('Disconnected from Server');
 });
 
-socket.on("reconnect", () => {
-  getToast.success('Reconnected to Server');
+socket.io.on("reconnect", (attempt) => {
+  console.log(`Reconnected after ${attempt} attempt(s)`);
+  disconnectToast?.dismiss();
+  disconnectToast = null;
+  getToast().success('Reconnected to Server', {
+    duration: 1250
+  });
 })
 
 socket.on('loginValid', (userValue, sheetValue, csrfToken) => {
