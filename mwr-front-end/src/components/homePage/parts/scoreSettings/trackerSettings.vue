@@ -16,7 +16,7 @@ const trackerInput = ref('')
 
 function addTracker() {
     if(!userStore.currentCampaignShared.trackers){
-        userStore.currentCampaignShared.trackers = {}
+        userStore.currentCampaignShared.trackers = []
     }
     userStore.currentCampaignShared.trackers[trackerInput.value] = {
       'height': 'Normal',

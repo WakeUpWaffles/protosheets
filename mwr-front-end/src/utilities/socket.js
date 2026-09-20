@@ -3,7 +3,8 @@ import { useUserStore } from '@/stores/user';
 import { usePlayerStore } from "../stores/player";
 import { useParserStore } from "../stores/parser";
 import { useConstantStore } from "../stores/constant";
-import { getToast } from "./library";
+import { nextTick } from "vue";
+import { getToast, suppressCampaignSharedSync } from "./library";
 import getParser from "./parseMap";
 
 
@@ -309,8 +310,13 @@ socket.on('returnCampaignShared', (state) => {
   if(state && (
     JSON.stringify(userStore.currentCampaignShared) !== JSON.stringify(state)
   )){
+    // Suppress the sync watcher so applying a remote update doesn't get echoed back as a save
+    suppressCampaignSharedSync.value = true;
     userStore.$patch({
       currentCampaignShared: state
+    })
+    nextTick(() => {
+      suppressCampaignSharedSync.value = false;
     })
   }
 })

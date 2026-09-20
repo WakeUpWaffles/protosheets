@@ -780,6 +780,7 @@ io.on('connection', (socket) => {
       }
       
       updateCampaignShared(campaignId, state).then(res => {
+        if (!res) return;
         socket.to(campaignId).emit("returnCampaignShared", state);
       });
       

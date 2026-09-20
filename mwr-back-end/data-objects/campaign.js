@@ -265,14 +265,48 @@ export async function addCampaignFromTemplate(userId, campaignName, templateId){
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
 
-export function updateCampaignShared(campaignId, sharedState) {
+/**
+ * Checks whether a campaign's shared state has no meaningful data (gear/skills/trackers all empty).
+ * @param {object} sharedState Shared state object to inspect.
+ * @returns {boolean} True if gear, skills, and trackers are all empty or missing.
+ */
+function isBlankSharedState(sharedState) {
+    if (!sharedState || typeof sharedState !== 'object') return true;
+
+    const gear = sharedState.gear;
+    const skills = sharedState.skills;
+    const trackers = sharedState.trackers;
+
+    const gearEmpty = !Array.isArray(gear) || gear.length === 0;
+    const skillsEmpty = !skills || typeof skills !== 'object' || Object.keys(skills).length === 0;
+    const trackersEmpty = !trackers || (Array.isArray(trackers) ? trackers.length === 0 : Object.keys(trackers).length === 0);
+
+    return gearEmpty && skillsEmpty && trackersEmpty;
+}
+
+export async function updateCampaignShared(campaignId, sharedState) {
     // Validate input format
     const sanitizedId = validateInputFormat(campaignId, 'campaignName');
     if (!sanitizedId) {
         console.warn('❌ updateCampaignShared rejected due to invalid campaignId format');
         return Promise.resolve(false);
     }
-    
+
+    // Defense-in-depth: refuse to overwrite existing non-blank shared data with a blank payload.
+    // Guards against client-side bugs that reset local state and then sync it to the server.
+    if (isBlankSharedState(sharedState)) {
+        try {
+            const existing = await getCampaignByName(sanitizedId);
+            const existingShared = existing && existing[0] ? existing[0].shared : null;
+            if (existingShared && !isBlankSharedState(existingShared)) {
+                console.warn(`⚠️ updateCampaignShared rejected: blank payload would overwrite existing data for campaign "${sanitizedId}"`);
+                return false;
+            }
+        } catch (err) {
+            console.log("Update Campaign Shared blank-check ERROR: ", err.message);
+        }
+    }
+
     //console.log(sanitizedId, sharedState)
     let strPath = '$[?(@.name == "' + sanitizedId + '")].shared'
     //console.log(strPath)

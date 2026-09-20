@@ -3,10 +3,12 @@ import { ref } from 'vue';
 import ScoreField from './parts/ScoreField.vue';
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
+import { useParserStore } from '@/stores/parser';
 import GenericIcon from '../../../generic/GenericIcon.vue';
 
 const userStore = useUserStore();
 const playerStore = usePlayerStore();
+const parserStore = useParserStore();
 const isPanelOpen = ref(false);
 
 /**
@@ -58,7 +60,7 @@ function updateBonus(event){
       </button>
     </div>
     <div class="flex flex-col w-full gap-2 sm:gap-3 px-2 sm:px-4 pb-8 md:pb-0">
-      <template v-for="[key,value] in Object.entries(playerStore.scores)">
+      <template v-for="key in Object.keys(parserStore.scores)">
         <ScoreField :title="key" v-if="key in userStore.currentCampaignShared.skills"></ScoreField>
       </template>
     </div>
