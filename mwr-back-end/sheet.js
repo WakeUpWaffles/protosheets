@@ -33,6 +33,12 @@ function validateInputFormat(input, type = 'username') {
     return input;
 }
 
+/**
+ * Get a single sheet by ID.
+ * @param {string} userId - The requesting user's ID (unused, reserved for access checks).
+ * @param {string} sheetId - The sheet's ID.
+ * @returns {Promise<Array>} Array containing the matching sheet, or empty if not found/invalid.
+ */
 export function getSheet(userId, sheetId) {
     // Validate input formats
     const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
@@ -48,6 +54,11 @@ export function getSheet(userId, sheetId) {
 
 }
 
+/**
+ * Get all sheets a user has access to.
+ * @param {string} userId - The user's ID.
+ * @returns {Promise<Array>} List of sheets the user can access.
+ */
 export function getUserSheets(userId){
     // Validate input format
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -63,6 +74,11 @@ export function getUserSheets(userId){
     
 }
 
+/**
+ * Overwrite an existing sheet with new data.
+ * @param {object} newSheet - The full sheet object, including its `id`.
+ * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
+ */
 export function updateSheet(newSheet){
     // Validate input format
     const sanitizedSheetId = validateInputFormat(newSheet.id, 'sheetId');
@@ -83,6 +99,12 @@ export function updateSheet(newSheet){
     })
 }
 
+/**
+ * Replace the Backstory field of a sheet.
+ * @param {string} sheetId - The sheet's ID.
+ * @param {object} backstoryDelta - The new backstory data.
+ * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
+ */
 export function updateBackstory(sheetId, backstoryDelta){
     // Validate input format
     const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
@@ -104,6 +126,12 @@ export function updateBackstory(sheetId, backstoryDelta){
 }
 
 
+/**
+ * Create a new blank character sheet owned by a user and append it to the store.
+ * @param {string} userId - The owning user's ID.
+ * @param {string} sheetName - Display name for the new sheet.
+ * @returns {boolean} True once the sheet has been queued for creation.
+ */
 export function addSheet(userId, sheetName) {
     console.log("adding", sheetName);
 
@@ -300,6 +328,13 @@ export function addSheet(userId, sheetName) {
     return true;
 }
 
+/**
+ * Grant a user access to a sheet with the given role.
+ * @param {string} userId - The user's ID to grant access to.
+ * @param {string} sheetId - The sheet's ID.
+ * @param {string} role - The role to assign (e.g. 'Owner', 'Editor').
+ * @returns {Promise<void>}
+ */
 export function addUserAccess(userId, sheetId, role) {
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
@@ -315,6 +350,12 @@ export function addUserAccess(userId, sheetId, role) {
     });
 }
 
+/**
+ * Revoke a user's access to a sheet.
+ * @param {string} userId - The user's ID to remove.
+ * @param {string} sheetId - The sheet's ID.
+ * @returns {Promise<*>} Result of the Redis deletion, or undefined if input was invalid.
+ */
 export function removeUserAccess(userId, sheetId) {
     // Validate input formats
     const sanitizedUserId = validateInputFormat(userId, 'username');
