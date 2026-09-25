@@ -1,0 +1,208 @@
+# Campaign Sync Flow
+
+Real-time campaign updates and shared state management across participants.
+
+## Summary
+
+When a user opens a campaign, the frontend joins a Socket.IO room and fetches the campaign's shared state (visible to all participants). As campaign settings change (DM notes, visible properties, participant list), the frontend emits updates (currently no UI for this) to the server. The server broadcasts to all clients in the campaign room. The frontend uses an echo guard (`suppressCampaignSharedSync`) to prevent re-broadcasting remote updates.
+
+## Sequence Diagram
+
+```mermaid
+sequenceDiagram
+  participant DM
+  participant socket.js (DM)
+  participant userStore
+  participant Server (index.js)
+  participant campaign.js
+  participant Redis
+  participant Other Players
+
+  DM ->> socket.js: Navigate to campaign
+  socket.js ->> Server: emit connectToCampaign(userId, oldCampaignId, campaignId)
+  
+  Server ->> Server: Validate session
+  Server ->> Server: socket.join(campaignId)
+  
+  Server ->> campaign.js: getCampaignByName(campaignId)
+  campaign.js ->> Redis: GET campaigns[?(@.name == campaignId)]
+  Redis -->> campaign.js: Campaign object
+  campaign.js -->> Server: Return campaign
+  
+  Server ->> socket.js: emit returnCampaignShared(campaign.shared)
+  socket.js ->> userStore: $patch({ currentCampaignShared: state })<br/>with suppressCampaignSharedSync guard
+  
+  alt Later: DM updates campaign (no UI yet)
+    DM ->> socket.js: emit updateCampaignShared(state, campaignId, csrfToken)
+    
+    Server ->> Server: Validate CSRF token
+    Server ->> campaign.js: updateCampaignShared(campaignId, state)
+    campaign.js ->> Redis: JSON.SET campaigns[?(@.name == campaignId)].shared = state
+    Redis -->> campaign.js: Success
+    campaign.js -->> Server: Return success
+    
+    Server ->> Other Players: emit returnCampaignShared(state)<br/>to room (via socket.to())
+    Other Players ->> userStore: Apply with suppressCampaignSharedSync guard
+    
+  end
+
+  DM ->> socket.js: Navigate away from campaign
+  socket.js ->> Server: emit connectToCampaign(userId, campaignId, "")
+  Server ->> Server: socket.leave(campaignId)
+  Server ->> socket.js: emit clearSheet
+  socket.js ->> userStore: currentCampaignShared = null (or reset)
+```
+
+## Steps
+
+### 1. User navigates to a campaign
+- Component: Campaign view/modal
+- Action: Emit `connectToCampaign` to join the room
+
+### 2. Client emits `connectToCampaign`
+- Call location: Campaign component or route
+- Parameters: `userId` (username), `oldCampaignId` (previous campaign, empty on first load), `campaignId` (campaign name to connect to)
+
+### 3. Server validates session and joins room
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L670) lines 670–686
+- Validates session via `validateSession(userId, sessionId, clientIp, userAgent)`
+- Leaves old room if `oldCampaignId !== ""`
+- Joins new room: `socket.join(campaignId)` (room name = campaign name)
+
+### 4. Server fetches campaign data from Redis
+- Call: [mwr-back-end/data-objects/campaign.js](../../mwr-back-end/data-objects/campaign.js) `getCampaignByName(campaignId)`
+- Query: Redis key `campaigns`, JSONPath filter for matching `name`
+- Returns: Full campaign object including `shared` property
+
+### 5. Server emits campaign to client
+- Emit: `returnCampaignShared` with `campaign.shared` (not entire campaign, just the shared state)
+- Scope: To the requesting client only
+
+### 6. Client receives and applies campaign data
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L324) lines 324–334
+- Check: If data changed (prevent unnecessary patch)
+- Guard: Set `suppressCampaignSharedSync.value = true` before patching
+- Update: `userStore.$patch({ currentCampaignShared: state })`
+- Guard: `nextTick()` callback clears `suppressCampaignSharedSync.value`
+
+### 7. Campaign is now synced
+- The shared state is available to all participants in the room
+- Each participant can see:
+  - Campaign name, description
+  - Participant list (who is in the campaign)
+  - Visible properties (depending on DM settings and participant role)
+
+## Updating Campaign (Future/Internal)
+
+### 1. DM edits campaign settings
+- Component: CampaignConfigModal or similar
+- Action: Change campaign properties (notes, visibility, participants, etc.)
+
+### 2. Client emits `updateCampaignShared`
+- Call: Component (no auto-debounce currently)
+- Parameters: `state` (updated campaign shared object), `campaignId`, `csrfToken` (from localStorage)
+- Note: Currently NO frontend code emits this; backend validation is in place but unused
+
+### 3. Server validates CSRF
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L736) lines 736–758
+- Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`
+- If CSRF fails: Emit `csrfValidationFailed` and return
+
+### 4. Server updates Redis
+- Call: [mwr-back-end/data-objects/campaign.js](../../mwr-back-end/data-objects/campaign.js) `updateCampaignShared(campaignId, state)`
+- Update: Redis key `campaigns`, set matching campaign's `shared` property
+
+### 5. Server broadcasts to room
+- Emit: `socket.to(campaignId).emit('returnCampaignShared', state)`
+- Scope: All clients in campaign room except sender
+
+### 6. Other participants receive update
+- Listener: `returnCampaignShared` listener
+- Guard: Set `suppressCampaignSharedSync.value = true` before patching
+- Update: `userStore.$patch({ currentCampaignShared: state })`
+- Guard: `nextTick()` callback clears guard
+
+### 7. Subscription does NOT re-emit (echo guard)
+- Location: [mwr-front-end/src/stores/user.js](../../mwr-front-end/src/stores/user.js) (watchers on `currentCampaignShared`)
+- Condition: When `suppressCampaignSharedSync.value = true`, watchers skip emit
+- Effect: Remote update does not re-broadcast back to server
+
+## Leaving a Campaign
+
+### 1. User navigates away
+- Action: Close campaign modal, navigate to home, or disconnect
+
+### 2. Client emits `connectToCampaign` with empty new campaign
+- Parameters: `userId`, `oldCampaignId` (current campaign), `campaignId = ""`
+
+### 3. Server leaves room
+- Handler detects `oldCampaignId !== ""`
+- Calls: `socket.leave(oldCampaignId)`
+- Emits: `clearSheet` to client
+
+### 4. Client resets store
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L301) — `clearSheet` listener
+- Reset: `playerStore.$reset()` (sheet data cleared)
+- Note: Campaign data is separate; manually cleared in component if needed
+
+## Echo Guard Mechanism
+
+**Purpose**: Prevent infinite update loops when applying remote updates.
+
+**Implementation**:
+```javascript
+// mwr-front-end/src/utilities/library.js
+export const suppressCampaignSharedSync = ref(false);
+
+// mwr-front-end/src/utilities/socket.js (returnCampaignShared listener)
+suppressCampaignSharedSync.value = true;
+userStore.$patch({ currentCampaignShared: state });
+nextTick(() => {
+  suppressCampaignSharedSync.value = false;
+});
+
+// mwr-front-end/src/stores/user.js (watch on currentCampaignShared)
+if (suppressCampaignSharedSync.value) {
+  return; // Skip emit
+}
+socket.emit('updateCampaignShared', ...);
+```
+
+**Flow**:
+1. Remote update arrives → set guard = true
+2. Patch store (this triggers watchers)
+3. Watchers check guard, see it's true, skip emit
+4. nextTick() completes, guard = false
+5. Local edits now work normally again
+
+## Failure Paths
+
+### CSRF Token Expired
+- Condition: Token is older than 24 hours or does not match
+- Response: `csrfValidationFailed` event
+- User impact: Campaign update blocked, error toast shown
+- Recovery: Refresh page to get new token
+
+### Session Expired
+- Condition: Session is older than 12 hours or binding is broken
+- Response: `validateSession()` returns null in handler
+- User impact: Campaign room not joined, no data fetched
+- Recovery: User logs out and logs back in
+
+### Redis Connection Lost
+- Condition: Redis is down or unreachable
+- Response: Handler catches error
+- User impact: Edits appear to work but are not persisted
+- Recovery: Manual retry after Redis recovers
+
+### Echo Guard Failure
+- Condition: `suppressCampaignSharedSync.value` is not properly cleared
+- Symptom: Remote updates stop propagating to other clients (sender keeps suppressing)
+- Cause: If `nextTick()` callback never executes or guard is set again before clearing
+- Prevention: Guard is only used in one place (returnCampaignShared listener)
+
+---
+
+**Last verified**: 2026-09-25 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L670) (connectToCampaign, updateCampaignShared), [mwr-back-end/data-objects/campaign.js](../../mwr-back-end/data-objects/campaign.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnCampaignShared listener)
+
+**Notes**: The campaign sync is less developed than sheet sync. There is no UI for updating campaign shared state. The echo guard mechanism is in place but unused since no component emits updates. Consider implementing campaign DM controls in the future.

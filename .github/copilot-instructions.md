@@ -16,22 +16,36 @@
 
 See the `docs/` folder for detailed guides:
 
-### Security & Authentication
-- **[AUTH_SECURITY_ASSESSMENT.md](../docs/AUTH_SECURITY_ASSESSMENT.md)** — Authentication, session security, and access control.
-- **[CSRF_IMPLEMENTATION.md](../docs/CSRF_IMPLEMENTATION.md)** — CSRF token handling and backend validation.
+### Socket Architecture & Flows
+- **[SOCKETS.md](../docs/SOCKETS.md)** — Real-time communication layer: server setup, CSRF, rate limiting, event matrix, and checklist for new events.
+- **Flow diagrams** (sequence diagrams + step-by-step guides):
+  - [flows/login-and-session.md](../docs/flows/login-and-session.md) — User authentication and account lockout
+  - [flows/sheet-sync.md](../docs/flows/sheet-sync.md) — Character sheet edits with debouncing and echo guard
+  - [flows/campaign-sync.md](../docs/flows/campaign-sync.md) — Campaign updates and shared state
+  - [flows/password-change.md](../docs/flows/password-change.md) — Password reset with session invalidation
+  - [flows/reconnect.md](../docs/flows/reconnect.md) — Disconnect/reconnect and session persistence
 
-### Back-end (Node.js / Express)
+### Socket Events (Hand-written Reference)
+- **[index.md](../docs/index.md)** — Socket.IO event parameters and behavior (comprehensive reference).
+
+### Back-end (Node.js)
 - **[DATABASE.md](../docs/DATABASE.md)** — Redis schema, keys, data structures, and debugging commands.
-- **[index.md](../docs/back-end/index.md)** — Socket.IO events and connection helpers.
-- **[sheet.md](../docs/back-end/sheet.md)** — Character sheet CRUD and access control.
-- **[campaign.md](../docs/back-end/campaign.md)** — Campaign CRUD and access control.
-- **[users.md](../docs/back-end/users.md)** — Authentication, sessions, password management.
-- **[constant.md](../docs/back-end/constant.md)** — Reference data (weapons, armors, spells, metals).
-- **[functions.md](../docs/back-end/functions.md)** — Shared helper functions.
+- **[back-end/sheet.md](../docs/back-end/sheet.md)** — Character sheet CRUD and access control (generated).
+- **[back-end/campaign.md](../docs/back-end/campaign.md)** — Campaign CRUD and access control (generated).
+- **[back-end/users.md](../docs/back-end/users.md)** — Authentication, sessions, password management (generated).
+- **[back-end/constant.md](../docs/back-end/constant.md)** — Reference data (weapons, armors, spells, metals) (generated).
+- **[back-end/functions.md](../docs/back-end/functions.md)** — Shared helper functions (generated).
 
 ### Front-end (Vue 3 / Vite)
-- **[GENERIC_POPUPS.md](../docs/front-end/GENERIC_POPUPS.md)** — Reusable popup and modal component patterns.
-- **[GENERIC_MODALS.md](../docs/front-end/GENERIC_MODALS.md)** — Modal implementation details.
+- **[front-end/GENERIC_POPUPS.md](../docs/front-end/GENERIC_POPUPS.md)** — Reusable popup and modal component patterns.
+- **[front-end/GENERIC_MODALS.md](../docs/front-end/GENERIC_MODALS.md)** — Modal implementation details.
+
+### Security & Authentication
+- **[other/AUTH_SECURITY_ASSESSMENT.md](../docs/other/AUTH_SECURITY_ASSESSMENT.md)** — Authentication, session security, access control.
+- **[other/CSRF_IMPLEMENTATION.md](../docs/other/CSRF_IMPLEMENTATION.md)** — CSRF token handling and validation.
+
+### Known Issues
+- **[KNOWN_ISSUES.md](../docs/KNOWN_ISSUES.md)** — Bugs, stale code, and documentation drift register.
 
 ## Quick Navigation
 

@@ -38,8 +38,8 @@ Uses whitelist approach - only allows expected character patterns</p>
 <dt><a href="#addCampaignFromTemplate">addCampaignFromTemplate(userId, campaignName, templateId)</a> ⇒ <code>Promise.&lt;void&gt;</code></dt>
 <dd><p>Create a new campaign owned by a user, seeded with shared data from a template.</p>
 </dd>
-<dt><a href="#updateCampaignShared">updateCampaignShared(campaignId, sharedState)</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
-<dd><p>Replace the shared state of a campaign, looked up by name.</p>
+<dt><a href="#isBlankSharedState">isBlankSharedState(sharedState)</a> ⇒ <code>boolean</code></dt>
+<dd><p>Checks whether a campaign&#39;s shared state has no meaningful data (gear/skills/trackers all empty).</p>
 </dd>
 </dl>
 
@@ -191,16 +191,15 @@ Create a new campaign owned by a user, seeded with shared data from a template.
 | campaignName | <code>string</code> | Display name for the new campaign. |
 | templateId | <code>string</code> | ID of the template to seed shared data from. |
 
-<a name="updateCampaignShared"></a>
+<a name="isBlankSharedState"></a>
 
-## updateCampaignShared(campaignId, sharedState) ⇒ <code>Promise.&lt;boolean&gt;</code>
-Replace the shared state of a campaign, looked up by name.
+## isBlankSharedState(sharedState) ⇒ <code>boolean</code>
+Checks whether a campaign's shared state has no meaningful data (gear/skills/trackers all empty).
 
 **Kind**: global function  
-**Returns**: <code>Promise.&lt;boolean&gt;</code> - True if the update succeeded, false otherwise.  
+**Returns**: <code>boolean</code> - True if gear, skills, and trackers are all empty or missing.  
 
 | Param | Type | Description |
 | --- | --- | --- |
-| campaignId | <code>string</code> | The campaign's name (note: matched against the `name` field, not `id`). |
-| sharedState | <code>object</code> | The new shared state data. |
+| sharedState | <code>object</code> | Shared state object to inspect. |
 
