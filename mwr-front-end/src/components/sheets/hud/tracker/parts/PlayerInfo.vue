@@ -39,6 +39,10 @@ function updateValue(id, value) {
     }
 }
 
+function handleReorder(newList) {
+    playerStore.playerInfo = [...newList];
+}
+
 function handleAdd() {
     playerStore.playerInfo.push({ data: [{ id: newTrackerId(), name: 'New Tracker', value: '' }] });
 }
@@ -89,6 +93,7 @@ function handleRename(index, newName) {
             <GenericTracker
                 :trackers="columns"
                 :isEdit="isEditMode"
+                :hideAdd="true"
                 :values="values"
                 :disabled="userStore.currentSheet.role === 'Read'"
                 @update-value="updateValue"
@@ -98,6 +103,7 @@ function handleRename(index, newName) {
                 @combine-column="handleCombine"
                 @rename-tracker="handleRename"
                 @set-display="handleSetDisplay"
+                @reorder="handleReorder"
             ></GenericTracker>
         </div>
         <div class="addButtons prevent-highlight">
@@ -108,8 +114,10 @@ function handleRename(index, newName) {
 </template>
 
 <style>
+/* Fixed width + start alignment: the parent's .row centers children, so a content-sized box shifts when edit mode changes its width. */
 .trackLeftCol {
-    max-width: 90%;
+    width: 90%;
+    align-self: flex-start;
 }
 
 .infoList {

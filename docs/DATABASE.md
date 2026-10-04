@@ -128,8 +128,10 @@ await client.json.DEL('sheets', path);
     fail: number
   },
   playerInfo: [
-    { name: "string", value: "string" },
-    // ... additional player details
+    // Column format, edited on the sheet (PlayerInfo.vue). A column holds 1 or 2 cells.
+    { data: [{ id: "info_xxxxxxxx", name: "string", value: "string", display: "wide" /* optional */ }] },
+    // Blank sheets are still seeded in the legacy flat shape { name, value } (sheet.js#L159);
+    // PlayerInfo.vue wraps flat entries into columns in the client on load.
   ],
   proficiencyBonus: number,
   scores: {
@@ -211,11 +213,18 @@ await client.sendCommand(['JSON.SET', 'campaigns', path, JSON.stringify(sharedSt
     // ... other users with access
   ],
   shared: {
-    // Campaign-wide shared data (NPCs, plot points, world state, etc.)
-    // Structure depends on campaign type/template
+    gear: [],
+    skills: {},
+    // Core tracker layout, edited in campaign settings (trackerSettings.vue).
+    // Values are NOT stored here; they live in each sheet's coreInfo[id].
+    trackers: [
+      { data: [{ id: "hp", name: "HP", type: "computed" /* optional */, source: "armorsAc" /* optional */, display: "wide" /* optional */ }] }
+    ]
   }
 }
 ```
+
+**Tracker cells** (`shared.trackers[].data[]`): `id` keys the value in `coreInfo`; `type: 'computed'` with `source` (`armorsAc` or `armorsAp`, defined in [trackerSources.js](../mwr-front-end/src/utilities/trackerSources.js)) makes the cell read-only and filled by the Rapture parser ([Rapture.js](../mwr-front-end/src/utilities/parsers/Rapture.js#L507-L517)); `display: 'wide'` widens a single-cell column. Older formats are converted by `scripts/migrateTrackers.js` (dry run by default, `--apply` writes, uses `MWR_REDIS_URL`). `isBlankSharedState` ([campaign.js](../mwr-back-end/data-objects/campaign.js#L346)) accepts both array and legacy object `trackers`.
 
 **Key Validation**: Campaign IDs must match `/^camp[a-f0-9]{1,20}$/`, names must match `/^[a-zA-Z0-9_\- ]{1,100}$/`
 

@@ -8,7 +8,8 @@ const props = defineProps([
     'isEdit',
     'values',
     'disabled',
-    'sources'
+    'sources',
+    'hideAdd'
 ])
 
 const emit = defineEmits([
@@ -19,8 +20,14 @@ const emit = defineEmits([
     'rename-tracker',
     'update-value',
     'set-source',
-    'set-display'
+    'set-display',
+    'reorder'
 ])
+
+const list = computed({
+    get: () => props.trackers,
+    set: (newList) => emit('reorder', newList)
+})
 
 function isWide(column) {
     return column.data.length === 1 && column.data[0].display === 'wide'
@@ -78,8 +85,8 @@ function handleKeydown(e, index) {
 </script>
 
 <template>
-  <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
-    <VueDraggable v-if="props.trackers" v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1" :class="{ 'pr-8': isEdit }">
+  <div class="genericTracker text-sm h-full w-full overflow-hidden">
+    <VueDraggable v-if="props.trackers" v-model="list" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1" :class="{ 'pr-8': isEdit }">
             <div v-for="(column, index) in props.trackers" :key="column.data.map(c => c.id).join('|')" class="relative group">
                 <template v-if="column.data.length === 1">
                     <div class="flex flex-col items-center" :class="isWide(column) ? 'w-64 max-w-full' : 'flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]'">
@@ -101,7 +108,8 @@ function handleKeydown(e, index) {
                         <select v-if="isEdit"
                             :value="column.data[0].source || ''"
                             @change="emit('set-source', column.data[0].id, $event.target.value)"
-                            class="w-20 h-8 text-xs bg-background rounded">
+                            class="h-10 text-xs bg-background rounded"
+                            :class="isWide(column) ? 'w-full' : 'w-14'">
                             <option value="">Manual</option>
                             <option v-for="(s, key) in props.sources" :key="key" :value="key">{{ s.label }}</option>
                         </select>
@@ -133,7 +141,7 @@ function handleKeydown(e, index) {
                             <select v-if="isEdit"
                                 :value="row.source || ''"
                                 @change="emit('set-source', row.id, $event.target.value)"
-                                class="w-20 h-7 text-xs bg-background rounded">
+                                class="w-12 h-7 text-xs bg-background rounded">
                                 <option value="">Manual</option>
                                 <option v-for="(s, key) in props.sources" :key="key" :value="key">{{ s.label }}</option>
                             </select>
@@ -182,7 +190,7 @@ function handleKeydown(e, index) {
             </div>
         </VueDraggable>
         <button 
-          v-if="isEdit"
+          v-if="isEdit && !props.hideAdd"
           @click="handleAddTracker()"
           class="px-4 py-2 text-sm bg-contrast text-background rounded hover:opacity-80 transition whitespace-nowrap"
         >
@@ -193,11 +201,11 @@ function handleKeydown(e, index) {
 
 <style scoped>
 
-#mainTrackers {
+.genericTracker {
     font-size: 0.9em;
 }
 
-input {
+input, select {
     background-color: var(--color-background);
 }
 

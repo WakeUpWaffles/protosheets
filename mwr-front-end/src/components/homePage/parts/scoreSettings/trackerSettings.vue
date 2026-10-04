@@ -34,6 +34,10 @@ function migrateTrackers() {
 
 onMounted(migrateTrackers)
 
+function handleReorder(newList) {
+    userStore.currentCampaignShared.trackers = [...newList]
+}
+
 function handleSplitColumn(index) {
     const column = userStore.currentCampaignShared.trackers[index]
     if (column.data.length === 2) {
@@ -119,6 +123,7 @@ function handleRenameTracker(index, newName) {
       :sources="TRACKER_SOURCES"
       @set-source="handleSetSource"
       @set-display="handleSetDisplay"
+      @reorder="handleReorder"
       @split-column="handleSplitColumn"
       @combine-column="handleCombineColumn"
       @remove-tracker="handleRemoveTracker"

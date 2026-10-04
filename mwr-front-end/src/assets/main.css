@@ -4,6 +4,14 @@
 @import 'vue-toast-notification/dist/theme-default.css';
 @import 'tailwindcss';
 
+/* Map base.css theme vars to Tailwind utilities; @theme would self-reference the same names. */
+@utility bg-background { background-color: var(--color-background); }
+@utility bg-border { background-color: var(--color-border); }
+@utility bg-contrast { background-color: var(--color-contrast); }
+@utility text-background { color: var(--color-background); }
+@utility text-contrast { color: var(--color-contrast); }
+@utility border-contrast { border-color: var(--color-contrast); }
+
 
 .ql-editor strong, .ql-editor strong em, .ql-editor strong u, .ql-editor strong em u{
     font-weight:bold;

@@ -39,6 +39,7 @@ See the `docs/` folder for detailed guides:
 ### Front-end (Vue 3 / Vite)
 - **[front-end/GENERIC_POPUPS.md](../docs/front-end/GENERIC_POPUPS.md)** — Reusable popup and modal component patterns.
 - **[front-end/GENERIC_MODALS.md](../docs/front-end/GENERIC_MODALS.md)** — Modal implementation details.
+- **[front-end/GENERIC_TRACKER.md](../docs/front-end/GENERIC_TRACKER.md)** — Tracker component props, events, and data format.
 
 ### Security & Authentication
 - **[other/AUTH_SECURITY_ASSESSMENT.md](../docs/other/AUTH_SECURITY_ASSESSMENT.md)** — Authentication, session security, access control.
