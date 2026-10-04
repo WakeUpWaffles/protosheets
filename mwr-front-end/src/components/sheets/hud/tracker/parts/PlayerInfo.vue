@@ -88,8 +88,8 @@ function handleRename(index, newName) {
 </script>
 
 <template>
-    <div class="text-sm h-full w-full overflow-hidden">
-        <div class="h-full w-full flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
+    <div class="text-sm h-full w-full overflow-hidden flex flex-row">
+        <div class="h-full flex-1 min-w-0 flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
             <GenericTracker
                 :trackers="columns"
                 :isEdit="isEditMode"
@@ -154,15 +154,17 @@ function handleRename(index, newName) {
 }
 
 .addButtons{
-    margin-left: auto;
-    margin-right: 0px;
+    flex: 0 0 5.5rem;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 5px;
+    margin: 0 10px 8px 0;
 }
 .addButtons > button {
     width: 100%;
     height: 2.5em;
-    margin-left: 5px;
+    padding: 0 10px;
     background-color: var(--color-background);
 }
 
