@@ -761,7 +761,16 @@ io.on('connection', (socket) => {
     })
   })
 
-  socket.on("updateBackstory", (backstoryDelta, sheetId, userId) => {
+  socket.on("updateBackstory", (backstoryDelta, sheetId, userId, csrfToken) => {
+    if (!validateCsrfToken(csrfToken, socket.username)) {
+      console.warn(`⚠️ CSRF validation failed for updateBackstory: ${socket.username}`);
+      socket.emit('csrfValidationFailed', {
+        error: 'Security validation failed',
+        message: 'Your session may have expired. Please refresh the page and try again.'
+      });
+      return;
+    }
+
     validateRole(userId, sheetId, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
         updateBackstory(sheetId, backstoryDelta).then(res2 => {

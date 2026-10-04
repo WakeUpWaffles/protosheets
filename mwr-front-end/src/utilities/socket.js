@@ -67,7 +67,7 @@ function setupPlayerStoreSubscription() {
         if (mutation.type === 'updateBackstoryLocal') {
             clearTimeout(backstoryUpdateTimeout);
             backstoryUpdateTimeout = setTimeout(() => {
-                socket.emit("updateBackstory", state.Backstory, state.id, userStore.username);
+                socket.emit("updateBackstory", state.Backstory, state.id, userStore.username, localStorage.getItem('csrfToken'));
             }, 500);
             return; // Don't emit full sheet for backstory changes
         }

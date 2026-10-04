@@ -12,7 +12,6 @@ _Maintained by the docs-sync agent. Last verified: 2026-09-25._
 
 | Issue | Location | Severity | First noted |
 |---|---|---|---|
-| `updateBackstory` handler lacks CSRF token validation | [index.js](../mwr-back-end/index.js#L734) | Medium | 2026-09-25 |
 | `updateCampaignShared` has no frontend code to emit it, but CSRF validation is in place | [index.js](../mwr-back-end/index.js#L736) | Low | 2026-09-25 |
 | Disconnect toast may show even on page refresh if socket connection drops before re-establishing | [socket.js](../mwr-front-end/src/utilities/socket.js#L79) | Low | 2026-09-25 |
 | Two duplicate `socket.on('disconnect', ...)` handlers in index.js | [index.js](../mwr-back-end/index.js#L838) and [index.js](../mwr-back-end/index.js#L854) | Low | 2026-09-25 |
@@ -33,27 +32,6 @@ _Maintained by the docs-sync agent. Last verified: 2026-09-25._
 ---
 
 ## Issue Details
-
-### `updateBackstory` handler lacks CSRF token validation
-**Description**: The `updateBackstory` event handler ([lines 734–741](../mwr-back-end/index.js#L734)) validates user role but does NOT validate a CSRF token. This is inconsistent with `updateSheet` and `updateCampaignShared`, which both validate CSRF. This could be a security gap if the handler is ever called from an untrusted context (cross-site request).
-
-**Current code**:
-```javascript
-socket.on("updateBackstory", (backstoryDelta, sheetId, userId) => {
-  validateRole(userId, sheetId, ['Owner', 'DM', 'Edit']).then(res => {
-    if(res){
-      updateBackstory(sheetId, backstoryDelta).then(res2 => {
-        if(!res2) return;
-        socket.to(sheetId).emit("returnBackstory", backstoryDelta);
-      })
-    }
-  })
-})
-```
-
-**Recommended fix**: Add CSRF token as last parameter and validate before role check (see `updateSheet` for pattern).
-
----
 
 ### `updateCampaignShared` has no frontend code
 **Description**: The `updateCampaignShared` handler exists with full CSRF validation ([lines 736–758](../mwr-back-end/index.js#L736)), but no Vue component emits this event. The UI for updating campaign shared state does not exist. The handler is dead code (in the sense that it is never called).
