@@ -13,7 +13,6 @@ _Maintained by the docs-sync agent. Last verified: 2026-09-25._
 | Issue | Location | Severity | First noted |
 |---|---|---|---|
 | `updateCampaignShared` has no frontend code to emit it, but CSRF validation is in place | [index.js](../mwr-back-end/index.js#L736) | Low | 2026-09-25 |
-| Disconnect toast may show even on page refresh if socket connection drops before re-establishing | [socket.js](../mwr-front-end/src/utilities/socket.js#L79) | Low | 2026-09-25 |
 | Two duplicate `socket.on('disconnect', ...)` handlers in index.js | [index.js](../mwr-back-end/index.js#L838) and [index.js](../mwr-back-end/index.js#L854) | Low | 2026-09-25 |
 
 ## Stale Comments & Dead Code
