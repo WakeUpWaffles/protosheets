@@ -88,8 +88,8 @@ function handleRename(index, newName) {
 </script>
 
 <template>
-    <div class="row mainTrackersField flexCol">
-        <div class="trackLeftCol">
+    <div class="text-sm h-full w-full overflow-hidden">
+        <div class="h-full w-full flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
             <GenericTracker
                 :trackers="columns"
                 :isEdit="isEditMode"

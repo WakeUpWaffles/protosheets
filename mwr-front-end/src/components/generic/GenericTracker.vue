@@ -122,7 +122,7 @@ function handleKeydown(e, index) {
                 </template>
                 <template v-else>
                     <div class="flex flex-col gap-2 justify-end flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
-                        <div v-for="(row, rowIndex) in column.data" :key="row.id" class="flex justify-end items-center">
+                        <div v-for="(row, rowIndex) in column.data" :key="row.id" class="flex justify-end items-center gap-1">
                             <span 
                                 v-if="editingIndex !== `${index}-${rowIndex}`"
                                 @dblclick="isEdit && startEditing(`${index}-${rowIndex}`, row.name)"
