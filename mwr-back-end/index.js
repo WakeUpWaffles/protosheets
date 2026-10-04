@@ -752,6 +752,11 @@ io.on('connection', (socket) => {
           if(!res2) return;
           socket.to(state.id).emit("returnSheet", state);
         })
+      } else {
+        socket.emit('roleValidationFailed', {
+          error: 'Permission denied',
+          message: 'You do not have permission to edit this sheet. Your changes were not saved.'
+        });
       }
     })
   })
@@ -763,6 +768,11 @@ io.on('connection', (socket) => {
           if(!res2) return;
           socket.to(sheetId).emit("returnBackstory", backstoryDelta);
         })
+      } else {
+        socket.emit('roleValidationFailed', {
+          error: 'Permission denied',
+          message: 'You do not have permission to edit this sheet. Your changes were not saved.'
+        });
       }
     })
   })

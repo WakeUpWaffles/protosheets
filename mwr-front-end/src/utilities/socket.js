@@ -336,3 +336,7 @@ socket.on('csrfValidationFailed', (data) => {
   console.warn(`⚠️ CSRF validation failed: ${data.error}`);
   getToast().error(data.message);
 })
+
+socket.on('roleValidationFailed', (data) => {
+  getToast().error(data.message);
+})

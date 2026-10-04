@@ -13,7 +13,6 @@ _Maintained by the docs-sync agent. Last verified: 2026-09-25._
 | Issue | Location | Severity | First noted |
 |---|---|---|---|
 | `updateBackstory` handler lacks CSRF token validation | [index.js](../mwr-back-end/index.js#L734) | Medium | 2026-09-25 |
-| Role validation fails silently; user gets no error feedback when edit is rejected | [index.js](../mwr-back-end/index.js#L708) | Medium | 2026-09-25 |
 | `updateCampaignShared` has no frontend code to emit it, but CSRF validation is in place | [index.js](../mwr-back-end/index.js#L736) | Low | 2026-09-25 |
 | Disconnect toast may show even on page refresh if socket connection drops before re-establishing | [socket.js](../mwr-front-end/src/utilities/socket.js#L79) | Low | 2026-09-25 |
 | Two duplicate `socket.on('disconnect', ...)` handlers in index.js | [index.js](../mwr-back-end/index.js#L838) and [index.js](../mwr-back-end/index.js#L854) | Low | 2026-09-25 |
@@ -53,15 +52,6 @@ socket.on("updateBackstory", (backstoryDelta, sheetId, userId) => {
 ```
 
 **Recommended fix**: Add CSRF token as last parameter and validate before role check (see `updateSheet` for pattern).
-
----
-
-### Role validation fails silently
-**Description**: When `validateRole()` returns false (user does not have sufficient permission), the handler logs nothing and emits no error to the client. The user sees the local edit but it is not saved to server. This is confusing because the edit appears to work.
-
-**Locations**: [updateSheet](../mwr-back-end/index.js#L708), [updateBackstory](../mwr-back-end/index.js#L734)
-
-**Expected behavior**: Emit an error event (e.g., `roleValidationFailed` or reuse `csrfValidationFailed` for all validation errors) so the user knows the edit was rejected.
 
 ---
 
