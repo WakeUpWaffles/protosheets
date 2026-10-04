@@ -563,7 +563,8 @@ export default {
             for(let ability in obj['scores'][score].proficiencies){
                 if(Array.isArray(obj['scores'][score].proficiencies[ability])){
                     let temp = sharedSkills[score];
-                    if(temp && temp[ability]){
+                    // Leftover array from a skill converted back to non-flex is ignored
+                    if(temp && temp[ability]?.isFlex){
                         for(let subAbility of obj['scores'][score].proficiencies[ability]){
                             let skillScore = subAbility[1]
                             let val = attrCalc(state, userStore, score, skillScore)
@@ -575,7 +576,7 @@ export default {
                     }
                 }else{
                     let temp = sharedSkills[score];
-                    if(temp && temp[ability]){
+                    if(temp && temp[ability] && !temp[ability].isFlex){
                         let skillScore = obj['scores'][score].proficiencies[ability]
                         let val = attrCalc(state, userStore, score, skillScore)
                         obj['scores'][score].ability[ability] = {
