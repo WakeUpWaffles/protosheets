@@ -34,6 +34,18 @@ function ensureScoreExists(){
 }
 
 /**
+ * True only when the stored value is a flex list and the campaign still defines the skill as flex.
+ * A leftover array on a skill converted back to non-flex is replaced with a number.
+ */
+function isFlexList(name){
+  const profs = playerStore.scores[props.title].proficiencies;
+  if(Array.isArray(profs[name]) && !userStore.currentCampaignShared.skills?.[props.title]?.[name]?.isFlex){
+    profs[name] = 0;
+  }
+  return Array.isArray(profs[name]);
+}
+
+/**
  * Sets the current level of proficiency for the attribute. Cycles through levels: -, P, E.
  * Function call skipped if user's role is 'Read'
  */
@@ -42,7 +54,7 @@ function proficiencyChange(event){
   if(userStore.currentSheet.role !== 'Read' && !userStore.isScoreBoxLocked){
     ensureScoreExists();
     let splitArr = props.type.split(": ")
-    if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
+    if(isFlexList(splitArr[0])){
       parserStore.scores[props.title].ability[props.type].rawVal = event.target.value
       playerStore.scores[props.title].proficiencies[splitArr[0]].find(skill => skill[0] == splitArr[1])[1] = event.target.value
     }else{
@@ -64,7 +76,7 @@ function proficiencyQuickChange(){
 
     ensureScoreExists();
     let splitArr = props.type.split(": ")
-    if(Array.isArray(playerStore.scores[props.title].proficiencies[splitArr[0]])){
+    if(isFlexList(splitArr[0])){
       parserStore.scores[props.title].ability[props.type].rawVal++
       playerStore.scores[props.title].proficiencies[splitArr[0]].find(skill => skill[0] == splitArr[1])[1]++
     }else{

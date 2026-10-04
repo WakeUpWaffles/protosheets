@@ -67,7 +67,7 @@ function setupPlayerStoreSubscription() {
         if (mutation.type === 'updateBackstoryLocal') {
             clearTimeout(backstoryUpdateTimeout);
             backstoryUpdateTimeout = setTimeout(() => {
-                socket.emit("updateBackstory", state.Backstory, state.id, userStore.username);
+                socket.emit("updateBackstory", state.Backstory, state.id, userStore.username, localStorage.getItem('csrfToken'));
             }, 500);
             return; // Don't emit full sheet for backstory changes
         }
@@ -112,13 +112,22 @@ socket.on("connect", () => {
 
 let disconnectToast = null;
 
-socket.on("disconnect", () => {
+let isUnloading = false;
+window.addEventListener('beforeunload', () => { isUnloading = true; });
+window.addEventListener('pageshow', () => { isUnloading = false; });
+
+socket.on("disconnect", (reason) => {
+  // Refresh/navigation or deliberate client disconnect is not a server drop
+  if (isUnloading || reason === 'io client disconnect') return;
+  disconnectToast?.dismiss();
   disconnectToast = getToast().error('Disconnected from Server');
 });
 
 socket.io.on("reconnect", (attempt) => {
   console.log(`Reconnected after ${attempt} attempt(s)`);
-  disconnectToast?.dismiss();
+  // No disconnect toast means the drop was suppressed, so there is nothing to announce
+  if (!disconnectToast) return;
+  disconnectToast.dismiss();
   disconnectToast = null;
   getToast().success('Reconnected to Server', {
     duration: 1250
@@ -334,5 +343,9 @@ socket.on('returnBackstory', (backstoryData) => {
 // Topic #10: CSRF Validation Error Handler
 socket.on('csrfValidationFailed', (data) => {
   console.warn(`⚠️ CSRF validation failed: ${data.error}`);
+  getToast().error(data.message);
+})
+
+socket.on('roleValidationFailed', (data) => {
   getToast().error(data.message);
 })

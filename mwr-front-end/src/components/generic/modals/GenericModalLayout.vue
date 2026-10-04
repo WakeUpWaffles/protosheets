@@ -1,3 +1,21 @@
+/**
+ * GenericModalLayout.vue
+ * 
+ * A comprehensive modal component for displaying and filtering lists of items with multiple features:
+ * - Tabbed navigation to organize content by category
+ * - Search functionality to find items by name
+ * - Advanced filtering with whitelist/blacklist/default states
+ * - Item selection with details panel on the right
+ * - Integrated "Create New" button to add items via a child component
+ * 
+ * The filtering system is complex: filters can mark items as 0 (blacklist, always hidden),
+ * 1 (default, shown by default), or 2 (whitelist, only shown if explicitly enabled).
+ * Whitelists and blacklists can be combined in the same filter.
+ * 
+ * Usage: Pass content array, tab names, filter configuration, and optionally a create component.
+ * The component will handle all UI interactions and emit events for parent to handle confirmation.
+ */
+
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
 import { computed, reactive, ref, watch, markRaw, nextTick } from 'vue'
@@ -6,24 +24,75 @@ import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 import GenericCreateModal from './GenericCreateModal.vue';
 
+/**
+ * Props configuration for the modal.
+ * @prop {string} title - The title displayed at the top of the modal
+ * @prop {array} content - Array of item objects to display in the list
+ * @prop {string} contentName - Property name in each item object to display (e.g., 'name', 'title')
+ * @prop {array} tabs - Array of tab category names for organizing content
+ * @prop {string} tabFilter - Property name in items to match against tab selection
+ * @prop {string} selected - Currently selected item identifier (used to show/hide details panel)
+ * @prop {boolean} hasSearch - Whether to display the search input field
+ * @prop {boolean} hasFilter - Whether to display the filter button
+ * @prop {object} filters - Filter configuration object with whitelist/blacklist settings
+ * @prop {boolean} hasCreateNew - Whether to display the "Create New" button
+ * @prop {string} createTitle - Title for the create modal
+ * @prop {object} createComponent - Vue component to render inside the create modal
+ * @prop {boolean} createClosesAll - If true, closing the create modal also closes this modal
+ */
 const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent', 'createClosesAll']);
+
+/**
+ * Emits events to parent:
+ * - 'confirm': Fired when the Confirm button is clicked or create modal closes with createClosesAll=true
+ * - 'itemClick': Fired when a user clicks an item in the list, passes the item name
+ */
 const emit = defineEmits([
     'confirm',
     'itemClick'
 ])
 
-// Default to the first tab in the list
+// Currently selected tab (defaults to first in list)
 let selectedTab = ref(props.tabs[0]);
+
+// Current search term entered by user
 let searchedContent = ref("");
+
+// Reactive filters object that can be modified by the filter modal
 let filters = props.filters ? reactive(props.filters) : undefined;
 
+// Controls whether the search input is visible/expanded
 let isSearchOpen = ref(false);
+
+// Template ref to the search input element for focus management
 let searchInput = ref(null);
 
 /**
- * tabList is the content of the tab. It is filtered by a number of things. 
- * Very long, very complex, but it works.
- * Take time to read what each filter does before editing anything.
+ * Computed property that returns the filtered and searchable content for the current tab.
+ * 
+ * The filtering happens in this order:
+ * 1. Filter by selected tab (only items matching tabFilter property)
+ * 2. Filter by whitelist (if any filter has whitelist mode enabled, show only whitelisted items)
+ * 3. Filter by blacklist (hide all blacklisted items)
+ * 4. Filter by search term (case-insensitive substring match on contentName property)
+ * 
+ * This is complex logic—read carefully before editing:
+ * - Filter values: 0=blacklist (hidden), 1=default (shown), 2=whitelist (must be enabled to show)
+ * - Whitelists are applied first as an AND condition: if whitelist exists, ONLY those items show
+ * - Blacklists are applied as a NOT condition: those items never show
+ * - Search is applied last to minimize recomputation on every keystroke
+ * 
+ * Filter structure example:
+ * {
+ *   "Book Sources": {
+ *     "Attribute": "Source",  // Property name in items to check
+ *     "Data": {               // Source values and their filter state
+ *       "PHB": 1,            // PHB = default (shown)
+ *       "TCE": 0,            // TCE = blacklist (hidden)
+ *       "XGE": 2             // XGE = whitelist (only if enabled)
+ *     }
+ *   }
+ * }
  */
 const tabList = computed(() => {
     // Pull the prop into a local variable
@@ -90,21 +159,29 @@ const tabList = computed(() => {
 });
 
 /**
- * Opens the filter modal for the current generic modal.
+ * Creates and manages the filter modal instance.
+ * The filter modal allows users to cycle through filter states (blacklist → default → whitelist → repeat).
+ * Passes the onConfirm callback to close the modal and onFilter callback to update filter state.
  */
 const filterModal = useModal({
   component: GenericFilterModal,
   attrs: {
     title: 'Filter',
     sources: filters,
+    /**
+     * Callback when the filter modal Confirm button is clicked.
+     */
     onConfirm() {
         filterModal.close()
     },
     /**
-     * Updates the filter object with the new value of the filter. 0 = blacklist, 1 = default, 2 = whitelist
-     * @param {string} filter Name of the filter to update
-     * @param {string} dataPoint Data point to update in the filter
-     * @param {number} value New value of the filter
+     * Callback when a filter state is cycled in the filter modal.
+     * Updates the filter object reactively and persists the state to localStorage.
+     * Filter states: 0=blacklist (hidden), 1=default (shown), 2=whitelist (conditional)
+     * 
+     * @param {string} filter - Name of the filter category (e.g., "Book Sources")
+     * @param {string} dataPoint - The specific filter value being toggled (e.g., "PHB", "XGE")
+     * @param {number} value - The new filter state (0, 1, or 2)
      */
     onFilter(filter, dataPoint, value) {
         filters[filter]["Data"][dataPoint] = value;
@@ -115,7 +192,10 @@ const filterModal = useModal({
 })
 
 /**
- * Opens the create modal for the current generic modal.
+ * Creates and manages the create modal instance.
+ * Only initialized if props.createComponent is provided (hasCreateNew must be true).
+ * The modal wraps the provided create component and handles confirmation/closing.
+ * Can optionally close the parent modal when create modal closes, via createClosesAll prop.
  */
 const createModal = props.createComponent ?
     useModal({
@@ -127,6 +207,10 @@ const createModal = props.createComponent ?
         default: useModalSlot({
             component: props.createComponent,
             attrs: {
+                /**
+                 * Callback when the create component confirms. Closes the create modal.
+                 * If createClosesAll is true, also emits confirm to close the parent modal.
+                 */
                 onConfirm() {
                     createModal.close()
                     if(props.createClosesAll){
@@ -139,9 +223,11 @@ const createModal = props.createComponent ?
     }) : null;
 
 /**
- * Checks if there is a whitelist enabled in the object (blacklist is 0, whitelist is 2)
- * @param {object} object Object to check for filter status
- * @return {boolean} True if filter is enabled, false otherwise
+ * Checks if a whitelist is active in a filter's data object.
+ * Used to determine if we should apply whitelist filtering (only show whitelisted items).
+ * 
+ * @param {object} object - The filter's Data object containing source:filterState pairs
+ * @return {boolean} - True if any source has filter state 2 (whitelist), false otherwise
  */
 function hasWhitelistEnabled(object) {
     for (let source in object) {
@@ -158,31 +244,45 @@ function hasWhitelistEnabled(object) {
  * @param {string} tab Name of tab to swap to. Initialized in the HTML for the tab. 
  * @param {object} event Click event to push to setElemActive
  */
- function selectTab(tab, event) {
+/**
+ * Switches the active tab to the selected one and updates the CSS active class.
+ * 
+ * @param {string} tab - The tab name to switch to
+ * @param {object} event - The click event object (used by setElemActive for CSS class management)
+ */
+function selectTab(tab, event) {
     setElemActive('activeTab', event)
     selectedTab.value = tab;
 }
 
 /**
- * Updates the item details panel to show the information relevant to the item. Toggles the 'selected' item in the list
- * @param {string} itemName Name of the item to pull information about
- * @param {object} event Click event on selected list object
+ * Handles when a user clicks an item in the list.
+ * Marks the item as selected (visually highlights it via CSS class) and emits itemClick event
+ * so parent can update the details panel.
+ * 
+ * @param {string} itemName - The name of the item (value from contentName property)
+ * @param {object} event - The click event object (used by setElemActive for CSS class management)
  */
- function updateItemDetails(itemName, event) {
+function updateItemDetails(itemName, event) {
     setElemActive('activeRow', event);
     emit('itemClick', event, itemName)
 }
 
 /**
- * Adds a new item to the playerStore via its level and name. See playerStore.addSpell()
- * TODO: Add value of "unlocked" variable in a item list to see if displaying tracker is needed.
+ * Handles confirmation of modal selection.
+ * Emits 'confirm' event to parent to handle adding/confirming the selected item.
+ * 
+ * TODO: Consider adding "unlocked" state handling for tracker display.
  */
- function addItem(){
+function addItem(){
     emit('confirm');
 }
 
 /**
- * Toggles the search bar in the tab header
+ * Toggles visibility of the search input field.
+ * When opening: animates the input into view and focuses it for immediate typing.
+ * When closing: clears the search term, blurs the input, and hides it.
+ * Uses nextTick to ensure width transition completes before focus for better UX.
  */
 function toggleSearchBar() {
     isSearchOpen.value = !isSearchOpen.value

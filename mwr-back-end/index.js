@@ -752,17 +752,36 @@ io.on('connection', (socket) => {
           if(!res2) return;
           socket.to(state.id).emit("returnSheet", state);
         })
+      } else {
+        socket.emit('roleValidationFailed', {
+          error: 'Permission denied',
+          message: 'You do not have permission to edit this sheet. Your changes were not saved.'
+        });
       }
     })
   })
 
-  socket.on("updateBackstory", (backstoryDelta, sheetId, userId) => {
+  socket.on("updateBackstory", (backstoryDelta, sheetId, userId, csrfToken) => {
+    if (!validateCsrfToken(csrfToken, socket.username)) {
+      console.warn(`⚠️ CSRF validation failed for updateBackstory: ${socket.username}`);
+      socket.emit('csrfValidationFailed', {
+        error: 'Security validation failed',
+        message: 'Your session may have expired. Please refresh the page and try again.'
+      });
+      return;
+    }
+
     validateRole(userId, sheetId, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
         updateBackstory(sheetId, backstoryDelta).then(res2 => {
           if(!res2) return;
           socket.to(sheetId).emit("returnBackstory", backstoryDelta);
         })
+      } else {
+        socket.emit('roleValidationFailed', {
+          error: 'Permission denied',
+          message: 'You do not have permission to edit this sheet. Your changes were not saved.'
+        });
       }
     })
   })

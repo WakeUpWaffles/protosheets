@@ -5,6 +5,13 @@ const client = createClient({
 client.on('error', err => console.log('Redis Client Error', err));
 await client.connect();
 
+/**
+ * Check whether a user has one of the required roles on a given sheet.
+ * @param {string} userId - The user's ID.
+ * @param {string} sheetId - The sheet's ID.
+ * @param {string[]} roleNeeded - Roles that satisfy the check.
+ * @returns {Promise<boolean>} True if the user's role on the sheet is in roleNeeded.
+ */
 export function validateRole(userId, sheetId, roleNeeded){
     //.accessableBy[?(@.user == "' + userId + '")]
     let strPath = '$[?(@.id == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]'
