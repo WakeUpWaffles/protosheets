@@ -66,8 +66,9 @@ sequenceDiagram
       Note over socket.js: Backstory debounce: 500ms
     end
     
-    socket.js ->> Server: emit updateBackstory(backstoryDelta, sheetId, userId)
+    socket.js ->> Server: emit updateBackstory(backstoryDelta, sheetId, userId, csrfToken)
     
+    Server ->> Server: Validate CSRF token
     Server ->> Server: Validate user role (Owner/DM/Edit)
     Server ->> sheet.js: updateBackstory(sheetId, backstoryDelta)
     sheet.js ->> Redis: JSON.SET sheets[?(@.id == sheetId)].Backstory = delta
@@ -96,7 +97,7 @@ sequenceDiagram
 - Parameters: `userId` (username), `oldSheetId` (previous sheet, empty on first load), `sheetId` (sheet ID to connect to)
 
 ### 3. Server validates session and joins room
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L654) lines 654–668
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L680) lines 680–699
 - Validates session via `validateSession(userId, sessionId, clientIp, userAgent)`
 - Leaves old room if `oldSheetId !== ""`
 - Joins new room: `socket.join(sheetId)`
@@ -110,13 +111,13 @@ sequenceDiagram
 - Emit: `returnSheet` with full sheet object
 
 ### 6. Client receives and applies sheet data
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L269) lines 269–296
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L255) lines 255–291
 - Check: If data changed (prevent unnecessary patch)
 - Update: `playerStore.$patch(data)` to apply all properties
 - Set up subscription: `setupPlayerStoreSubscription()` on first load only
 
 ### 7. Set up debounced subscription
-- Location: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L33) lines 33–68
+- Location: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L59) lines 59–101
 - Watches: All mutations on `playerStore` via `playerStore.$subscribe()`
 - Debounce: 
   - Min interval: 250 ms (skip emit if last update < 250 ms ago)
@@ -135,13 +136,12 @@ sequenceDiagram
   - Else: Timeout already pending, just return
 
 ### 8c. Client emits `updateSheet`
-- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L54)
+- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L79) (immediate path) and [L93](../../mwr-front-end/src/utilities/socket.js#L93) (timeout path)
 - Parameters: `state` (full playerStore state), `userId`, `csrfToken` (from localStorage)
-- Guard: Set `isApplyingRemoteUpdate = true` before emit (prevents echo)
-- Reset guard: Promise.resolve() callback sets flag back to false after emit completes
+- The echo guard is only set when applying remote data (`returnSheet`/`returnBackstory`), not around local emits
 
 ### 9. Server validates CSRF and role
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L708) lines 708–733
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L736) lines 736–762
 - Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`
 - Validate role: `validateRole(userId, state.id, ['Owner', 'DM', 'Edit'])`
 - If CSRF fails: Emit `csrfValidationFailed` and return
@@ -155,7 +155,7 @@ sequenceDiagram
 - Scope: All clients in room except sender
 
 ### 12. Other clients receive remote update
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L269) — `returnSheet` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L255) — `returnSheet` listener
 - Guard: Set `isApplyingRemoteUpdate = true` before patching
 - Update: `playerStore.$patch(data)`
 - Guard: Promise.resolve() callback clears flag after patch
@@ -175,12 +175,12 @@ sequenceDiagram
 - Clear previous timeout and reschedule
 
 ### 3. Client emits `updateBackstory`
-- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L57)
-- Parameters: `backstoryDelta` (the backstory value), `sheetId`, `userId`
-- Note: No CSRF token on this handler (yet)
+- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L70)
+- Parameters: `backstoryDelta` (the backstory value), `sheetId`, `userId`, `csrfToken` (from localStorage)
 
-### 4. Server validates role and updates
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L734) lines 734–741
+### 4. Server validates CSRF and role, then updates
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L764) lines 764–787
+- Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`; on failure emit `csrfValidationFailed` and return
 - Validate role: `validateRole(userId, sheetId, ['Owner', 'DM', 'Edit'])`
 - Update: [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js) `updateBackstory(sheetId, backstoryDelta)`
 
@@ -188,7 +188,7 @@ sequenceDiagram
 - Emit: `socket.to(sheetId).emit('returnBackstory', backstoryDelta)`
 
 ### 6. Other clients apply remote backstory
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L334) — `returnBackstory` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L333) — `returnBackstory` listener
 - Guard: Set `isApplyingRemoteUpdate = true` before updating
 - Update: `playerStore.Backstory = backstoryData`
 - Guard: Promise.resolve() callback clears flag
@@ -207,7 +207,7 @@ sequenceDiagram
 - Emits: `clearSheet` to client
 
 ### 4. Client resets store
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L301) — `clearSheet` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L293) — `clearSheet` listener
 - Reset: `playerStore.$reset()` and `parserStore.$reset()`
 
 ## Failure Paths
@@ -244,4 +244,4 @@ sequenceDiagram
 
 ---
 
-**Last verified**: 2026-09-25 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L654) (connectToSheet), [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnSheet listener and subscription)
+**Last verified**: 2026-10-04 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L680) (connectToSheet), [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnSheet listener and subscription)

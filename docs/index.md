@@ -72,8 +72,11 @@ The server handles real-time bidirectional communication for:
   - `returnSheet` — updated sheet data (via `socket.to(state.id).emit`)
 
 #### `updateBackstory`
-- **Parameters:** `backstoryDelta` (object), `sheetId` (string), `userId` (string)
-- **What it does:** Updates a sheet's backstory. Validates user role (Owner, DM, or Edit) before applying the change. Broadcasts the update to other clients.
+- **Parameters:** `backstoryDelta` (object), `sheetId` (string), `userId` (string), `csrfToken` (string)
+- **What it does:** Updates a sheet's backstory. Validates CSRF token, then user role (Owner, DM, or Edit), before applying the change. Broadcasts the update to other clients.
+- **Emits back to client:**
+  - `csrfValidationFailed` — CSRF token invalid or expired
+  - `roleValidationFailed` — user lacks Owner/DM/Edit role
 - **Broadcasts to room:**
   - `returnBackstory` — the backstory delta (via `socket.to(sheetId).emit`)
 
@@ -188,7 +191,7 @@ The server handles real-time bidirectional communication for:
 | `recordLoginAttempt(ip, success)` | Records a login attempt (success or failure) for an IP. Used to enforce rate limiting. | `login` |
 | `getRemainingAttempts(ip)` | Returns the number of remaining login attempts for an IP before rate limiting kicks in. | `login` |
 | `generateCsrfToken(username, socketId)` | Generates a new CSRF token for a user or reuses an existing valid token (24-hour validity). Tokens survive page refresh and multiple operations. | `login`, `changePassword`, `checkSessionId` |
-| `validateCsrfToken(token, username)` | Validates a CSRF token for a user, checking expiration and token match. | `changePassword`, `updateSheet`, `updateCampaignShared` |
+| `validateCsrfToken(token, username)` | Validates a CSRF token for a user, checking expiration and token match. | `changePassword`, `updateSheet`, `updateBackstory`, `updateCampaignShared` |
 | `clearUserCsrfTokens(username)` | Clears all CSRF tokens for a user on logout. | `logout` |
 | `checkAccountLockout(username)` | Checks if an account is currently locked due to too many failed login attempts. Returns lockout info if active, null otherwise. | `recordAccountLockoutAttempt`, `getAccountLockoutStatus` |
 | `recordAccountLockoutAttempt(username)` | Records a failed login attempt for an account. Triggers a 30-minute lockout after 5 consecutive failures. | `login` |

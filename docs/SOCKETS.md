@@ -17,7 +17,7 @@ Vue component → Pinia store (player.js) → socket.emit → index.js handler �
 
 **Location**: [mwr-back-end/index.js](../mwr-back-end/index.js)
 
-**HTTP Server** ([lines 126–131](../mwr-back-end/index.js#L126)):
+**HTTP Server** ([line 80](../mwr-back-end/index.js#L80)):
 ```javascript
 const httpServer = createServer((req, res) => {
   // Handles Tally webhook at POST /webhooks/tally-issue
@@ -25,7 +25,7 @@ const httpServer = createServer((req, res) => {
 })
 ```
 
-**Socket.IO Server** ([lines 133–143](../mwr-back-end/index.js#L133)):
+**Socket.IO Server** ([lines 123–133](../mwr-back-end/index.js#L123)):
 ```javascript
 const io = new Server(httpServer, {
   cors: {
@@ -40,16 +40,17 @@ const io = new Server(httpServer, {
 })
 ```
 
-**Port**: `process.env.PORT || 3000` ([line 145](../mwr-back-end/index.js#L145))
+**Port**: `process.env.PORT || 3000` ([line 135](../mwr-back-end/index.js#L135))
 
 **Notes on dependencies:**
 - `http` module is used; no separate `express` server for WebSockets
+- Unused: `cors` ([line 1](../mwr-back-end/index.js#L1)), `getUser` ([line 7](../mwr-back-end/index.js#L7)), `getCampaign` ([line 9](../mwr-back-end/index.js#L9)) are imported but never called; `parseCookies` ([line 142](../mwr-back-end/index.js#L142)) is defined but never called
 - CORS whitelist includes localhost (dev) and production domains
 - `credentials: true` required for httpOnly session cookies
 
 ## Authentication & Sessions
 
-**Server-side session store** ([lines 147–162](../mwr-back-end/index.js#L147)):
+**Server-side session store** ([lines 137–190](../mwr-back-end/index.js#L139)):
 ```javascript
 const activeSessions = new Map();
 
@@ -59,10 +60,10 @@ const activeSessions = new Map();
 Sessions are NOT set up via `io.use` middleware. Instead, each event handler that requires authentication calls `validateSession()` after receiving the request.
 
 **When sessions are created:**
-- `login` handler ([lines 556–589](../mwr-back-end/index.js#L556)) — creates a new session after password validation
-- `checkSessionId` handler ([lines 450–480](../mwr-back-end/index.js#L450)) — retrieves an existing session from server-side storage
+- `login` handler ([lines 553–577](../mwr-back-end/index.js#L553)) — creates a new session after password validation
+- `checkSessionId` handler ([lines 472–512](../mwr-back-end/index.js#L472)) — retrieves an existing session from server-side storage
 
-**socket properties set** (e.g., in `login` at [lines 578–580](../mwr-back-end/index.js#L578)):
+**socket properties set** (e.g., in `login` at [lines 562–564](../mwr-back-end/index.js#L562)):
 ```javascript
 socket.sessionId = sessionId;     // UUID, server-side only
 socket.username = trimmedUsername; // Username
@@ -70,40 +71,41 @@ storeSession(trimmedUsername, sessionId, socket.id, clientIp, userAgent);
 ```
 
 **Which handlers validate sessions:**
-- `checkSessionId` ([line 450](../mwr-back-end/index.js#L450))
-- `connectToSheet` ([line 658](../mwr-back-end/index.js#L658))
-- `connectToCampaign` ([line 676](../mwr-back-end/index.js#L676))
-- `getSheet` ([line 691](../mwr-back-end/index.js#L691))
+- `checkSessionId` ([line 472](../mwr-back-end/index.js#L472))
+- `connectToSheet` ([line 680](../mwr-back-end/index.js#L680))
+- `connectToCampaign` ([line 701](../mwr-back-end/index.js#L701))
+- `getSheet` ([line 721](../mwr-back-end/index.js#L721))
 
 **Session fixation protection**:
-- Sessions are bound to `clientIp` and `userAgent` ([line 186](../mwr-back-end/index.js#L186))
+- Sessions are bound to `clientIp` and `userAgent` ([line 166](../mwr-back-end/index.js#L166))
 - `validateSessionBinding()` checks both before accepting the session
 - Mismatches log a warning and reject the request
 
 **On disconnect**:
-- Sessions are **NOT** cleared ([line 854–859](../mwr-back-end/index.js#L854))
+- Sessions are **NOT** cleared ([lines 913–919](../mwr-back-end/index.js#L913))
 - This allows page refresh and reconnection without re-login
-- Sessions are only cleared on explicit `logout` ([line 847–849](../mwr-back-end/index.js#L847))
+- Sessions are only cleared on explicit `logout` ([lines 901–911](../mwr-back-end/index.js#L901))
 
 ## CSRF Protection
 
-**Token generation & validation**: Lines [246–327](../mwr-back-end/index.js#L246)
+**Token generation & validation**: Lines [261–342](../mwr-back-end/index.js#L261)
 
 Tokens are issued once per user and reused until expiration (24 hours). They survive page refresh and multiple operations.
 
 **Token lifecycle:**
 1. User logs in successfully → `generateCsrfToken()` issued → sent to frontend in `loginValid` event
-2. Frontend stores in `localStorage.setItem('csrfToken', token)` ([mwr-front-end/src/utilities/socket.js](../mwr-front-end/src/utilities/socket.js#L280))
+2. Frontend stores in `localStorage.setItem('csrfToken', token)` ([mwr-front-end/src/utilities/socket.js](../mwr-front-end/src/utilities/socket.js#L141))
 3. Protected operations include token as last argument: `socket.emit('updateSheet', ..., csrfToken)`
 4. Backend validates: `validateCsrfToken(csrfToken, socket.username)`
 5. On logout: `clearUserCsrfTokens(username)` removes token from server
 
 **Protected handlers** (CSRF token validated):
-- `changePassword` ([line 597](../mwr-back-end/index.js#L597)) — validates CSRF, then old password
-- `updateSheet` ([line 708](../mwr-back-end/index.js#L708)) — validates CSRF before role check
-- `updateCampaignShared` ([line 736](../mwr-back-end/index.js#L736)) — validates CSRF (no frontend emit currently)
+- `changePassword` ([line 622](../mwr-back-end/index.js#L622)) — validates CSRF, then old password
+- `updateSheet` ([line 736](../mwr-back-end/index.js#L736)) — validates CSRF before role check
+- `updateBackstory` ([line 764](../mwr-back-end/index.js#L764)) — validates CSRF before role check
+- `updateCampaignShared` ([line 789](../mwr-back-end/index.js#L789)) — validates CSRF; emitted from the `currentCampaignShared` watcher in [App.vue](../mwr-front-end/src/App.vue#L106)
 
-**Error response** (same for all three):
+**Error response** (same for all four):
 ```javascript
 socket.emit('csrfValidationFailed', {
   error: 'Security validation failed',
@@ -113,13 +115,13 @@ socket.emit('csrfValidationFailed', {
 
 ## Rate Limiting & Account Lockout
 
-**IP-based rate limiting** ([lines 205–240](../mwr-back-end/index.js#L205)):
+**IP-based rate limiting** ([lines 199–254](../mwr-back-end/index.js#L199)):
 - Threshold: 5 failed login attempts
 - Window: 15 minutes
 - Scope: By IP address (checked before password validation)
 - Response: `loginRateLimited` event
 
-**Account lockout** ([lines 329–439](../mwr-back-end/index.js#L329)):
+**Account lockout** ([lines 344–470](../mwr-back-end/index.js#L348)):
 - Threshold: 5 consecutive failed login attempts
 - Duration: 30 minutes (after lockout activated)
 - Scope: By username (separate from IP-based rate limiting)
@@ -127,9 +129,9 @@ socket.emit('csrfValidationFailed', {
 - Cleared on: successful login or successful password change
 
 **Checking order** (in `login` handler):
-1. Check account lockout first ([line 526](../mwr-back-end/index.js#L526))
-2. Check IP rate limit ([line 536](../mwr-back-end/index.js#L536))
-3. Validate password ([line 548](../mwr-back-end/index.js#L548))
+1. Check account lockout first ([line 528](../mwr-back-end/index.js#L528))
+2. Check IP rate limit ([line 541](../mwr-back-end/index.js#L541))
+3. Validate password ([line 553](../mwr-back-end/index.js#L553))
 
 ## Rooms
 
@@ -185,7 +187,7 @@ socket.on("connectToSheet", async (userId, oldSheetId, sheetId) => {
 - NOT currently used; all responses are via separate events
 
 **Request → reply-event convention:**
-- Client emits: `updateSheet`, `updateBackstory`, `updateCampaignShared`, `changePassword`
+- Client emits: `updateSheet`, `updateBackstory`, `updateCampaignShared`, `changePassword` (all CSRF-protected)
 - Server responds to caller: `returnSheet`, `returnBackstory`, `returnCampaignShared`, `isChangePasswordSuccess`, or error (e.g., `csrfValidationFailed`)
 - Server broadcasts to room: `returnSheet`, `returnBackstory`, `returnCampaignShared`
 
@@ -208,7 +210,7 @@ export const socket = io(URL);
 const URL = process.env.NODE_ENV === "production" ? "https://api.protosheets.com" : "http://localhost:3000";
 ```
 
-**Connect handler** ([lines 72–77](../mwr-front-end/src/utilities/socket.js#L72)):
+**Connect handler** ([lines 103–111](../mwr-front-end/src/utilities/socket.js#L103)):
 ```javascript
 socket.on("connect", () => {
   userStore = useUserStore();
@@ -219,18 +221,19 @@ socket.on("connect", () => {
 });
 ```
 
-**Disconnect/reconnect toasts** ([lines 79–93](../mwr-front-end/src/utilities/socket.js#L79)):
-- `disconnect` → error toast: "Disconnected from Server"
-- `reconnect` → success toast: "Reconnected to Server" (1.25 sec duration)
+**Disconnect/reconnect toasts** ([lines 113–134](../mwr-front-end/src/utilities/socket.js#L113)):
+- `disconnect` → error toast: "Disconnected from Server", skipped when the page is unloading (`beforeunload`/`pageshow` flag) or the reason is `io client disconnect`
+- `socket.io.on('reconnect')` → dismisses the error toast and shows success toast "Reconnected to Server" (1.25 sec duration); does nothing if no disconnect toast was shown
 - Toast references use `getToast()` from [mwr-front-end/src/utilities/library.js](../mwr-front-end/src/utilities/library.js)
 
-**Player store subscription** ([lines 33–68](../mwr-front-end/src/utilities/socket.js#L33)):
-- Set up after first sheet loads (in `returnSheet` listener, [line 296](../mwr-front-end/src/utilities/socket.js#L296))
+**Player store subscription** ([lines 59–101](../mwr-front-end/src/utilities/socket.js#L59)):
+- Set up after first sheet loads (in `returnSheet` listener, [line 282](../mwr-front-end/src/utilities/socket.js#L282))
 - Watches all mutations on `playerStore`
 - Debounces full sheet updates: 250 ms min interval, 500 ms timeout
 - Backstory updates: 500 ms timeout (separate debounce)
 - Guard flag `isApplyingRemoteUpdate` prevents echo when applying remote updates
-- CSRF token included with every `updateSheet` emit: `localStorage.getItem('csrfToken')`
+- CSRF token included with every `updateSheet` and `updateBackstory` emit: `localStorage.getItem('csrfToken')`
+- `suppressCampaignSharedSync` ([library.js](../mwr-front-end/src/utilities/library.js#L9)) guards the `currentCampaignShared` watcher in [App.vue](../mwr-front-end/src/App.vue#L106)
 
 **CSRF token storage**:
 ```javascript
@@ -252,9 +255,9 @@ const csrfToken = localStorage.getItem('csrfToken');  // Retrieve on update
 | `connectToSheet` | SheetViewer | session validation | `returnSheet`, `clearSheet` | — | `returnSheet`, `clearSheet` |
 | `getSheet` | SheetEditModal | session validation | `returnSheet` | — | `returnSheet` |
 | `updateSheet` | player.js store (throttled) | CSRF token, role check | `csrfValidationFailed` | `returnSheet` to room | `returnSheet` (from room) |
-| `updateBackstory` | player.js store (debounced) | role check (no CSRF yet) | — | `returnBackstory` to room | `returnBackstory` (from room) |
+| `updateBackstory` | socket.js subscription (debounced) | CSRF token, role check | `csrfValidationFailed`, `roleValidationFailed` | `returnBackstory` to room | `returnBackstory` (from room) |
 | `connectToCampaign` | CampaignViewer | session validation | `returnCampaignShared`, `clearSheet` | — | `returnCampaignShared`, `clearSheet` |
-| `updateCampaignShared` | (no frontend code yet) | CSRF token | `csrfValidationFailed` | `returnCampaignShared` to room | `returnCampaignShared` (from room) |
+| `updateCampaignShared` | App.vue (`currentCampaignShared` watcher) | CSRF token | `csrfValidationFailed` | `returnCampaignShared` to room | `returnCampaignShared` (from room) |
 | `createSheet` | CreateSheetModal | — | `updateSheetList` | — | `updateSheetList` |
 | `createCampaign` | CreateCampaignModal | — | `returnCampaigns` | — | `returnCampaigns` |
 | `createCampaignFromTemplate` | CreateCampaignModal | — | `returnCampaigns` | — | `returnCampaigns` |
@@ -308,4 +311,4 @@ const csrfToken = localStorage.getItem('csrfToken');  // Retrieve on update
 
 ---
 
-**Last verified**: 2026-09-25 against [mwr-back-end/index.js](../mwr-back-end/index.js) (905 lines) and [mwr-front-end/src/utilities/socket.js](../mwr-front-end/src/utilities/socket.js) (338 lines)
+**Last verified**: 2026-10-04 against [mwr-back-end/index.js](../mwr-back-end/index.js) (924 lines) and [mwr-front-end/src/utilities/socket.js](../mwr-front-end/src/utilities/socket.js) (352 lines)

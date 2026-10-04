@@ -232,15 +232,17 @@ if (tokenData.username !== username) {
 ## Current Handlers Using CSRF Protection
 
 ### Protected (with CSRF validation):
-- **`updateSheet`** (line 815): Updates a character sheet
+- **`updateSheet`** ([line 736](../../mwr-back-end/index.js#L736)): Updates a character sheet
   - Emits `csrfValidationFailed` error on validation failure
-- **`changePassword`** (line 670): Changes password
+- **`changePassword`** ([line 622](../../mwr-back-end/index.js#L622)): Changes password
   - Emits `csrfValidationFailed` error on validation failure
-- **`updateCampaignShared`** (line 839): Updates shared campaign settings
+- **`updateBackstory`** ([line 764](../../mwr-back-end/index.js#L764)): Updates a sheet's backstory
+  - Emits `csrfValidationFailed` error on validation failure
+- **`updateCampaignShared`** ([line 789](../../mwr-back-end/index.js#L789)): Updates shared campaign settings
   - Emits `csrfValidationFailed` error on validation failure
 
 ### Not Protected (missing CSRF):
-- **`updateBackstory`** (line 833): Should be protected but isn't
+- None of the mutating handlers that carry a CSRF argument are unprotected; other handlers (`createSheet`, `addUserAccess`, constants edits, etc.) take no token
 
 ---
 
@@ -340,6 +342,7 @@ socket.emit('csrfValidationFailed', {
 **Handlers that emit this error:**
 - `updateSheet`
 - `changePassword`
+- `updateBackstory`
 - `updateCampaignShared`
 
 **Location**: Error emission happens immediately before `return`, preventing any operation processing
