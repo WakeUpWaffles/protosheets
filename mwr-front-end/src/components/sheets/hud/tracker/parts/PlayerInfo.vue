@@ -1,53 +1,84 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import NewTrackerModal from '../modals/NewTrackerModal.vue';
-import { useModal } from 'vue-final-modal';
-import { ref } from 'vue';
-import { VueDraggable } from 'vue-draggable-plus';
-import { useParserStore } from '../../../../../stores/parser';
+import GenericTracker from '@/components/generic/GenericTracker.vue';
+import { ref, computed, watch } from 'vue';
 
 const playerStore = usePlayerStore();
-const parserStore = useParserStore();
 const userStore = useUserStore();
 
 const isEditMode = ref(false);
 
-const newTrackerModal = useModal({
-    component: NewTrackerModal,
-    attrs: {
-        onConfirm() {
-            newTrackerModal.close()
-        },
+function newTrackerId() {
+    return 'info_' + Math.random().toString(36).slice(2, 10)
+}
+
+// Legacy entries were flat { name, value }; wrap them into columns with ids.
+// Runs on every change because the sheet may load after mount.
+watch(() => playerStore.playerInfo, (info) => {
+    if (!Array.isArray(info) || info.every(item => item.data)) return;
+    playerStore.playerInfo = info.map(item =>
+        item.data ? item : { data: [{ id: newTrackerId(), name: item.name, value: item.value ?? '' }] }
+    );
+}, { immediate: true, deep: true })
+
+const columns = computed(() => (playerStore.playerInfo ?? []).filter(c => c.data))
+
+const values = computed(() => {
+    const out = {};
+    for (const column of columns.value) {
+        for (const cell of column.data) out[cell.id] = cell.value;
     }
+    return out;
 })
 
-/**
- * Update the tracker's content with passed in event's target value
- * @param {number} idx Index of the tracker to edit
- * @param {object} event Change event to get the target value of 
- */
-function updateVal(idx, event){
-    playerStore.playerInfo[idx].value = event.target.value;
-}
-
-/**
- * Toggle isEditMode on/off.
- */
-function editInfo(){
-    if(isEditMode.value){
-        isEditMode.value = false;
-    }else{
-        isEditMode.value = true;
+function updateValue(id, value) {
+    for (const column of columns.value) {
+        const cell = column.data.find(c => c.id === id);
+        if (cell) { cell.value = value; return; }
     }
 }
 
-/**
- * Remove tracker from the playerStore
- * @param {string} id Name of tracker to be removed from the  
- */
-function deleteInfo(id){
-    playerStore.playerInfo = playerStore.playerInfo.filter(p=> p.name !== id);
+function handleAdd() {
+    playerStore.playerInfo.push({ data: [{ id: newTrackerId(), name: 'New Tracker', value: '' }] });
+}
+
+function handleRemove(index) {
+    playerStore.playerInfo.splice(index, 1);
+}
+
+function handleSplit(index) {
+    const column = playerStore.playerInfo[index];
+    if (column.data.length === 2) {
+        playerStore.playerInfo.splice(index, 1, { data: [column.data[0]] }, { data: [column.data[1]] });
+    }
+}
+
+function handleCombine(index) {
+    const current = playerStore.playerInfo[index];
+    const next = playerStore.playerInfo[index + 1];
+    if (current?.data.length === 1 && next?.data.length === 1) {
+        playerStore.playerInfo.splice(index, 2, { data: [current.data[0], next.data[0]] });
+    }
+}
+
+function handleSetDisplay(id, display) {
+    for (const column of columns.value) {
+        const cell = column.data.find(c => c.id === id);
+        if (!cell) continue;
+        if (display) cell.display = display;
+        else delete cell.display;
+        return;
+    }
+}
+
+function handleRename(index, newName) {
+    if (typeof index === 'string' && index.includes('-')) {
+        const [col, row] = index.split('-').map(Number);
+        playerStore.playerInfo[col].data[row].name = newName;
+    } else {
+        playerStore.playerInfo[index].data[0].name = newName;
+    }
 }
 
 </script>
@@ -55,22 +86,23 @@ function deleteInfo(id){
 <template>
     <div class="row mainTrackersField flexCol">
         <div class="trackLeftCol">
-            <div v-if="!isEditMode">
-                <div class="infoList" v-for="(info, idx) in parserStore.playerInfo" :key="info.name">
-                    <span class="trackerTitle">{{ info.name }}</span> <input class="trackerInput" :disabled="userStore.currentSheet.role === 'Read'" :value="info.value" @change="(event) => updateVal(idx, event)">
-                </div>
-            </div>
-            <div v-else>
-                <VueDraggable v-model="parserStore.playerInfo" handle=".handle" :animation="150" :key="parserStore.playerInfo">
-                    <div class="infoList" v-for="(info, idx) in parserStore.playerInfo" :key="info.name">
-                        <span class="trackerTitle">{{ info.name }}</span> <div class="editButtons"><img class="rowIcon selectable handle" src="@/assets/icons/draggable.png"><button @click="deleteInfo(info.name)">Delete</button></div>
-                    </div>
-                </VueDraggable>
-            </div>
+            <GenericTracker
+                :trackers="columns"
+                :isEdit="isEditMode"
+                :values="values"
+                :disabled="userStore.currentSheet.role === 'Read'"
+                @update-value="updateValue"
+                @add-tracker="handleAdd"
+                @remove-tracker="handleRemove"
+                @split-column="handleSplit"
+                @combine-column="handleCombine"
+                @rename-tracker="handleRename"
+                @set-display="handleSetDisplay"
+            ></GenericTracker>
         </div>
         <div class="addButtons prevent-highlight">
-            <button :disabled="userStore.currentSheet.role === 'Read'" @click="newTrackerModal.open()">Add</button>
-            <button :disabled="userStore.currentSheet.role === 'Read'" @click="editInfo">{{ isEditMode ? "Confirm" : "Edit" }}</button>
+            <button v-if="isEditMode" :disabled="userStore.currentSheet.role === 'Read'" @click="handleAdd">Add</button>
+            <button :disabled="userStore.currentSheet.role === 'Read'" @click="isEditMode = !isEditMode">{{ isEditMode ? "Confirm" : "Edit" }}</button>
         </div>
     </div>
 </template>

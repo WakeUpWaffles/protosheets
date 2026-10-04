@@ -88,6 +88,16 @@ function handleSetSource(id, source) {
     }
 }
 
+function handleSetDisplay(id, display) {
+    for (const column of userStore.currentCampaignShared.trackers) {
+        const cell = column.data.find(c => c.id === id)
+        if (!cell) continue
+        if (display) cell.display = display
+        else delete cell.display
+        return
+    }
+}
+
 function handleRenameTracker(index, newName) {
     if (typeof index === 'string' && index.includes('-')) {
         // Multi-entry: index is "columnIndex-rowIndex"
@@ -108,6 +118,7 @@ function handleRenameTracker(index, newName) {
       :isEdit="true"
       :sources="TRACKER_SOURCES"
       @set-source="handleSetSource"
+      @set-display="handleSetDisplay"
       @split-column="handleSplitColumn"
       @combine-column="handleCombineColumn"
       @remove-tracker="handleRemoveTracker"

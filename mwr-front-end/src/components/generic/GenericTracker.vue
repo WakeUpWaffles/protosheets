@@ -18,8 +18,13 @@ const emit = defineEmits([
     'add-tracker',
     'rename-tracker',
     'update-value',
-    'set-source'
+    'set-source',
+    'set-display'
 ])
+
+function isWide(column) {
+    return column.data.length === 1 && column.data[0].display === 'wide'
+}
 
 function isDisabled(cell) {
     return props.disabled || cell.type === 'computed'
@@ -74,10 +79,10 @@ function handleKeydown(e, index) {
 
 <template>
   <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
-    <VueDraggable v-if="props.trackers" v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
+    <VueDraggable v-if="props.trackers" v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1" :class="{ 'pr-8': isEdit }">
             <div v-for="(column, index) in props.trackers" :key="column.data.map(c => c.id).join('|')" class="relative group">
                 <template v-if="column.data.length === 1">
-                    <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
+                    <div class="flex flex-col items-center" :class="isWide(column) ? 'w-64 max-w-full' : 'flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]'">
                         <span 
                             v-if="editingIndex !== index"
                             @dblclick="isEdit && startEditing(index, column.data[0].name)"
@@ -100,7 +105,8 @@ function handleKeydown(e, index) {
                             <option value="">Manual</option>
                             <option v-for="(s, key) in props.sources" :key="key" :value="key">{{ s.label }}</option>
                         </select>
-                        <input v-else class="w-14 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                        <input v-else class="h-10 text-center bg-background rounded"
+                            :class="isWide(column) ? 'w-full text-base' : 'w-14 text-2xl font-semibold'"
                             :disabled="isDisabled(column.data[0])"
                             :value="props.values?.[column.data[0].id]"
                             @change="emit('update-value', column.data[0].id, $event.target.value)" />
@@ -141,6 +147,14 @@ function handleKeydown(e, index) {
 
                 <!-- Control buttons -->
                 <div v-if="isEdit" class="absolute -right-6 top-0 flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity max-h-[60px]">
+                    <button
+                        v-if="column.data.length === 1"
+                        @click="emit('set-display', column.data[0].id, isWide(column) ? '' : 'wide')"
+                        class="px-0 py-0 text-[8px] leading-none bg-contrast text-background rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
+                        :title="isWide(column) ? 'Make normal width' : 'Make wide'"
+                    >
+                        ↔
+                    </button>
                     <button 
                         v-if="column.data.length === 2"
                         @click="handleSplitColumn(index)"
@@ -150,7 +164,7 @@ function handleKeydown(e, index) {
                         ⬇
                     </button>
                     <button 
-                        v-else-if="column.data.length === 1 && index < props.trackers.length - 1 && props.trackers[index + 1].data.length === 1"
+                        v-else-if="column.data.length === 1 && !isWide(column) && index < props.trackers.length - 1 && props.trackers[index + 1].data.length === 1 && !isWide(props.trackers[index + 1])"
                         @click="handleCombineColumn(index)"
                         class="px-0 py-0 text-[8px] leading-none bg-contrast text-background rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
                         title="Combine with next column"
