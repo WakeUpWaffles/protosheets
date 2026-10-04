@@ -130,7 +130,7 @@ watch(
 </script>
 
 <template>
-    <div id="editor" style="height: 100%;">
+    <div id="editor" style="height: 92%;">
     </div>
 </template>
 
