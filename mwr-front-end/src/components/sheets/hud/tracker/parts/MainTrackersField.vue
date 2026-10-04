@@ -4,6 +4,7 @@ import { useUserStore } from '@/stores/user'
 import { computed } from 'vue';
 import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '../../../../../stores/parser';
+import GenericTracker from '@/components/generic/GenericTracker.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -11,12 +12,12 @@ const constantStore = useConstantStore();
 const parserStore = useParserStore();
 
 /**
- * Update tracker at given name based on event's target value
- * @param {string} name Name of the tracker to be updating 
- * @param {object} event onChange event's target value to update tracker with 
+ * Update tracker at given id with a new value
+ * @param {string} id Id of the tracker cell being updated
+ * @param {string} value New value for the tracker
  */
-function updateTracker(name, event){
-    playerStore.coreInfo[name] = event.target.value;
+function updateTracker(id, value){
+    playerStore.coreInfo[id] = value;
 }
 
 /**
@@ -41,96 +42,16 @@ function addFail(){
 </script>
 
 <template>
-  <div v-if="playerStore.coreInfo.hp !== undefined" id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
+  <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
     <div class="h-full w-full flex flex-wrap items-center gap-4 justify-start overflow-y-auto max-h-full p-1">
-        <!-- HP -->
-        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
-            <span class="font-bold text-contrast">HP</span>
-            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
-                :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="parserStore.core.hp" 
-                @change="updateTracker('hp', $event)" />
-        </div>
-        <!-- AC -->
-        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
-            <span class="font-bold text-contrast">AC</span>
-            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded" 
-                disabled 
-                v-model="parserStore.armorsAcVal" />
-        </div>
-        <!-- AP -->
-        <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[3rem] max-w-[9rem]">
-            <span class="font-bold text-contrast">AP</span>
-            <input class="w-20 h-10 text-center text-2xl font-semibold bg-background rounded"
-                :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="parserStore.core.ap" 
-                @change="updateTracker('ap', $event)" />
-        </div>
-        <!-- Max HP / Temp HP -->
-        <div class="flex flex-col justify-end flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-                <span>Max HP</span>
-                <input class="w-16 h-7 text-center bg-background rounded"
-                    :disabled="userStore.currentSheet.role === 'Read'" 
-                    :value="parserStore.core.maxHP" 
-                    @change="updateTracker('maxHP', $event)" />
-            </div>
-            <div class="flex justify-end items-center">
-                <span>Temp HP</span>
-                <input class="w-16 h-7 text-center bg-background rounded"
-                    :disabled="userStore.currentSheet.role === 'Read'" 
-                    :value="parserStore.core.tempHP" 
-                    @change="updateTracker('tempHP', $event)" />
-            </div>
-        </div>
-        <!-- Max AP / Initiative -->
-        <div class="flex flex-col flex-grow basis-1/8 min-w-[8rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-            <span>Max AP</span>
-            <input class="w-16 h-7 text-center bg-background rounded" v-model="parserStore.armorsApVal" disabled />
-            </div>
-            <div class="flex justify-end items-center">
-            <span>Initiative</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="parserStore.core.initiative" 
-                @change="updateTracker('initiative', $event)" />
-            </div>
-        </div>
-        <!-- Speed / Passive Perception -->
-        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-            <span>Speed</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="parserStore.core.speed" 
-                @change="updateTracker('speed', $event)" />
-            </div>
-            <div class="flex justify-end items-center">
-            <span>PasPer</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="parserStore.core.passivePerception" 
-                @change="updateTracker('passivePerception', $event)" />
-            </div>
-        </div>
-        <!-- Level / tbd -->
-        <div class="flex flex-col flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
-            <div class="flex justify-end items-center">
-            <span>Level</span>
-            <input class="w-16 h-7 text-center bg-background rounded"
-                :disabled="userStore.currentSheet.role === 'Read'" 
-                :value="parserStore.core.level" 
-                @change="updateTracker('level', $event)" />
-            </div>
-            <div class="flex justify-end items-center">
-            <span></span>
-            <div class="w-16 h-7 text-center">
-            
-            </div>
-            </div>
-        </div>
-
+        <GenericTracker
+            class="flex-1 min-w-0"
+            :trackers="userStore.currentCampaignShared.trackers"
+            :isEdit="false"
+            :values="parserStore.core"
+            :disabled="userStore.currentSheet.role === 'Read'"
+            @update-value="updateTracker"
+        ></GenericTracker>
 
         <!-- Death Saves -->
         <div

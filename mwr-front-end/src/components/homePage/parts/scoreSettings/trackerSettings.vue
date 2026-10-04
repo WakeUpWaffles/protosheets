@@ -5,6 +5,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import GenericIcon from '../../../generic/GenericIcon.vue';
 import { socket } from '../../../../utilities/socket';
 import GenericTracker from '../../../generic/GenericTracker.vue';
+import { TRACKER_SOURCES } from '@/utilities/trackerSources';
 
 const userStore = useUserStore();
 
@@ -12,22 +13,26 @@ const props = defineProps([
     'campaign'
 ])
 
-const trackerInput = ref('')
+function newTrackerId() {
+    return 'tracker_' + Math.random().toString(36).slice(2, 10)
+}
 
-function addTracker() {
-    if(!userStore.currentCampaignShared.trackers){
+// Legacy configs had no ids and stored a value; strip it and assign ids.
+function migrateTrackers() {
+    const trackers = userStore.currentCampaignShared.trackers
+    if (!Array.isArray(trackers)) {
         userStore.currentCampaignShared.trackers = []
+        return
     }
-    userStore.currentCampaignShared.trackers[trackerInput.value] = {
-      'height': 'Normal',
-      'width': 'Normal'
+    for (const column of trackers) {
+        for (const cell of column.data) {
+            if (!cell.id) cell.id = newTrackerId()
+            delete cell.value
+        }
     }
-    trackerInput.value = ''
 }
 
-function removeTracker(tracker){
-    delete userStore.currentCampaignShared.trackers[tracker]
-}
+onMounted(migrateTrackers)
 
 function handleSplitColumn(index) {
     const column = userStore.currentCampaignShared.trackers[index]
@@ -60,12 +65,27 @@ function handleAddTracker() {
     const newTracker = {
         data: [
             {
-                'name': 'New Tracker',
-                'value': ''
+                'id': newTrackerId(),
+                'name': 'New Tracker'
             }
         ]
     }
     userStore.currentCampaignShared.trackers.push(newTracker)
+}
+
+function handleSetSource(id, source) {
+    for (const column of userStore.currentCampaignShared.trackers) {
+        const cell = column.data.find(c => c.id === id)
+        if (!cell) continue
+        if (source) {
+            cell.type = 'computed'
+            cell.source = source
+        } else {
+            delete cell.type
+            delete cell.source
+        }
+        return
+    }
 }
 
 function handleRenameTracker(index, newName) {
@@ -86,6 +106,8 @@ function handleRenameTracker(index, newName) {
     <GenericTracker 
       :trackers="userStore.currentCampaignShared.trackers" 
       :isEdit="true"
+      :sources="TRACKER_SOURCES"
+      @set-source="handleSetSource"
       @split-column="handleSplitColumn"
       @combine-column="handleCombineColumn"
       @remove-tracker="handleRemoveTracker"

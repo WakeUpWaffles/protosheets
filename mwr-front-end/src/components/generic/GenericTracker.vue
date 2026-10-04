@@ -5,7 +5,10 @@ import { ref, computed } from 'vue';
     
 const props = defineProps([
     'trackers',
-    'isEdit'
+    'isEdit',
+    'values',
+    'disabled',
+    'sources'
 ])
 
 const emit = defineEmits([
@@ -13,8 +16,14 @@ const emit = defineEmits([
     'combine-column',
     'remove-tracker',
     'add-tracker',
-    'rename-tracker'
+    'rename-tracker',
+    'update-value',
+    'set-source'
 ])
+
+function isDisabled(cell) {
+    return props.disabled || cell.type === 'computed'
+}
 
 const editingIndex = ref(null)
 const editValue = ref('')
@@ -66,7 +75,7 @@ function handleKeydown(e, index) {
 <template>
   <div id="mainTrackers" class="text-sm h-full w-full overflow-hidden">
     <VueDraggable v-if="props.trackers" v-model="props.trackers" :key="props.trackers.data" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1">
-            <div v-for="(column, index) in props.trackers" :key="column" class="relative group">
+            <div v-for="(column, index) in props.trackers" :key="column.data.map(c => c.id).join('|')" class="relative group">
                 <template v-if="column.data.length === 1">
                     <div class="flex flex-col items-center flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
                         <span 
@@ -84,13 +93,22 @@ function handleKeydown(e, index) {
                             autofocus
                             class="w-20 h-6 px-2 text-center text-sm bg-background rounded border border-contrast"
                         />
-                        <input class="w-14 h-10 text-center text-2xl font-semibold bg-background rounded" 
-                            :value="column.data[0].value" />
+                        <select v-if="isEdit"
+                            :value="column.data[0].source || ''"
+                            @change="emit('set-source', column.data[0].id, $event.target.value)"
+                            class="w-20 h-8 text-xs bg-background rounded">
+                            <option value="">Manual</option>
+                            <option v-for="(s, key) in props.sources" :key="key" :value="key">{{ s.label }}</option>
+                        </select>
+                        <input v-else class="w-14 h-10 text-center text-2xl font-semibold bg-background rounded" 
+                            :disabled="isDisabled(column.data[0])"
+                            :value="props.values?.[column.data[0].id]"
+                            @change="emit('update-value', column.data[0].id, $event.target.value)" />
                     </div>
                 </template>
                 <template v-else>
                     <div class="flex flex-col gap-2 justify-end flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
-                        <div v-for="(row, rowIndex) in column.data" :key="row.name" class="flex justify-end items-center">
+                        <div v-for="(row, rowIndex) in column.data" :key="row.id" class="flex justify-end items-center">
                             <span 
                                 v-if="editingIndex !== `${index}-${rowIndex}`"
                                 @dblclick="isEdit && startEditing(`${index}-${rowIndex}`, row.name)"
@@ -106,8 +124,17 @@ function handleKeydown(e, index) {
                                 autofocus
                                 class="w-14 h-5 px-1 text-center text-xs bg-background rounded border border-contrast"
                             />
-                            <input class="w-12 h-7 text-center bg-background rounded"
-                                :value="row.value" />
+                            <select v-if="isEdit"
+                                :value="row.source || ''"
+                                @change="emit('set-source', row.id, $event.target.value)"
+                                class="w-20 h-7 text-xs bg-background rounded">
+                                <option value="">Manual</option>
+                                <option v-for="(s, key) in props.sources" :key="key" :value="key">{{ s.label }}</option>
+                            </select>
+                            <input v-else class="w-12 h-7 text-center bg-background rounded"
+                                :disabled="isDisabled(row)"
+                                :value="props.values?.[row.id]"
+                                @change="emit('update-value', row.id, $event.target.value)" />
                         </div>
                     </div>
                 </template>

@@ -1,5 +1,7 @@
 
 
+import { TRACKER_SOURCES } from '../trackerSources.js';
+
 let constantStore = null;
 const abilityMap = {
     'Strength': 'STR',
@@ -504,9 +506,14 @@ export default {
         
         // Core
         obj['core'] = {...state.coreInfo}
-        for(let tracker in userStore.currentCampaignShared.trackers){
-            if(!obj['core'][tracker]){
-                obj['core'][tracker] = 0;
+        for(let column of userStore.currentCampaignShared.trackers || []){
+            for(let cell of column.data){
+                if(cell.type === 'computed'){
+                    // Runs after the armor section so armorsAcVal/armorsApVal already exist on obj.
+                    obj['core'][cell.id] = TRACKER_SOURCES[cell.source]?.get(obj) ?? '';
+                }else if(cell.id && !obj['core'][cell.id]){
+                    obj['core'][cell.id] = 0;
+                }
             }
         }
 
