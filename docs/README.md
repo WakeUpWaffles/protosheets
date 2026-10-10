@@ -32,6 +32,7 @@ npm run docs
 
 - [front-end/GENERIC_POPUPS.md](front-end/GENERIC_POPUPS.md) — Reusable popup and modal component patterns.
 - [front-end/GENERIC_MODALS.md](front-end/GENERIC_MODALS.md) — Modal implementation details.
+- [front-end/GENERIC_TRACKER.md](front-end/GENERIC_TRACKER.md) — Tracker component props, events, and data format.
 
 ## Data & Infrastructure
 

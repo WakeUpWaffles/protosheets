@@ -135,10 +135,33 @@ function backToCampaigns(){
 <template>
   <!-- Login Page -->
   <div class="login" v-if="!hasSessionId">
-    <div><span class="inputWidth">Username</span><input class="loginInput" type="text" v-model="username"></div>
-    <div><span class="inputWidth">Password</span><input class="loginInput" type="password" @keyup.enter="login" v-model="password"></div>
-    <div><button class="loginButton" @click="login">Login</button></div>
-    <div v-if="userStore.attemptedLogins > 0">WRONG LOGIN DUMMY {{userStore.attemptedLogins}}</div>
+    <div class="py-8">
+      <div class="logo-frame">
+        <span class="logo-star" style="top: -1.2rem; left: 12%; --size: 1.1rem; --delay: -0.4s; --dur: 7.5s; --star: #ffd700;">✦</span>
+        <span class="logo-star" style="top: -0.4rem; left: 47%; --size: 0.8rem; --delay: -1.7s; --dur: 9.2s; --star: #fff5b1;">✧</span>
+        <span class="logo-star" style="top: -1rem; right: 9%; --size: 1.4rem; --delay: -2.9s; --dur: 8.1s; --star: #ffffff;">✦</span>
+        <span class="logo-star" style="top: 22%; left: -1.3rem; --size: 0.9rem; --delay: -0.9s; --dur: 8.8s; --star: #bfe6ff;">✧</span>
+        <span class="logo-star" style="top: 65%; left: -0.6rem; --size: 1.2rem; --delay: -3.6s; --dur: 7.0s; --star: #ffc53d;">✦</span>
+        <span class="logo-star" style="top: 30%; right: -1.2rem; --size: 1rem; --delay: -2.2s; --dur: 10s; --star: #fff8dc;">✦</span>
+        <span class="logo-star" style="top: 78%; right: 22%; --size: 0.75rem; --delay: -1.2s; --dur: 8.4s; --star: #ffe98a;">✧</span>
+        <span class="logo-star" style="bottom: -1.1rem; left: 28%; --size: 1.3rem; --delay: -3.1s; --dur: 7.7s; --star: #ffd700;">✦</span>
+        <span class="logo-star" style="bottom: -0.5rem; right: 38%; --size: 0.9rem; --delay: -0.2s; --dur: 9.5s; --star: #dbeeff;">✧</span>
+        <span class="logo-star" style="bottom: -1.3rem; right: -0.7rem; --size: 1.15rem; --delay: -2.5s; --dur: 7.3s; --star: #ffb800;">✦</span>
+        <span class="font-['Audiowide'] font-normal italic text-7xl"><span style="color: var(--color-contrast);">Proto</span>Sheets</span>
+      </div>
+    </div>
+    <div class="login-card">
+      <div class="login-field">
+        <span class="login-label">Username</span>
+        <input class="loginInput" type="text" v-model="username">
+      </div>
+      <div class="login-field">
+        <span class="login-label">Password</span>
+        <input class="loginInput" type="password" @keyup.enter="login" v-model="password">
+      </div>
+      <button class="loginButton" @click="login">Login</button>
+    </div>
+    <div class="login-card login-error-card" v-if="userStore.attemptedLogins > 0">Wrong login please try again</div>
   </div>
   <!-- Home Page  -->
   <div v-if="hasSessionId && !userStore.currentCampaignActive">
@@ -343,24 +366,73 @@ TextEditor {
 }
 
 .login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
-.inputWidth {
-  display: inline-block;
-  width: 7.25rem;
-  text-align: right;
+.login-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 18rem;
+  padding: 1.5rem 2rem;
+  margin-bottom: 2rem;
+  background-color: var(--color-border);
+  border-radius: var(--cornerRadius);
 }
 
-/* Login/Logout Buttons */
-.loginButton {
-  width: 17rem;
-  height: 2rem;
+.login-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.login-label {
+  font-size: 0.85em;
+  color: var(--color-text);
 }
 
 .loginInput {
-  width: 10rem;
-  height: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  height: 2.25rem;
+}
+
+.loginButton {
+  width: 100%;
+  height: 2.25rem;
+  font-size: 1em;
+  background-color: var(--color-background);
+}
+
+.login-error-card {
+  padding: 0.75rem 1.5rem;
+  font-size: 0.85em;
+  color: var(--color-contrast);
+}
+
+/* Login logo stars */
+.logo-frame {
+  position: relative;
+  display: inline-block;
+  padding: 1rem 2.5rem;
+}
+
+.logo-star {
+  position: absolute;
+  color: var(--star, #ffd700);
+  text-shadow: 0 0 6px var(--star, #ffd700);
+  font-size: var(--size, 1.5rem);
+  line-height: 1;
+  animation: logo-twinkle var(--dur, 3s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes logo-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.95); }
+  50% { opacity: 0.8; transform: scale(1.05); }
 }
 
 /* Header utility classes */
