@@ -62,6 +62,8 @@ function setupPlayerStoreSubscription() {
     playerStore.$subscribe((mutation, state) => {
         // Skip if this is a remote update being applied
         if (isApplyingRemoteUpdate) return;
+        // Skip when no sheet is loaded (e.g. after clearSheet reset the store)
+        if (!state.id) return;
 
         // Handle Backstory mutations: auto-sync with debounce
         if (mutation.type === 'updateBackstoryLocal') {
