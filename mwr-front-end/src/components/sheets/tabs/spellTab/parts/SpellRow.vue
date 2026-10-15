@@ -1,13 +1,16 @@
 <script setup>
 import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '@/stores/parser';
+import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { ModalsContainer, useModal } from 'vue-final-modal'
 import { defineAsyncComponent } from 'vue'
 import GenericIcon from '../../../../generic/GenericIcon.vue';
+import { VueDraggable } from 'vue-draggable-plus';
 
 const constantStore = useConstantStore();
 const parserStore = useParserStore();
+const playerStore = usePlayerStore();
 const userStore = useUserStore();
 
 const props = defineProps({
@@ -90,7 +93,8 @@ function openSpellDetailsModal(spellName) {
 
 <template>
     <tr class="spellHeaderRow">
-        <th class="iconCol"></th> <!-- Col for more info -->
+        <th class="handleCol"></th> <!-- Column for draggable -->
+        <th class="iconCol"></th> <!-- Column for more info -->
         <th v-if="props.isPrepared" class="prepCol">Prepared</th>
         <th>Name</th>
         <th>Casting</th>
@@ -98,15 +102,18 @@ function openSpellDetailsModal(spellName) {
         <th>Range</th>
         <th class="iconCol"></th> <!-- Col for trash -->
     </tr>
-    <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in parserStore.spells.knownSpells.find(s => s.level == props.level).spells">
+    <VueDraggable tag="tbody" v-model="playerStore.Spells.knownSpells.find(s => s.level == props.level).spells" handle=".handle" :animation="150" :disabled="userStore.currentSheet.role === 'Read'">
+    <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}" v-for="spell in parserStore.spells.knownSpells.find(s => s.level == props.level).spells" :key="spell.name">
+        <td class="handleCol"><img v-if="!props.disabled" class="handle" src="@/assets/icons/draggable.png"></td>
         <td class="iconCol"><GenericIcon class="selectable" src="search.svg" @click="openSpellDetailsModal(spell.name)"/></td>
         <td v-if="props.isPrepared" class="prepCol"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
         <td><span class="spellName">{{ spell.Name }}</span></td>
-        <td>{{ spell['Casting Time'] }}</td>
+        <td>{{ spell['Casting Time'] }} <i v-if="spell.School.includes('(ritual)')">(r)</i></td>
         <td>{{ spell.Duration }}</td>
         <td>{{ spell.Range }}</td>
         <td class="iconCol"><GenericIcon class="selectable" src="trash.svg" @click="removeSpell(spell.name);"/></td>
     </tr>
+    </VueDraggable>
 </template>
 
 
@@ -124,6 +131,11 @@ function openSpellDetailsModal(spellName) {
 
 .rowIcon {
     height: 1.2em;
+}
+
+.spellHeaderRow .handleCol, .spellRow .handleCol, .spellRowNoPrepare .handleCol {
+    width: 1.3em;
+    text-align: center;
 }
 
 .spellRow td, .spellHeaderRow th {

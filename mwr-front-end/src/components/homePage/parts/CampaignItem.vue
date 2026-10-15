@@ -3,7 +3,8 @@ import { useModal } from 'vue-final-modal'
 import CampaignEditModal from '../modals/CampaignEditModal.vue';
 import { useUserStore } from '@/stores/user';
 import { socket } from '../../../utilities/socket';
-import { ref } from "vue";
+import { ref, nextTick } from "vue";
+import { suppressCampaignSharedSync } from '@/utilities/library';
 
 const userStore = useUserStore();
 
@@ -27,6 +28,11 @@ const editCampaignModal = useModal({
  */
 function loadCampaign(campaign){
   console.log(userStore.username, userStore.sessionId, userStore.currentCampaign, campaign.name)
+  suppressCampaignSharedSync.value = true;
+  userStore.currentCampaignShared = { gear: [], skills: {}, trackers: [] };
+  nextTick(() => {
+    suppressCampaignSharedSync.value = false;
+  })
   socket.emit('connectToCampaign', userStore.username, userStore.currentCampaign, campaign.name);
   userStore.currentCampaign = campaign.name;
   userStore.currentCampaignActive = true;

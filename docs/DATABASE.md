@@ -97,6 +97,8 @@ const sheet = await client.json.get('sheets', { path });
 // Update sheet data
 const path = '$[?(@.id == "sheet12345")].coreInfo.hp';
 await client.sendCommand(['JSON.SET', 'sheets', path, JSON.stringify(75)]);
+// Note: `updateSheet` in sheet.js reads the stored sheet first, then writes the whole
+// object back with `id` and `accessableBy` taken from the stored copy (not from the client).
 
 // Add user access
 const path = '$[?(@.id == "sheet12345")].accessableBy';

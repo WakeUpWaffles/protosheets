@@ -65,15 +65,16 @@ The server handles real-time bidirectional communication for:
 
 #### `updateSheet`
 - **Parameters:** `state` (object), `userId` (string), `csrfToken` (string)
-- **What it does:** Updates sheet data. Validates CSRF token and user role (Owner, DM, or Edit). On success, broadcasts the updated sheet to all other clients in the room.
+- **What it does:** Updates sheet data. Validates CSRF token, then checks the role (Owner, DM, or Edit) of `socket.username`; the `userId` parameter is ignored. `sheet.js` `updateSheet` loads the stored sheet and keeps its `id` and `accessableBy`, so clients cannot change access through this event. On success, broadcasts the saved sheet to all other clients in the room.
 - **Emits back to client:**
   - `csrfValidationFailed` — CSRF token invalid or expired
+  - `roleValidationFailed` — user lacks Owner/DM/Edit role
 - **Broadcasts to room:**
-  - `returnSheet` — updated sheet data (via `socket.to(state.id).emit`)
+  - `returnSheet` — the saved sheet, with server-owned `accessableBy` (via `socket.to(saved.id).emit`)
 
 #### `updateBackstory`
 - **Parameters:** `backstoryDelta` (object), `sheetId` (string), `userId` (string), `csrfToken` (string)
-- **What it does:** Updates a sheet's backstory. Validates CSRF token, then user role (Owner, DM, or Edit), before applying the change. Broadcasts the update to other clients.
+- **What it does:** Updates a sheet's backstory. Validates CSRF token, then the role (Owner, DM, or Edit) of `socket.username` (the `userId` parameter is ignored), before applying the change. Broadcasts the update to other clients.
 - **Emits back to client:**
   - `csrfValidationFailed` — CSRF token invalid or expired
   - `roleValidationFailed` — user lacks Owner/DM/Edit role
