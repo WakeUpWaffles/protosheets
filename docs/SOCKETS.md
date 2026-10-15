@@ -101,8 +101,8 @@ Tokens are issued once per user and reused until expiration (24 hours). They sur
 
 **Protected handlers** (CSRF token validated):
 - `changePassword` ([line 622](../mwr-back-end/index.js#L622)) — validates CSRF, then old password
-- `updateSheet` ([line 736](../mwr-back-end/index.js#L736)) — validates CSRF before role check
-- `updateBackstory` ([line 764](../mwr-back-end/index.js#L764)) — validates CSRF before role check
+- `updateSheet` ([line 736](../mwr-back-end/index.js#L736)) — validates CSRF before role check; role is checked for `socket.username`, not the client-supplied `userId`
+- `updateBackstory` ([line 764](../mwr-back-end/index.js#L764)) — validates CSRF before role check; role is checked for `socket.username`
 - `updateCampaignShared` ([line 789](../mwr-back-end/index.js#L789)) — validates CSRF; emitted from the `currentCampaignShared` watcher in [App.vue](../mwr-front-end/src/App.vue#L106)
 
 **Error response** (same for all four):
@@ -227,7 +227,7 @@ socket.on("connect", () => {
 - Toast references use `getToast()` from [mwr-front-end/src/utilities/library.js](../mwr-front-end/src/utilities/library.js)
 
 **Player store subscription** ([lines 59–101](../mwr-front-end/src/utilities/socket.js#L59)):
-- Set up after first sheet loads (in `returnSheet` listener, [line 282](../mwr-front-end/src/utilities/socket.js#L282))
+- Set up after first sheet loads (in `returnSheet` listener, [line 284](../mwr-front-end/src/utilities/socket.js#L284))
 - Watches all mutations on `playerStore`
 - Debounces full sheet updates: 250 ms min interval, 500 ms timeout
 - Backstory updates: 500 ms timeout (separate debounce)
@@ -254,8 +254,8 @@ const csrfToken = localStorage.getItem('csrfToken');  // Retrieve on update
 | `logout` | UserSettings | — | — | — | (none; session cleared server-side) |
 | `connectToSheet` | SheetViewer | session validation | `returnSheet`, `clearSheet` | — | `returnSheet`, `clearSheet` |
 | `getSheet` | SheetEditModal | session validation | `returnSheet` | — | `returnSheet` |
-| `updateSheet` | player.js store (throttled) | CSRF token, role check | `csrfValidationFailed` | `returnSheet` to room | `returnSheet` (from room) |
-| `updateBackstory` | socket.js subscription (debounced) | CSRF token, role check | `csrfValidationFailed`, `roleValidationFailed` | `returnBackstory` to room | `returnBackstory` (from room) |
+| `updateSheet` | player.js store (throttled) | CSRF token, role check (`socket.username`) | `csrfValidationFailed`, `roleValidationFailed` | `returnSheet` to room (saved sheet) | `returnSheet` (from room) |
+| `updateBackstory` | socket.js subscription (debounced) | CSRF token, role check (`socket.username`) | `csrfValidationFailed`, `roleValidationFailed` | `returnBackstory` to room | `returnBackstory` (from room) |
 | `connectToCampaign` | CampaignViewer | session validation | `returnCampaignShared`, `clearSheet` | — | `returnCampaignShared`, `clearSheet` |
 | `updateCampaignShared` | App.vue (`currentCampaignShared` watcher) | CSRF token | `csrfValidationFailed` | `returnCampaignShared` to room | `returnCampaignShared` (from room) |
 | `createSheet` | CreateSheetModal | — | `updateSheetList` | — | `updateSheetList` |

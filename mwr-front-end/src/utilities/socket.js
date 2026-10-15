@@ -323,9 +323,8 @@ socket.on('returnCampaignShared', (state) => {
   )){
     // Suppress the sync watcher so applying a remote update doesn't get echoed back as a save
     suppressCampaignSharedSync.value = true;
-    userStore.$patch({
-      currentCampaignShared: state
-    })
+    // Direct assignment: $patch deep-merges objects, leaking the previous campaign's skills
+    userStore.currentCampaignShared = state;
     nextTick(() => {
       suppressCampaignSharedSync.value = false;
     })

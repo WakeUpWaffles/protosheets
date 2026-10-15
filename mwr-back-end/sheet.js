@@ -13,7 +13,7 @@ await client.connect();
  * @param {string} type - Type of input: 'username', 'sheetId'
  * @returns {string|null} - Validated input or null if invalid
  */
-function validateInputFormat(input, type = 'username') {
+export function validateInputFormat(input, type = 'username') {
     if (typeof input !== 'string') return null;
     
     if (type === 'username') {
@@ -75,28 +75,30 @@ export function getUserSheets(userId){
 }
 
 /**
- * Overwrite an existing sheet with new data.
+ * Overwrite an existing sheet with new data. `id` and `accessableBy` are server-owned and kept from the stored sheet.
  * @param {object} newSheet - The full sheet object, including its `id`.
- * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
+ * @returns {Promise<object|false>} The sheet as persisted, or false if the update failed.
  */
-export function updateSheet(newSheet){
+export async function updateSheet(newSheet){
     // Validate input format
-    const sanitizedSheetId = validateInputFormat(newSheet.id, 'sheetId');
+    const sanitizedSheetId = validateInputFormat(newSheet?.id, 'sheetId');
     if (!sanitizedSheetId) {
         console.warn('❌ updateSheet rejected due to invalid sheetId format');
-        return Promise.resolve(false);
+        return false;
     }
     
-    let strPath = '$[?(@.id == "' + sanitizedSheetId + '")]'
-    return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(newSheet)]).then(res => {
-        if(res == 'OK'){
-            return true;
-        }
+    try {
+        const [stored] = await getSheet(null, sanitizedSheetId);
+        if (!stored) return false;
+
+        const sheet = { ...newSheet, id: stored.id, accessableBy: stored.accessableBy };
+        let strPath = '$[?(@.id == "' + sanitizedSheetId + '")]'
+        const res = await client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(sheet)]);
+        return res == 'OK' ? sheet : false;
+    } catch (err) {
+        console.log("Update Sheet ERROR: ", sanitizedSheetId, err.message);
         return false;
-    }).catch(err => {
-        console.log("Update Sheet ERROR: ", newSheet, err.message);
-        return false;
-    })
+    }
 }
 
 /**

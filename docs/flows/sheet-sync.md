@@ -42,18 +42,17 @@ sequenceDiagram
       Note over socket.js: Debounce: Wait 500ms for more edits
     end
     
-    socket.js ->> socket.js: isApplyingRemoteUpdate = true<br/>(echo guard)
     socket.js ->> Server: emit updateSheet(state, userId, csrfToken)
-    socket.js ->> socket.js: isApplyingRemoteUpdate = false
     
     Server ->> Server: Validate CSRF token
     Server ->> Server: Validate user role (Owner/DM/Edit)
     Server ->> sheet.js: updateSheet(state)
-    sheet.js ->> Redis: JSON.SET sheets[?(@.id == sheetId)] = state
+    sheet.js ->> Redis: Read stored sheet (keep id + accessableBy)
+    sheet.js ->> Redis: JSON.SET sheets[?(@.id == sheetId)] = merged sheet
     Redis -->> sheet.js: Success
-    sheet.js -->> Server: Return success
+    sheet.js -->> Server: Return saved sheet
     
-    Server ->> Other Clients: emit returnSheet(state)<br/>to room (via socket.to())
+    Server ->> Other Clients: emit returnSheet(saved)<br/>to room (via socket.to())
     Other Clients ->> store: Apply remote update<br/>$patch(state)
     
   else User edits backstory
@@ -111,7 +110,7 @@ sequenceDiagram
 - Emit: `returnSheet` with full sheet object
 
 ### 6. Client receives and applies sheet data
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L255) lines 255–291
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L257) lines 257–293
 - Check: If data changed (prevent unnecessary patch)
 - Update: `playerStore.$patch(data)` to apply all properties
 - Set up subscription: `setupPlayerStoreSubscription()` on first load only
@@ -136,26 +135,28 @@ sequenceDiagram
   - Else: Timeout already pending, just return
 
 ### 8c. Client emits `updateSheet`
-- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L79) (immediate path) and [L93](../../mwr-front-end/src/utilities/socket.js#L93) (timeout path)
+- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L84) (immediate path) and [L98](../../mwr-front-end/src/utilities/socket.js#L98) (timeout path)
 - Parameters: `state` (full playerStore state), `userId`, `csrfToken` (from localStorage)
 - The echo guard is only set when applying remote data (`returnSheet`/`returnBackstory`), not around local emits
 
 ### 9. Server validates CSRF and role
 - Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L736) lines 736–762
 - Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`
-- Validate role: `validateRole(userId, state.id, ['Owner', 'DM', 'Edit'])`
+- Validate role: `validateRole(socket.username, state?.id, ['Owner', 'DM', 'Edit'])` (the client-supplied `userId` is ignored); `validateRole` rejects IDs that fail `validateInputFormat`
 - If CSRF fails: Emit `csrfValidationFailed` and return
+- If role check fails: Emit `roleValidationFailed` and return
 
 ### 10. Server updates Redis
-- Call: [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js) `updateSheet(state)`
-- Update: Redis key `sheets`, set matching sheet object to new state
+- Call: [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js#L82) `updateSheet(state)`
+- Loads the stored sheet with `getSheet`, then writes `{ ...state, id: stored.id, accessableBy: stored.accessableBy }`; the client cannot change `id` or `accessableBy`
+- Update: Redis key `sheets`, `JSON.SET` of the merged sheet; returns the saved sheet, or `false` if the id is invalid, the sheet does not exist, or Redis fails
 
 ### 11. Server broadcasts to room
-- Emit: `socket.to(state.id).emit('returnSheet', state)`
+- Emit: `socket.to(saved.id).emit('returnSheet', saved)` (the saved sheet, not the client's copy)
 - Scope: All clients in room except sender
 
 ### 12. Other clients receive remote update
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L255) — `returnSheet` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L257) — `returnSheet` listener
 - Guard: Set `isApplyingRemoteUpdate = true` before patching
 - Update: `playerStore.$patch(data)`
 - Guard: Promise.resolve() callback clears flag after patch
@@ -175,20 +176,20 @@ sequenceDiagram
 - Clear previous timeout and reschedule
 
 ### 3. Client emits `updateBackstory`
-- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L70)
+- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L72)
 - Parameters: `backstoryDelta` (the backstory value), `sheetId`, `userId`, `csrfToken` (from localStorage)
 
 ### 4. Server validates CSRF and role, then updates
 - Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L764) lines 764–787
 - Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`; on failure emit `csrfValidationFailed` and return
-- Validate role: `validateRole(userId, sheetId, ['Owner', 'DM', 'Edit'])`
+- Validate role: `validateRole(socket.username, sheetId, ['Owner', 'DM', 'Edit'])`; on failure emit `roleValidationFailed`
 - Update: [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js) `updateBackstory(sheetId, backstoryDelta)`
 
 ### 5. Server broadcasts to room
 - Emit: `socket.to(sheetId).emit('returnBackstory', backstoryDelta)`
 
 ### 6. Other clients apply remote backstory
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L333) — `returnBackstory` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L335) — `returnBackstory` listener
 - Guard: Set `isApplyingRemoteUpdate = true` before updating
 - Update: `playerStore.Backstory = backstoryData`
 - Guard: Promise.resolve() callback clears flag
