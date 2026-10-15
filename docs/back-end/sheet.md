@@ -11,8 +11,8 @@ Uses whitelist approach - only allows expected character patterns</p>
 <dt><a href="#getUserSheets">getUserSheets(userId)</a> ⇒ <code>Promise.&lt;Array&gt;</code></dt>
 <dd><p>Get all sheets a user has access to.</p>
 </dd>
-<dt><a href="#updateSheet">updateSheet(newSheet)</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
-<dd><p>Overwrite an existing sheet with new data.</p>
+<dt><a href="#updateSheet">updateSheet(newSheet)</a> ⇒ <code>Promise.&lt;(object|false)&gt;</code></dt>
+<dd><p>Overwrite an existing sheet with new data. <code>id</code> and <code>accessableBy</code> are server-owned and kept from the stored sheet.</p>
 </dd>
 <dt><a href="#updateBackstory">updateBackstory(sheetId, backstoryDelta)</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
 <dd><p>Replace the Backstory field of a sheet.</p>
@@ -36,10 +36,10 @@ Validate input format to prevent Redis JSON query injectionUses whitelist appro
 **Kind**: global function  
 **Returns**: <code>string</code> \| <code>null</code> - - Validated input or null if invalid  
 
-| Param | Type | Default | Description |
-| --- | --- | --- | --- |
-| input | <code>string</code> |  | The input to validate |
-| type | <code>string</code> | <code>&quot;username&quot;</code> | Type of input: 'username', 'sheetId' |
+| Param | Type | Description |
+| --- | --- | --- |
+| input | <code>string</code> | The input to validate |
+| type | <code>string</code> | Type of input: 'username', 'sheetId' |
 
 <a name="getSheet"></a>
 
@@ -68,11 +68,11 @@ Get all sheets a user has access to.
 
 <a name="updateSheet"></a>
 
-## updateSheet(newSheet) ⇒ <code>Promise.&lt;boolean&gt;</code>
-Overwrite an existing sheet with new data.
+## updateSheet(newSheet) ⇒ <code>Promise.&lt;(object\|false)&gt;</code>
+Overwrite an existing sheet with new data. `id` and `accessableBy` are server-owned and kept from the stored sheet.
 
 **Kind**: global function  
-**Returns**: <code>Promise.&lt;boolean&gt;</code> - True if the update succeeded, false otherwise.  
+**Returns**: <code>Promise.&lt;(object\|false)&gt;</code> - The sheet as persisted, or false if the update failed.  
 
 | Param | Type | Description |
 | --- | --- | --- |

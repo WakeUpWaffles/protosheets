@@ -1,4 +1,5 @@
 import { createClient } from 'redis';
+import { validateInputFormat } from './sheet.js';
 const client = createClient({
     url: process.env.MWR_REDIS_URL
 });
@@ -13,8 +14,12 @@ await client.connect();
  * @returns {Promise<boolean>} True if the user's role on the sheet is in roleNeeded.
  */
 export function validateRole(userId, sheetId, roleNeeded){
-    //.accessableBy[?(@.user == "' + userId + '")]
-    let strPath = '$[?(@.id == "' + sheetId + '")].accessableBy[?(@.user == "' + userId + '")]'
+    const sanitizedUserId = validateInputFormat(userId, 'username');
+    const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
+    if (!sanitizedUserId || !sanitizedSheetId) {
+        return Promise.resolve(false);
+    }
+    let strPath = '$[?(@.id == "' + sanitizedSheetId + '")].accessableBy[?(@.user == "' + sanitizedUserId + '")]'
     return client.json.get('sheets', {
         path: strPath
     }).then(res => {

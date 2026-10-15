@@ -746,11 +746,11 @@ io.on('connection', (socket) => {
       return;
     }
     
-    validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
+    validateRole(socket.username, state?.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
-        updateSheet(state).then(res2 => {
-          if(!res2) return;
-          socket.to(state.id).emit("returnSheet", state);
+        updateSheet(state).then(saved => {
+          if(!saved) return;
+          socket.to(saved.id).emit("returnSheet", saved);
         })
       } else {
         socket.emit('roleValidationFailed', {
@@ -771,7 +771,7 @@ io.on('connection', (socket) => {
       return;
     }
 
-    validateRole(userId, sheetId, ['Owner', 'DM', 'Edit']).then(res => {
+    validateRole(socket.username, sheetId, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
         updateBackstory(sheetId, backstoryDelta).then(res2 => {
           if(!res2) return;

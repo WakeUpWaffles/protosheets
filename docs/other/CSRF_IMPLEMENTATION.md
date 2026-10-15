@@ -88,7 +88,7 @@ If invalid:
    - User may need to log in again if token expired
 ```
 
-**Code location**: `socket.on("updateSheet")` handler around line 815
+**Code location**: `socket.on("updateSheet")` handler at [line 736](../../mwr-back-end/index.js#L736)
 
 ---
 
@@ -275,12 +275,14 @@ socket.on("updateSheet", (state, userId, csrfToken) => {
     return;
   }
   
-  validateRole(userId, state.id, ['Owner', 'DM', 'Edit']).then(res => {
+  validateRole(socket.username, state?.id, ['Owner', 'DM', 'Edit']).then(res => {
     if(res){
-      updateSheet(state).then(res2 => {
-        if(!res2) return;
-        socket.to(state.id).emit("returnSheet", state);
+      updateSheet(state).then(saved => {
+        if(!saved) return;
+        socket.to(saved.id).emit("returnSheet", saved);
       })
+    } else {
+      socket.emit('roleValidationFailed', { /* error, message */ });
     }
   })
 })
