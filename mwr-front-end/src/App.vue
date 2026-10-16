@@ -115,18 +115,7 @@ watch(
 )
 
 function backToCampaigns(){
-  suppressCampaignSharedSync.value = true;
-  userStore.currentCampaign = ''
-  userStore.currentSheet = ''
-  userStore.currentCampaignActive = false;
-  userStore.currentCampaignShared = {
-    gear: [],
-    skills: {},
-    trackers: []
-  }
-  nextTick(() => {
-    suppressCampaignSharedSync.value = false;
-  })
+  userStore.clearCampaign();
 }
 
 

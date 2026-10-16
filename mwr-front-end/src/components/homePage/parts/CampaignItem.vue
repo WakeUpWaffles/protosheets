@@ -3,8 +3,7 @@ import { useModal } from 'vue-final-modal'
 import CampaignEditModal from '../modals/CampaignEditModal.vue';
 import { useUserStore } from '@/stores/user';
 import { socket } from '../../../utilities/socket';
-import { ref, nextTick } from "vue";
-import { suppressCampaignSharedSync } from '@/utilities/library';
+import { ref } from "vue";
 
 const userStore = useUserStore();
 
@@ -27,13 +26,9 @@ const editCampaignModal = useModal({
  * @param {Campaign} campaign Campaign object to load. Retrieves name and sheets values.
  */
 function loadCampaign(campaign){
-  console.log(userStore.username, userStore.sessionId, userStore.currentCampaign, campaign.name)
-  suppressCampaignSharedSync.value = true;
-  userStore.currentCampaignShared = { gear: [], skills: {}, trackers: [] };
-  nextTick(() => {
-    suppressCampaignSharedSync.value = false;
-  })
-  socket.emit('connectToCampaign', userStore.username, userStore.currentCampaign, campaign.name);
+  const previousCampaign = userStore.currentCampaign;
+  userStore.clearCampaign();
+  socket.emit('connectToCampaign', userStore.username, previousCampaign, campaign.name);
   userStore.currentCampaign = campaign.name;
   userStore.currentCampaignActive = true;
   userStore.campaignSheets = userStore.sheets.filter(s => campaign.sheets.includes(s.name)) //campaign.sheets.filter(s => userStore.sheets.filter(sIn => sIn.name === s.name) >= 0);
