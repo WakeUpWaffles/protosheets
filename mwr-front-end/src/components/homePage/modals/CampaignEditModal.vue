@@ -21,16 +21,7 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
 })
 
   onUnmounted(() => {
-      suppressCampaignSharedSync.value = true;
-      userStore.currentCampaign = '';
-      userStore.currentCampaignShared = {
-          gear: [],
-          skills: {},
-          trackers: []
-      };
-      nextTick(() => {
-        suppressCampaignSharedSync.value = false;
-      })
+      userStore.clearCampaign();
   })
 
   let newUser = ''

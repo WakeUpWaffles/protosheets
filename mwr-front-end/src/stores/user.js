@@ -1,5 +1,8 @@
 import { defineStore } from 'pinia'
-import { getNewId, getRandomInt } from '../utilities/library.js'
+import { nextTick } from 'vue'
+import { getNewId, getRandomInt, suppressCampaignSharedSync } from '../utilities/library.js'
+import { usePlayerStore } from './player.js'
+import { useParserStore } from './parser.js'
 
 // You can name the return value of `defineStore()` anything you want,
 // but it's best to use the name of the store and surround it with `use`
@@ -58,6 +61,26 @@ export const useUserStore = defineStore('user', {
         }
     },
     actions: {
+        /**
+         * Resets all campaign-scoped state (selection, shared data, loaded sheet, rendered sheet).
+         * Shared-data sync is suppressed so the reset isn't saved to the server.
+         */
+        clearCampaign(){
+            suppressCampaignSharedSync.value = true;
+            this.currentCampaign = '';
+            this.currentSheet = '';
+            this.currentCampaignActive = false;
+            this.currentCampaignShared = {
+                gear: [],
+                skills: {},
+                trackers: []
+            };
+            usePlayerStore().$reset();
+            useParserStore().$reset();
+            nextTick(() => {
+                suppressCampaignSharedSync.value = false;
+            })
+        },
         /**
          * Sets the user's active tab to new value for changing between.
          * @param {string} name Name of the new tab
