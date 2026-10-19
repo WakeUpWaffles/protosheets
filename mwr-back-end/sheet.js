@@ -232,6 +232,7 @@ export function addSheet(userId, sheetName) {
             }
         ],
         "Backstory": {},
+        "currencyInfo": {},
         "Currencies": {
             "Copper": 0,
             "Silver": 0,

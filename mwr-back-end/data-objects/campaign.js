@@ -330,9 +330,9 @@ export async function addCampaignFromTemplate(userId, campaignName, templateId){
 }
 
 /**
- * Checks whether a campaign's shared state has no meaningful data (gear/skills/trackers all empty).
+ * Checks whether a campaign's shared state has no meaningful data (gear/skills/trackers/currencyTrackers all empty).
  * @param {object} sharedState Shared state object to inspect.
- * @returns {boolean} True if gear, skills, and trackers are all empty or missing.
+ * @returns {boolean} True if gear, skills, trackers, and currencyTrackers are all empty or missing.
  */
 function isBlankSharedState(sharedState) {
     if (!sharedState || typeof sharedState !== 'object') return true;
@@ -344,8 +344,9 @@ function isBlankSharedState(sharedState) {
     const gearEmpty = !Array.isArray(gear) || gear.length === 0;
     const skillsEmpty = !skills || typeof skills !== 'object' || Object.keys(skills).length === 0;
     const trackersEmpty = !trackers || (Array.isArray(trackers) ? trackers.length === 0 : Object.keys(trackers).length === 0);
+    const currencyTrackersEmpty = !Array.isArray(sharedState.currencyTrackers) || sharedState.currencyTrackers.length === 0;
 
-    return gearEmpty && skillsEmpty && trackersEmpty;
+    return gearEmpty && skillsEmpty && trackersEmpty && currencyTrackersEmpty;
 }
 
 export async function updateCampaignShared(campaignId, sharedState) {
