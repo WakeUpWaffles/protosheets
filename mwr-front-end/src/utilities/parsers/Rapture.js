@@ -1,6 +1,7 @@
 
 
 import { TRACKER_SOURCES } from '../trackerSources.js';
+import { childTotal, getCurrencyColumns, hasChildren } from '../trackerChildren.js';
 
 let constantStore = null;
 const abilityMap = {
@@ -504,6 +505,22 @@ export default {
             }
         }
         
+        // Currency trackers: leaf values from currencyInfo (legacy Currencies by name as fallback), parents with children are derived.
+        const currencyInfo = state.currencyInfo || {}
+        obj['currency'] = {}
+        for(let column of getCurrencyColumns(userStore.currentCampaignShared)){
+            for(let cell of column.data){
+                for(let child of cell.children || []){
+                    obj['currency'][child.id] = currencyInfo[child.id] || 0;
+                }
+                if(hasChildren(cell)){
+                    obj['currency'][cell.id] = childTotal(cell, id => obj['currency'][id]);
+                }else{
+                    obj['currency'][cell.id] = currencyInfo[cell.id] ?? state.Currencies?.[cell.name] ?? 0;
+                }
+            }
+        }
+
         // Core
         obj['core'] = {...state.coreInfo}
         for(let column of userStore.currentCampaignShared.trackers || []){

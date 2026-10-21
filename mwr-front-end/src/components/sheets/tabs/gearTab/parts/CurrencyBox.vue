@@ -3,7 +3,8 @@ import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
 import { useParserStore } from '@/stores/parser'
 import { ref, computed } from 'vue'
-import CurrencyField from './CurrencyField.vue';
+import GenericTracker from '@/components/generic/GenericTracker.vue';
+import { getCurrencyColumns } from '@/utilities/trackerChildren';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -12,12 +13,7 @@ const parserStore = useParserStore();
 const currentPage = ref(0);
 const itemsPerPage = 4;
 
-const currencyEntries = computed(() => {
-  if(!userStore.currentCampaignShared.currencies){
-    return []
-  }
-  return Object.entries(userStore.currentCampaignShared.currencies);
-});
+const currencyEntries = computed(() => getCurrencyColumns(userStore.currentCampaignShared));
 
 const totalPages = computed(() => {
   return Math.ceil(currencyEntries.value.length / itemsPerPage);
@@ -28,6 +24,12 @@ const currentPageCurrencies = computed(() => {
   const end = start + itemsPerPage;
   return currencyEntries.value.slice(start, end);
 });
+
+function updateCurrency(id, value) {
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return;
+  playerStore.currencyInfo[id] = amount;
+}
 
 const showPagination = computed(() => {
   return totalPages.value > 1;
@@ -56,13 +58,14 @@ function prevPage() {
     <div id="currencyBox" class="w-auto">
       <div class="overflow-hidden">
         <transition name="slide-fade" mode="out-in">
-          <div :key="currentPage" class="flex flex-row gap-2">
-            <CurrencyField 
-              v-for="[key] in currentPageCurrencies" 
-              :key="key"
-              :title="key">
-            </CurrencyField>
-          </div>
+          <GenericTracker
+            :key="currentPage"
+            :trackers="currentPageCurrencies"
+            :values="parserStore.currency"
+            :disabled="userStore.currentSheet.role === 'Read'"
+            :allowChildren="true"
+            @update-value="updateCurrency"
+          />
         </transition>
       </div>
     </div>
@@ -94,6 +97,8 @@ function prevPage() {
 #currencyBox {
   width: auto;
   margin-left: auto;
+  /* The box sits on the page background, so the default tracker input color blends in. */
+  --tracker-input-bg: var(--color-input-background);
 }
 
 .slide-fade-enter-active,
