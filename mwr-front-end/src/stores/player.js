@@ -15,6 +15,7 @@ export const usePlayerStore = defineStore('player', {
             id: '',
             sheetName: '',
             coreInfo: {},
+            currencyInfo: {},
             playerInfo: [],
             proficiencyBonus: NaN,
             scores: {

@@ -8,6 +8,8 @@
 |---|---|---|---|
 | [MainTrackersField.vue](../../mwr-front-end/src/components/sheets/hud/tracker/parts/MainTrackersField.vue) | Layout: `userStore.currentCampaignShared.trackers`. Values: `parserStore.core` | Display only | Only handles `update-value`, which writes `playerStore.coreInfo[id]`. |
 | [trackerSettings.vue](../../mwr-front-end/src/components/homePage/parts/scoreSettings/trackerSettings.vue) | `userStore.currentCampaignShared.trackers` | Edit only | Passes `sources` and handles every edit event. Shown from the campaign edit modal. |
+| [currencySettings.vue](../../mwr-front-end/src/components/homePage/parts/scoreSettings/currencySettings.vue) | `userStore.currentCampaignShared.currencyTrackers` | Edit only | Passes `allowChildren`. Handles the structural and sub tracker events. |
+| [CurrencyBox.vue](../../mwr-front-end/src/components/sheets/tabs/gearTab/parts/CurrencyBox.vue) | Layout: `currencyTrackers` (4 columns per page). Values: `parserStore.currency` | Display only | Passes `allowChildren`. `update-value` writes `playerStore.currencyInfo[id]`. |
 | [PlayerInfo.vue](../../mwr-front-end/src/components/sheets/hud/tracker/parts/PlayerInfo.vue) | `playerStore.playerInfo` (layout and values together) | Toggled by an Edit/Confirm button | No `sources`, no `set-source` handler. Passes `hideAdd` because it has its own Add button. |
 
 ## Data Format
@@ -31,6 +33,7 @@
 | `type: 'computed'` | The value input is disabled. See `isDisabled` in the component. |
 | `source` | Key into the `sources` prop. Only used for the edit-mode dropdown; the component does not compute anything. |
 | `display: 'wide'` | Widens the cell. Only honored on single-cell columns (`isWide`). |
+| `children` | Sub trackers `[{ id, name, multiplier? }]`. Only used when `allowChildren` is set. See [Sub Trackers](#sub-trackers). |
 
 The column `:key` is the cell ids joined with `|`, so changing which cells a column holds re-creates it.
 
@@ -44,6 +47,7 @@ The column `:key` is the cell ids joined with `|`, so changing which cells a col
 | `disabled` | Boolean | Disables all value inputs (used for `Read` role). |
 | `sources` | Object | `{ key: { label } }` options for the edit-mode dropdown, plus a "Manual" option. Campaign settings pass `TRACKER_SOURCES` from [trackerSources.js](../../mwr-front-end/src/utilities/trackerSources.js). |
 | `hideAdd` | Boolean | Hides the built-in "+ Add Tracker" button in edit mode, for parents that render their own. |
+| `allowChildren` | Boolean | Enables sub trackers. Off by default, so other parents are unchanged. |
 
 ## Events
 
@@ -60,6 +64,28 @@ All index arguments are column indices unless stated.
 | `combine-column` | `index` | The combine button, shown on a single, non-wide column when the next column is also single and non-wide. |
 | `set-source` | `id, source` | The dropdown changes. `source` is `''` for Manual. |
 | `set-display` | `id, display` | The width toggle, shown on single-cell columns. Sends `'wide'` or `''`. |
+| `add-child` | `parentId` | "+ Add Sub Tracker" in the sub tracker panel (edit mode, `allowChildren`). |
+| `remove-child` | `parentId, childId` | The remove button on a sub tracker row. |
+| `rename-child` | `parentId, childId, name` | A sub tracker name input changes. |
+| `set-child-multiplier` | `parentId, childId, value` | A multiplier input changes. `value` is the raw input string. |
+
+`update-value` is also emitted for sub tracker values, with the child id.
+
+## Sub Trackers
+
+With `allowChildren`, a cell can hold `children`. Clicking the name (view mode, when it has children) or the caret next to it opens [GenericSubTrackerPanel.vue](../../mwr-front-end/src/components/generic/GenericSubTrackerPanel.vue). The panel is teleported to `body`, so the tracker's `overflow-hidden` does not clip it. It closes on click outside or Escape.
+
+- A cell with children is read-only. Its value is the sum of each child's value times `multiplier` (default 1), computed by `childTotal` in [trackerChildren.js](../../mwr-front-end/src/utilities/trackerChildren.js). The component does not compute it; the parent supplies it through `values`.
+- Child values live in the same `values` map, keyed by child id.
+- In edit mode the panel edits names and multipliers and adds or removes children. The source dropdown is replaced by a summary for cells with children.
+- Removing the last child makes the cell editable again and the stored value for its own id is used.
+- `findCell` in `trackerChildren.js` looks up cells and children by id; use it in handlers.
+
+## Currency Trackers
+
+Currencies use this model with separate storage: the layout is `shared.currencyTrackers` and values are `currencyInfo` on the sheet. [Rapture.js](../../mwr-front-end/src/utilities/parsers/Rapture.js) renders them to `parserStore.currency`.
+
+Campaigns without `currencyTrackers` fall back to the legacy `currencies` object (ids `cur_<name>`, values from `Currencies`) until [migrateCurrencies.js](../../scripts/migrateCurrencies.js) is run or the campaign settings are opened. The legacy keys are kept.
 
 ## Edit Mode Behavior
 

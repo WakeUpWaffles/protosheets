@@ -15,6 +15,7 @@ export const useParserStore = defineStore('parser', {
             id: '',
             sheetName: '',
             core: {},
+            currency: {},
             playerInfo: [],
             proficiencyBonus: NaN,
             scores: {

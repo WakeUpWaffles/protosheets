@@ -35,7 +35,8 @@ export const useUserStore = defineStore('user', {
             currentCampaignShared: {
                 gear: [],
                 skills: {},
-                trackers: []
+                trackers: [],
+                currencyTrackers: []
             }
         }
     },
@@ -73,7 +74,8 @@ export const useUserStore = defineStore('user', {
             this.currentCampaignShared = {
                 gear: [],
                 skills: {},
-                trackers: []
+                trackers: [],
+                currencyTrackers: []
             };
             usePlayerStore().$reset();
             useParserStore().$reset();
