@@ -13,8 +13,12 @@ let playerStore = null;
 let parserStore = null;
 let constantStore = null;
 
-// "undefined" means the URL will be computed from the `window.location` object
-const URL = process.env.NODE_ENV === "production" ? "https://api.protosheets.com" : "http://localhost:3000";
+// QA domain is a placeholder; confirm it matches the deployed QA API
+const URL = process.env.NODE_ENV === "production"
+    ? "https://api.protosheets.com"
+    : process.env.NODE_ENV === "qa"
+        ? "https://api.qa.protosheets.com"
+        : "http://localhost:3000";
 
 export const socket = io(URL);
 
