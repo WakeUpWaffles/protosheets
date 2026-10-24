@@ -13,12 +13,12 @@ let playerStore = null;
 let parserStore = null;
 let constantStore = null;
 
-// QA domain is a placeholder; confirm it matches the deployed QA API
-const URL = process.env.NODE_ENV === "production"
-    ? "https://api.protosheets.com"
-    : process.env.NODE_ENV === "qa"
-        ? "https://api.qa.protosheets.com"
-        : "http://localhost:3000";
+const API_URLS = {
+    development: "http://localhost:3000",
+    qa: "https://api.qa.protosheets.com",
+    production: "https://api.protosheets.com",
+};
+const URL = API_URLS[MWR_ENV] ?? API_URLS.development;
 
 export const socket = io(URL);
 

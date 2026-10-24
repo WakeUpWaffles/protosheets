@@ -120,7 +120,7 @@ const httpServer = createServer((req, res) => {
   res.end()
 })
 
-// Frontend origins allowed per environment; unset NODE_ENV falls back to development.
+// Frontend origins allowed per environment; unset MWR_ENV falls back to development.
 const CORS_ORIGINS = {
   production: ["https://protosheets.com", "https://www.protosheets.com"],
   qa: ["https://qa.protosheets.com", "https://www.qa.protosheets.com"],
@@ -129,7 +129,7 @@ const CORS_ORIGINS = {
 
 const io = new Server(httpServer, {
   cors: {
-    origin: CORS_ORIGINS[process.env.NODE_ENV] ?? CORS_ORIGINS.development,
+    origin: CORS_ORIGINS[process.env.MWR_ENV] ?? CORS_ORIGINS.development,
     credentials: true
   }
 })

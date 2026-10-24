@@ -14,5 +14,9 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  // Inject MWR_ENV into browser code (set it when running dev/build, e.g. MWR_ENV=qa)
+  define: {
+    MWR_ENV: JSON.stringify(process.env.MWR_ENV ?? 'development')
   }
 })

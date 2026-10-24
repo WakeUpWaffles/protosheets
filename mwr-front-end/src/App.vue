@@ -27,6 +27,7 @@ const playerStore = usePlayerStore();
 const userStore = useUserStore();
 const { currentCampaign } = storeToRefs(userStore);
 const isHeaderMenuOpen = ref(false);
+const isQaEnv = MWR_ENV === 'qa';
 
 
 const changePasswordModal = useModal({
@@ -281,6 +282,10 @@ function backToCampaigns(){
     </main>
   </div>
   <ModalsContainer />
+  <!-- QA environment overlay (non-interactive) -->
+  <div v-if="isQaEnv" class="qa-overlay">
+    <span class="qa-overlay-label">QA</span>
+  </div>
 </template>
 
 <style scoped>
@@ -424,6 +429,28 @@ TextEditor {
   50% { opacity: 0.8; transform: scale(1.05); }
 }
 
+
+/* QA environment overlay */
+.qa-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  border: 4px solid rgba(255, 165, 0, 0.8);
+  box-sizing: border-box;
+}
+
+.qa-overlay-label {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #000;
+  background-color: rgba(255, 165, 0, 0.9);
+  border-radius: var(--cornerRadius);
+}
 /* Header utility classes */
 .selectable {
   user-select: text;
