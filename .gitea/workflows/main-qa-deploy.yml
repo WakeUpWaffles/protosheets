@@ -40,6 +40,8 @@ jobs:
         working-directory: mwr-front-end
       
       - name: Build frontend
+        env:
+          MWR_ENV: qa
         run: npm run build
         working-directory: mwr-front-end
       
