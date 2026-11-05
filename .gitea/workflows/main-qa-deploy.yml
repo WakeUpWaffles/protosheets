@@ -1,0 +1,161 @@
+name: Main Branch QA Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Backend build steps
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: |
+            mwr-back-end/package-lock.json
+            mwr-front-end/package-lock.json
+      
+      - name: Install backend dependencies
+        run: npm install
+        working-directory: mwr-back-end
+      
+      - name: Run backend tests
+        run: npm test
+        working-directory: mwr-back-end
+        continue-on-error: true
+      
+      # Frontend build steps
+      - name: Install frontend dependencies
+        run: npm install
+        working-directory: mwr-front-end
+      
+      - name: Build frontend
+        env:
+          MWR_ENV: qa
+        run: npm run build
+        working-directory: mwr-front-end
+      
+      # Deploy backend
+      - name: Deploy backend to QA
+        env:
+          DEPLOY_KEY: ${{ secrets.QA_DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.QA_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.QA_DEPLOY_USER }}
+          BACKEND_DEPLOY_PATH: ${{ secrets.QA_BACKEND_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          
+          # Create backend archive
+          tar -czf backend.tar.gz mwr-back-end/
+          echo "Backend archive created, size: $(ls -lh backend.tar.gz | awk '{print $5}')"
+          
+          # Verify file exists locally
+          if [ ! -f backend.tar.gz ]; then
+            echo "ERROR: backend.tar.gz not found locally!"
+            exit 1
+          fi
+          
+          # Create directory on remote first
+          echo "Creating deploy directory..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $BACKEND_DEPLOY_PATH"
+          
+          # Upload backend to server with verbose output
+          echo "Uploading to $DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz"
+          scp -v -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no backend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$BACKEND_DEPLOY_PATH/backend.tar.gz" || { echo "SCP failed!"; exit 1; }
+          
+          # Verify file exists on remote
+          echo "Verifying upload..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "ls -lh $BACKEND_DEPLOY_PATH/backend.tar.gz"
+          
+          # Extract and restart backend
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            echo "Extracting backend archive..."
+            cd "$BACKEND_DEPLOY_PATH"
+            # --strip-components=1 drops the mwr-back-end/ wrapper so files land flat, matching ExecStart's path
+            tar -xzf backend.tar.gz --strip-components=1
+            npm install
+            # Restart backend service
+            sudo systemctl restart mwrBackend
+          EOF
+          
+          rm ~/.ssh/deploy_key
+      
+      # Deploy frontend
+      - name: Deploy frontend to QA
+        env:
+          DEPLOY_KEY: ${{ secrets.QA_DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.QA_DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.QA_DEPLOY_USER }}
+          FRONTEND_DEPLOY_PATH: ${{ secrets.QA_FRONTEND_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts 2>/dev/null || true
+          
+          # Create frontend archive (dist folder)
+          tar -czf frontend.tar.gz mwr-front-end/dist/
+          echo "Frontend archive created, size: $(ls -lh frontend.tar.gz | awk '{print $5}')"
+          
+          # Verify file exists locally
+          if [ ! -f frontend.tar.gz ]; then
+            echo "ERROR: frontend.tar.gz not found locally!"
+            exit 1
+          fi
+          
+          # Create directory on remote first
+          echo "Creating deploy directory..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $FRONTEND_DEPLOY_PATH"
+          
+          # Upload frontend to server with verbose output
+          echo "Uploading to $DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz"
+          scp -v -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no frontend.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:$FRONTEND_DEPLOY_PATH/frontend.tar.gz" || { echo "SCP failed!"; exit 1; }
+          
+          # Verify file exists on remote
+          echo "Verifying upload..."
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" "ls -lh $FRONTEND_DEPLOY_PATH/frontend.tar.gz"
+          
+          # Extract to web root
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$DEPLOY_USER@$DEPLOY_HOST" bash << EOF
+            echo "Extracting frontend archive..."
+            cd "$FRONTEND_DEPLOY_PATH"
+            tar -xzf frontend.tar.gz
+            # Remove old assets first so mv doesn't nest new assets/ inside a pre-existing assets/ dir
+            rm -rf assets/
+            mv mwr-front-end/dist/* ./
+            rm -rf mwr-front-end/ frontend.tar.gz
+          EOF
+          
+          rm ~/.ssh/deploy_key
+      
+      # Webhook notification
+      - name: Notify webhook on success
+        if: success()
+        run: |
+          curl -X POST ${{ secrets.WEBHOOK_URL }} \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "content": "✅ **QA Deployment Successful**\nBranch: main\nCommit: ${{ github.sha }}\nDeployment to QA completed successfully"
+            }'
+      
+      - name: Notify webhook on failure
+        if: failure()
+        run: |
+          curl -X POST ${{ secrets.WEBHOOK_URL }} \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "content": "❌ **QA Deployment Failed**\nBranch: main\nCommit: ${{ github.sha }}\nQA deployment failed - check workflow logs"
+            }'

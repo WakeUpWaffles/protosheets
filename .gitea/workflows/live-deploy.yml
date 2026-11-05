@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-and-deploy:
-    runs-on: linux_amd64
+    runs-on: ubuntu-22.04
     # Restrict the auto-issued GITEA_TOKEN to only what this workflow needs
     permissions:
       contents: read
@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: |
             mwr-back-end/package-lock.json
@@ -43,6 +43,8 @@ jobs:
         working-directory: mwr-front-end
       
       - name: Build frontend
+        env:
+          MWR_ENV: production
         run: npm run build
         working-directory: mwr-front-end
       

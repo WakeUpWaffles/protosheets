@@ -13,8 +13,12 @@ let playerStore = null;
 let parserStore = null;
 let constantStore = null;
 
-// "undefined" means the URL will be computed from the `window.location` object
-const URL = process.env.NODE_ENV === "production" ? "https://api.protosheets.com" : "http://localhost:3000";
+const API_URLS = {
+    development: "http://localhost:3000",
+    qa: "https://api.qa.protosheets.com",
+    production: "https://api.protosheets.com",
+};
+const URL = API_URLS[MWR_ENV] ?? API_URLS.development;
 
 export const socket = io(URL);
 

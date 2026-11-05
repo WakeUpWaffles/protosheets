@@ -120,14 +120,16 @@ const httpServer = createServer((req, res) => {
   res.end()
 })
 
+// Frontend origins allowed per environment; unset MWR_ENV falls back to development.
+const CORS_ORIGINS = {
+  production: ["https://protosheets.com", "https://www.protosheets.com"],
+  qa: ["https://qa.protosheets.com", "https://www.qa.protosheets.com"],
+  development: ["http://localhost:5173", "https://localhost:5173"],
+}
+
 const io = new Server(httpServer, {
   cors: {
-    origin: [
-      "http://localhost:5173",
-      "https://localhost:5173",
-      "https://protosheets.com",
-      "https://www.protosheets.com",
-    ],
+    origin: CORS_ORIGINS[process.env.MWR_ENV] ?? CORS_ORIGINS.development,
     credentials: true
   }
 })
