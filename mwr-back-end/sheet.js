@@ -75,30 +75,28 @@ export function getUserSheets(userId){
 }
 
 /**
- * Overwrite an existing sheet with new data. `id` and `accessableBy` are server-owned and kept from the stored sheet.
+ * Overwrite an existing sheet with new data.
  * @param {object} newSheet - The full sheet object, including its `id`.
- * @returns {Promise<object|false>} The sheet as persisted, or false if the update failed.
+ * @returns {Promise<boolean>} True if the update succeeded, false otherwise.
  */
-export async function updateSheet(newSheet){
+export function updateSheet(newSheet){
     // Validate input format
-    const sanitizedSheetId = validateInputFormat(newSheet?.id, 'sheetId');
+    const sanitizedSheetId = validateInputFormat(newSheet.id, 'sheetId');
     if (!sanitizedSheetId) {
         console.warn('❌ updateSheet rejected due to invalid sheetId format');
-        return false;
+        return Promise.resolve(false);
     }
     
-    try {
-        const [stored] = await getSheet(null, sanitizedSheetId);
-        if (!stored) return false;
-
-        const sheet = { ...newSheet, id: stored.id, accessableBy: stored.accessableBy };
-        let strPath = '$[?(@.id == "' + sanitizedSheetId + '")]'
-        const res = await client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(sheet)]);
-        return res == 'OK' ? sheet : false;
-    } catch (err) {
-        console.log("Update Sheet ERROR: ", sanitizedSheetId, err.message);
+    let strPath = '$[?(@.id == "' + sanitizedSheetId + '")]'
+    return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(newSheet)]).then(res => {
+        if(res == 'OK'){
+            return true;
+        }
         return false;
-    }
+    }).catch(err => {
+        console.log("Update Sheet ERROR: ", newSheet, err.message);
+        return false;
+    })
 }
 
 /**
