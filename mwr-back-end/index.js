@@ -750,9 +750,9 @@ io.on('connection', (socket) => {
     
     validateRole(socket.username, state?.id, ['Owner', 'DM', 'Edit']).then(res => {
       if(res){
-        updateSheet(state).then(saved => {
-          if(!saved) return;
-          socket.to(saved.id).emit("returnSheet", saved);
+        updateSheet(state).then(res2 => {
+          if(!res2) return;
+          socket.to(state.id).emit("returnSheet", state);
         })
       } else {
         socket.emit('roleValidationFailed', {

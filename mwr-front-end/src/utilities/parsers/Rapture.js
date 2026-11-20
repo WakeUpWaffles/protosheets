@@ -43,6 +43,17 @@ function hasVersatileEnabled(state, weapon) {
     return false;
 }
 
+function hasAqenProtectionEnabled(state, weapon){
+    if(!weapon.id){
+        return false;
+    }
+    let attrList = state.weapons.find(w => w.id === weapon.id).enabledAttributes;
+    if(attrList && attrList.some(a => a.startsWith('Aqen\'s Protection'))){
+        return true;
+    }
+    return false;
+}
+
 
 function attackCalc(state, weapon){
     //attack bonus
@@ -77,29 +88,35 @@ function attackCalc(state, weapon){
 function damageDieCalc(state, weapon){
     const dieTypes = [4, 6, 8, 10, 12];
     let result = [];
-    
-    let baseVal = constantStore.getWeapon(weapon.baseWeapon).baseDieRoll;
+
+    let weaponBase = constantStore.getWeapon(weapon.baseWeapon)
+    let baseVal = weaponBase.baseDieRoll;
+    let baseDieCount = weaponBase.baseDieCount ?? 1;
+    if(hasAqenProtectionEnabled(state, weapon)){
+        baseDieCount++;
+    }
     let dieIncreaseVal = constantStore.getMetal(weapon.metal)?.dieIncrease ?? 0;
-    
+
     if(hasVersatileEnabled(state, weapon)){
         dieIncreaseVal++;
     }
-    
-    let idx = dieTypes.indexOf(baseVal);
-    if(idx === -1) idx = 0; // Fallback if base die not found
-    
-    // Apply each die increase
-    for(let i = 0; i < dieIncreaseVal; i++){
-        idx++;
-        if(idx > 4){ // Exceeded d12, output d12 and cycle back
-            result.push(12);
-            idx = 0;
+
+    // Each base die gets the same increase
+    for(let n = 0; n < baseDieCount; n++){
+        let idx = dieTypes.indexOf(baseVal);
+        if(idx === -1) idx = 0; // Fallback if base die not found
+
+        for(let i = 0; i < dieIncreaseVal; i++){
+            idx++;
+            if(idx > 4){ // Exceeded d12, output d12 and cycle back
+                result.push(12);
+                idx = 0;
+            }
         }
+
+        result.push(dieTypes[idx]);
     }
-    
-    // Output the final die
-    result.push(dieTypes[idx]);
-    
+
     return result;
 }
 
@@ -407,7 +424,7 @@ export default {
                     'nameVal': property,
                     'descVal': ''
                 }
-                if(property.startsWith('Versatile')){
+                if(property.startsWith('Versatile') || property.startsWith('Aqen\'s Protection')){
                     tempUpgrade['selectableVal'] = true;
                     if(weapon.enabledAttributes && weapon.enabledAttributes.includes(property)){
                         tempUpgrade['selectedVal'] = true;
