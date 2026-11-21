@@ -26,7 +26,7 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
   })
 
   let newUser = ''
-  let newSheet = ''
+  const newSheet = ref('')
 
   // Pull in sheets from the userStore based on username
   //socket.emit("getSheet", userStore.username, localStorage.getItem("sessionId"), props.sheetName);
@@ -42,13 +42,15 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
   }
 
   /**
-   * Emits addSheetCampaignAccess from the modal and adds the newSheet var to the campaign's list
-   * Emit caught in backend's ndex.js
+   * Emits addSheetCampaignAccess for the pasted sheet ID and adds it to the campaign's list.
+   * Emit caught in backend's index.js, which rejects IDs the user cannot access.
    */
   function addSheet(){
-    //console.log(props.campaign.id, newSheet); // DEBUG: Console log campaign name & sheet name
-    props.campaign.sheets.push(newSheet);
-    socket.emit("addSheetCampaignAccess", newSheet, props.campaign.id);
+    const id = newSheet.value.trim();
+    if(!id || props.campaign.sheets.includes(id)) return;
+    props.campaign.sheets.push(id);
+    socket.emit("addSheetCampaignAccess", id, props.campaign.id);
+    newSheet.value = '';
   }
 
   /**
@@ -68,20 +70,24 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
   /**
    * Emits removeSheetCampaignAccess from the modal to revoke a sheet from being included in the campaign.
    * Emit caught in backend's index.js
-   * @param {string} name Name of sheet to remove from the campaign being edited. Case-sensitive
+   * @param {string} id ID of sheet to remove from the campaign being edited.
    */
-  function removeSheet(name){
-    props.campaign.sheets = props.campaign.sheets.filter(user => user !== name);
-    socket.emit("removeSheetCampaignAccess", name, props.campaign.id);
+  function removeSheet(id){
+    props.campaign.sheets = props.campaign.sheets.filter(s => s !== id);
+    socket.emit("removeSheetCampaignAccess", id, props.campaign.id);
   }
 
   /**
    * Checks to see if the user's sheet list includes param sheet
-   * @param {string} sheet Sheet object checked to see if in user's sheet list.
+   * @param {string} id Sheet ID checked to see if in user's sheet list.
    * @return {boolean} True/False if sheet is present in userStore's list.
    */
-  function campaignSheetForUser(sheet){
-    return userStore.sheets.find(s => s.name === sheet) !== undefined
+  function campaignSheetForUser(id){
+    return userStore.sheets.find(s => s.id === id) !== undefined
+  }
+
+  function sheetName(id){
+    return userStore.sheets.find(s => s.id === id)?.name ?? id
   }
 
   const roleMap = {
@@ -146,15 +152,15 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
           <div class="bg-gray-800 rounded-lg p-4 shadow-sm flex flex-col space-y-3">
             <div class="text-lg font-semibold text-gray-100 border-b border-gray-600 pb-2">Sheet Access</div>
             <div class="flex-1 space-y-2">
-              <template v-for="sheet in props.campaign.sheets" :key="sheet.name">
+              <template v-for="sheet in props.campaign.sheets" :key="sheet">
                 <div v-if="campaignSheetForUser(sheet)" class="flex items-center justify-between p-3 bg-gray-700 rounded-md hover:bg-gray-650 transition-colors">
-                  <span class="font-medium text-gray-100">{{ sheet }}</span>
+                  <span class="font-medium text-gray-100">{{ sheetName(sheet) }}</span>
                   <button v-if="['Owner', 'Edit'].includes(props.campaign.role)" @click="removeSheet(sheet)" class="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700 transition-colors duration-200 font-medium">Remove</button>
                 </div>
               </template>
             </div>
             <div v-if="['Owner', 'Edit'].includes(props.campaign.role)" class="flex gap-2 pt-2">
-              <input type="text" v-model="newSheet" placeholder="Sheet name" class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 text-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400">
+              <input type="text" v-model="newSheet" placeholder="Paste sheet ID" class="flex-1 px-3 py-2 bg-gray-700 border border-gray-600 text-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400">
               <button @click="addSheet()" class="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors duration-200 text-sm font-medium">Add Sheet</button>
             </div>
           </div>

@@ -32,16 +32,20 @@ function loadCampaign(campaign){
   socket.emit('connectToCampaign', userStore.username, previousCampaign, campaign.name);
   userStore.currentCampaign = campaign.name;
   userStore.currentCampaignActive = true;
-  userStore.campaignSheets = userStore.sheets.filter(s => campaign.sheets.includes(s.name)) //campaign.sheets.filter(s => userStore.sheets.filter(sIn => sIn.name === s.name) >= 0);
+  userStore.campaignSheets = userStore.sheets.filter(s => campaign.sheets.includes(s.id))
 }
 
 /**
  * Checks to see if the user's sheet list includes param sheet
- * @param {Sheet} sheet Sheet object checked to see if in user's sheet list.
+ * @param {string} id Sheet ID checked to see if in user's sheet list.
  * @return {boolean} True/False if sheet is present in userStore's list.
  */
-function campaignSheetForUser(sheet){
-  return userStore.sheets.find(s => s.name === sheet) !== undefined
+function campaignSheetForUser(id){
+  return userStore.sheets.find(s => s.id === id) !== undefined
+}
+
+function sheetName(id){
+  return userStore.sheets.find(s => s.id === id)?.name ?? id
 }
 
 const isExpanded = ref(false);
@@ -97,7 +101,7 @@ const toggleExpanded = () => {
       <div v-if="isExpanded" class="ml-2 pl-2 border-l-2 border-red-500 space-y-2">
         <div v-for="sheet in campaign.sheets" :key="sheet" class="text-gray-300">
           <span v-if="campaignSheetForUser(sheet)">
-            - {{ sheet }}
+            - {{ sheetName(sheet) }}
           </span>
         </div>
       </div>

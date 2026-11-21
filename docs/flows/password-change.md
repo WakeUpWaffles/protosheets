@@ -98,8 +98,8 @@ sequenceDiagram
 - Parameters: `username`, `oldPassword`, `newPassword`, `csrfToken` (from localStorage)
 
 ### 3. Server validates CSRF token
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L622) lines 622–678
-- Check: `validateCsrfToken(csrfToken, username)` ([line 624](../../mwr-back-end/index.js#L624))
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L624) lines 624–681
+- Check: `validateCsrfToken(csrfToken, username)` ([line 626](../../mwr-back-end/index.js#L626))
 - If invalid: Emit `csrfValidationFailed` and `isChangePasswordSuccess({ success: false })`
 - Duration: Token valid for 24 hours
 
@@ -115,21 +115,21 @@ sequenceDiagram
 - Update: Redis `users` array, update user's `private.password` field
 
 ### 5b. Old password matches: Clear account lockout
-- Call: `clearAccountLockout(username)` ([line 657](../../mwr-back-end/index.js#L657))
+- Call: `clearAccountLockout(username)` ([line 659](../../mwr-back-end/index.js#L659))
 - Effect: User has proved they are the account owner; clear any accumulated failed attempts
 
 ### 5c. Old password matches: Invalidate old session
-- Call: `clearSession(username)` ([line 662](../../mwr-back-end/index.js#L662))
+- Call: `clearSession(username)` ([line 664](../../mwr-back-end/index.js#L664))
 - Effect: Server-side `activeSessions` map removes the user's old session
 - Redis: Old `session:uuid` expires naturally (12-hour TTL)
 - Reason: User just authenticated with password; issue fresh session for security
 
 ### 5d. Old password matches: Create new session
-- Call: `validateUser(username, newPassword, clientIp, userAgent)` ([line 667](../../mwr-back-end/index.js#L667))
+- Call: `validateUser(username, newPassword, clientIp, userAgent)` ([line 669](../../mwr-back-end/index.js#L669))
 - This call validates the new password AND generates a fresh session
 - Returns: userInfo with new sessionId (UUID)
-- Store: `storeSession(username, newSessionId, socket.id, clientIp, userAgent)` ([line 672](../../mwr-back-end/index.js#L672))
-- Socket: `socket.sessionId = newSessionId`, `socket.username = username` ([lines 670–671](../../mwr-back-end/index.js#L670))
+- Store: `storeSession(username, newSessionId, socket.id, clientIp, userAgent)` ([line 674](../../mwr-back-end/index.js#L674))
+- Socket: `socket.sessionId = newSessionId`, `socket.username = username` ([lines 672–673](../../mwr-back-end/index.js#L672))
 
 ### 5e. CSRF token
 - The handler does not call `generateCsrfToken`; the existing token is kept (`clearSession` does not clear CSRF tokens)
@@ -138,7 +138,7 @@ sequenceDiagram
 - Emit: `isChangePasswordSuccess` with `{ success: true, ... }`
 
 ### 7a. Frontend receives success
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L223) lines 223–235
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L272) lines 272–284
 - Update: `userStore.flags.passwordChangeSuccessful = true`
 
 ### 7b. Frontend stores new CSRF token
@@ -190,4 +190,4 @@ sequenceDiagram
 
 ---
 
-**Last verified**: 2026-10-04 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L622) (changePassword handler) and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L223) (listener)
+**Last verified**: 2026-11-21 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L624) (changePassword handler) and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L272) (listener)

@@ -21,17 +21,19 @@ See the `docs/` folder for detailed guides:
 - **Flow diagrams** (sequence diagrams + step-by-step guides):
   - [flows/login-and-session.md](../docs/flows/login-and-session.md) — User authentication and account lockout
   - [flows/sheet-sync.md](../docs/flows/sheet-sync.md) — Character sheet edits with debouncing and echo guard
+  - [flows/sheet-rename.md](../docs/flows/sheet-rename.md) — Sheet rename, Copy ID, campaigns referencing sheets by ID
   - [flows/campaign-sync.md](../docs/flows/campaign-sync.md) — Campaign updates and shared state
   - [flows/password-change.md](../docs/flows/password-change.md) — Password reset with session invalidation
   - [flows/reconnect.md](../docs/flows/reconnect.md) — Disconnect/reconnect and session persistence
 
 ### Socket Events (Hand-written Reference)
 - **[index.md](../docs/index.md)** — Socket.IO event parameters and behavior (comprehensive reference).
+- **[back-end/index.md](../docs/back-end/index.md)** — JSDoc'd helpers from `index.js` only (generated; does not cover socket events).
 
 ### Back-end (Node.js)
 - **[DATABASE.md](../docs/DATABASE.md)** — Redis schema, keys, data structures, and debugging commands.
 - **[back-end/sheet.md](../docs/back-end/sheet.md)** — Character sheet CRUD and access control (generated).
-- **[back-end/campaign.md](../docs/back-end/campaign.md)** — Campaign CRUD and access control (generated).
+- **[back-end/data-objects-campaign.md](../docs/back-end/data-objects-campaign.md)** — Campaign CRUD and access control (generated).
 - **[back-end/users.md](../docs/back-end/users.md)** — Authentication, sessions, password management (generated).
 - **[back-end/constant.md](../docs/back-end/constant.md)** — Reference data (weapons, armors, spells, metals) (generated).
 - **[back-end/functions.md](../docs/back-end/functions.md)** — Shared helper functions (generated).

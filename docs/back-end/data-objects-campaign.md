@@ -39,7 +39,7 @@ Uses whitelist approach - only allows expected character patterns</p>
 <dd><p>Create a new campaign owned by a user, seeded with shared data from a template.</p>
 </dd>
 <dt><a href="#isBlankSharedState">isBlankSharedState(sharedState)</a> ⇒ <code>boolean</code></dt>
-<dd><p>Checks whether a campaign&#39;s shared state has no meaningful data (gear/skills/trackers all empty).</p>
+<dd><p>Checks whether a campaign&#39;s shared state has no meaningful data (gear/skills/trackers/currencyTrackers all empty).</p>
 </dd>
 </dl>
 
@@ -194,10 +194,10 @@ Create a new campaign owned by a user, seeded with shared data from a template.
 <a name="isBlankSharedState"></a>
 
 ## isBlankSharedState(sharedState) ⇒ <code>boolean</code>
-Checks whether a campaign's shared state has no meaningful data (gear/skills/trackers all empty).
+Checks whether a campaign's shared state has no meaningful data (gear/skills/trackers/currencyTrackers all empty).
 
 **Kind**: global function  
-**Returns**: <code>boolean</code> - True if gear, skills, and trackers are all empty or missing.  
+**Returns**: <code>boolean</code> - True if gear, skills, trackers, and currencyTrackers are all empty or missing.  
 
 | Param | Type | Description |
 | --- | --- | --- |
