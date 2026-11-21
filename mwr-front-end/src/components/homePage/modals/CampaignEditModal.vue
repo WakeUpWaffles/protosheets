@@ -1,7 +1,7 @@
 <script setup>
   import { VueFinalModal } from 'vue-final-modal'  
   import { useUserStore } from '@/stores/user';
-  import { socket } from "@/utilities/socket";
+  import { socket, flushPendingSheetUpdate } from "@/utilities/socket";
   import ScoreSettingsMain from '../parts/scoreSettings/scoreSettingsMain.vue';
   import CurrencySettings from '../parts/scoreSettings/currencySettings.vue'
   import { onMounted, onUnmounted, ref, nextTick } from "vue";
@@ -21,6 +21,7 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
 })
 
   onUnmounted(() => {
+      flushPendingSheetUpdate();
       userStore.clearCampaign();
   })
 
