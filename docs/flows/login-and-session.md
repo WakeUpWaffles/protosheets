@@ -90,17 +90,17 @@ sequenceDiagram
 - Parameters: `username` (string), `password` (string)
 
 ### 3. Backend receives `login` event
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L516) lines 516–620
-- Trim username first to ensure consistent lockout tracking ([line 518](../../mwr-back-end/index.js#L518))
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L518) lines 518–622
+- Trim username first to ensure consistent lockout tracking ([line 520](../../mwr-back-end/index.js#L520))
 
 ### 4. Check account lockout
-- Helper: `getAccountLockoutStatus()` ([line 436](../../mwr-back-end/index.js#L436))
-- If locked: emit `accountLocked` and return ([lines 528–538](../../mwr-back-end/index.js#L528))
+- Helper: `getAccountLockoutStatus()` ([line 438](../../mwr-back-end/index.js#L438))
+- If locked: emit `accountLocked` and return ([lines 530–540](../../mwr-back-end/index.js#L530))
 - Lockout duration: 30 minutes after reaching 5 failed attempts
 
 ### 5. Check IP-based rate limiting
-- Helper: `checkRateLimit(clientIp)` ([line 213](../../mwr-back-end/index.js#L213))
-- If rate-limited: emit `loginRateLimited` and record attempt ([lines 541–551](../../mwr-back-end/index.js#L541))
+- Helper: `checkRateLimit(clientIp)` ([line 215](../../mwr-back-end/index.js#L215))
+- If rate-limited: emit `loginRateLimited` and record attempt ([lines 543–553](../../mwr-back-end/index.js#L543))
 - Threshold: 5 failed attempts in 15 minutes
 
 ### 6. Validate credentials against Redis
@@ -110,16 +110,16 @@ sequenceDiagram
 - Returns userInfo with sessionId if valid, null if invalid
 
 ### 7a. On success: Create server-side session
-- Store: `activeSessions` Map ([line 139](../../mwr-back-end/index.js#L139))
+- Store: `activeSessions` Map ([line 141](../../mwr-back-end/index.js#L141))
 - Data: `{ sessionId, socketId, clientIp, userAgent, timestamp }`
-- Properties set on socket: `socket.username`, `socket.sessionId` ([lines 562–564](../../mwr-back-end/index.js#L562))
+- Properties set on socket: `socket.username`, `socket.sessionId` ([lines 564–566](../../mwr-back-end/index.js#L564))
 - Also stored in Redis as `session:uuid` with 12-hour TTL ([mwr-back-end/users.js](../../mwr-back-end/users.js))
 
 ### 7b. On success: Clear account lockout
-- Call: `clearAccountLockout(username)` ([line 557](../../mwr-back-end/index.js#L557))
+- Call: `clearAccountLockout(username)` ([line 559](../../mwr-back-end/index.js#L559))
 
 ### 7c. On success: Generate CSRF token
-- Call: `generateCsrfToken(username, socket.id)` ([line 568](../../mwr-back-end/index.js#L568))
+- Call: `generateCsrfToken(username, socket.id)` ([line 570](../../mwr-back-end/index.js#L570))
 - Duration: 24 hours
 - Storage: `csrfTokens` Map (server-side)
 - Reused for multiple operations until expiration
@@ -129,33 +129,33 @@ sequenceDiagram
 - Call: `getUserCampaigns(username)` → fetch from Redis
 
 ### 7e. On success: Emit response
-- Emit: `loginValid` with `(userInfo, sheets, csrfToken)` ([line 573](../../mwr-back-end/index.js#L573))
-- Note: sessionId is stripped from userInfo before sending ([line 572](../../mwr-back-end/index.js#L572))
-- Emit: `returnCampaigns` with campaigns list ([line 575](../../mwr-back-end/index.js#L575))
+- Emit: `loginValid` with `(userInfo, sheets, csrfToken)` ([line 575](../../mwr-back-end/index.js#L575))
+- Note: sessionId is stripped from userInfo before sending ([line 574](../../mwr-back-end/index.js#L574))
+- Emit: `returnCampaigns` with campaigns list ([line 577](../../mwr-back-end/index.js#L577))
 
 ### 8a. On failure: Record attempt
-- Record IP attempt: `recordLoginAttempt(clientIp, false)` ([line 580](../../mwr-back-end/index.js#L580))
-- Record account attempt: `recordAccountLockoutAttempt(username)` ([line 584](../../mwr-back-end/index.js#L584))
+- Record IP attempt: `recordLoginAttempt(clientIp, false)` ([line 582](../../mwr-back-end/index.js#L582))
+- Record account attempt: `recordAccountLockoutAttempt(username)` ([line 586](../../mwr-back-end/index.js#L586))
 - Check remaining attempts before lockout
 
 ### 8b. On failure: Emit response
-- If now locked (5th failure): emit `accountLocked` ([lines 590–596](../../mwr-back-end/index.js#L590))
-- Otherwise: emit `loginInvalid` with attempt counts ([line 598](../../mwr-back-end/index.js#L598))
+- If now locked (5th failure): emit `accountLocked` ([lines 592–598](../../mwr-back-end/index.js#L592))
+- Otherwise: emit `loginInvalid` with attempt counts ([line 600](../../mwr-back-end/index.js#L600))
 
 ### 9. Frontend receives `loginValid` or error
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L137) — `loginValid` event
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L152) — `loginInvalid` event
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L181) — `loginRateLimited` event
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L203) — `accountLocked` event
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L186) — `loginValid` event
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L201) — `loginInvalid` event
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L230) — `loginRateLimited` event
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L252) — `accountLocked` event
 
 ### 10a. On success: Update frontend stores
-- Store CSRF token: `localStorage.setItem('csrfToken', csrfToken)` ([line 141](../../mwr-front-end/src/utilities/socket.js#L141))
-- Update userStore: username, sessionId (placeholder), sheets ([lines 143–148](../../mwr-front-end/src/utilities/socket.js#L143))
+- Store CSRF token: `localStorage.setItem('csrfToken', csrfToken)` ([line 190](../../mwr-front-end/src/utilities/socket.js#L190))
+- Update userStore: username, sessionId (placeholder), `sheets` as `{ id, name: sheet.sheetName, role }` ([lines 191–197](../../mwr-front-end/src/utilities/socket.js#L191))
 - Navigate to home/library page
 
 ### 10b. On failure: Clear credentials and show error
-- Clear localStorage username ([line 153](../../mwr-front-end/src/utilities/socket.js#L153), `loginInvalid`)
-- Update userStore to empty ([lines 154–157](../../mwr-front-end/src/utilities/socket.js#L154))
+- Clear localStorage username ([line 202](../../mwr-front-end/src/utilities/socket.js#L202), `loginInvalid`)
+- Update userStore to empty ([lines 203–206](../../mwr-front-end/src/utilities/socket.js#L203))
 - Show error toast with message and attempt counts
 
 ## Failure Paths
@@ -185,4 +185,4 @@ sequenceDiagram
 
 ---
 
-**Last verified**: 2026-10-04 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L516) (login handler) and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (listeners)
+**Last verified**: 2026-11-21 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L518) (login handler) and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (listeners)

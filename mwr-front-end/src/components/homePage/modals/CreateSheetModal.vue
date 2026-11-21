@@ -31,7 +31,7 @@ function createSheet(){
       overlay-transition="vfm-fade"
       content-transition="vfm-fade"
 >
-    Sheet Name <sub>(Cannot be changed currently)</sub><input type="text" v-model="sheetName">
+    Sheet Name <input type="text" v-model="sheetName">
     <button @click="createSheet()">Confirm</button>
 </VueFinalModal>    
 </template>

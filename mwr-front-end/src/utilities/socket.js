@@ -340,6 +340,15 @@ socket.on('returnSheet', (data) => {
   }
 })
 
+socket.on('returnSheetName', (sheetId, name) => {
+  if (playerStore.id !== sheetId) return;
+  isApplyingRemoteUpdate = true;
+  playerStore.sheetName = name;
+  Promise.resolve().then(() => {
+    isApplyingRemoteUpdate = false;
+  });
+})
+
 socket.on('clearSheet', () => {
   playerStore.$reset()
   // Reset parserStore too, otherwise stale rendered data (abilities, Backstory, etc.)

@@ -4,7 +4,7 @@ Real-time campaign updates and shared state management across participants.
 
 ## Summary
 
-When a user opens a campaign, the frontend joins a Socket.IO room and fetches the campaign's shared state (visible to all participants). As campaign settings change (DM notes, visible properties, participant list), the `currentCampaignShared` deep watcher in [App.vue](../../mwr-front-end/src/App.vue#L106) emits `updateCampaignShared` to the server. The server broadcasts to all clients in the campaign room. The frontend uses an echo guard (`suppressCampaignSharedSync`) to prevent re-broadcasting remote updates.
+When a user opens a campaign, the frontend joins a Socket.IO room and fetches the campaign's shared state (visible to all participants). As campaign settings change (DM notes, visible properties, participant list), the `currentCampaignShared` deep watcher in [App.vue](../../mwr-front-end/src/App.vue#L108) emits `updateCampaignShared` to the server. The server broadcasts to all clients in the campaign room. The frontend uses an echo guard (`suppressCampaignSharedSync`) to prevent re-broadcasting remote updates.
 
 ## Sequence Diagram
 
@@ -64,7 +64,7 @@ sequenceDiagram
 - Parameters: `userId` (username), `oldCampaignId` (previous campaign, empty on first load), `campaignId` (campaign name to connect to)
 
 ### 3. Server validates session and joins room
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L701) lines 701–719
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L703) lines 703–721
 - Validates session via `validateSession(userId, sessionId, clientIp, userAgent)`
 - Leaves old room if `oldCampaignId !== ""`
 - Joins new room: `socket.join(campaignId)` (room name = campaign name)
@@ -79,10 +79,10 @@ sequenceDiagram
 - Scope: To the requesting client only
 
 ### 6. Client receives and applies campaign data
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L317) lines 317–331
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L376) lines 376–389
 - Check: If data changed (prevent unnecessary patch)
-- Guard: Set `suppressCampaignSharedSync.value = true` before patching
-- Update: `userStore.$patch({ currentCampaignShared: state })`
+- Guard: Set `suppressCampaignSharedSync.value = true` before assigning
+- Update: direct assignment `userStore.currentCampaignShared = state` (not `$patch`, which would deep-merge the previous campaign's skills)
 - Guard: `nextTick()` callback clears `suppressCampaignSharedSync.value`
 
 ### 7. Campaign is now synced
@@ -98,12 +98,12 @@ sequenceDiagram
 - Action: Any mutation of `userStore.currentCampaignShared` (e.g., gear containers via user.js actions)
 
 ### 2. Client emits `updateCampaignShared`
-- Call: deep `watch` in [App.vue](../../mwr-front-end/src/App.vue#L106) (no debounce)
+- Call: deep `watch` in [App.vue](../../mwr-front-end/src/App.vue#L108) (no debounce)
 - Skipped when `suppressCampaignSharedSync.value` is true
 - Parameters: `state` (updated campaign shared object), `campaignId` (`userStore.currentCampaign`), `csrfToken` (from localStorage)
 
 ### 3. Server validates CSRF
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L789) lines 789–806
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L821) lines 821–838
 - Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`
 - If CSRF fails: Emit `csrfValidationFailed` and return
 
@@ -116,13 +116,13 @@ sequenceDiagram
 - Scope: All clients in campaign room except sender
 
 ### 6. Other participants receive update
-- Listener: `returnCampaignShared` listener
-- Guard: Set `suppressCampaignSharedSync.value = true` before patching
-- Update: `userStore.$patch({ currentCampaignShared: state })`
+- Listener: `returnCampaignShared` listener ([socket.js line 376](../../mwr-front-end/src/utilities/socket.js#L376))
+- Guard: Set `suppressCampaignSharedSync.value = true` before assigning
+- Update: `userStore.currentCampaignShared = state`
 - Guard: `nextTick()` callback clears guard
 
 ### 7. Subscription does NOT re-emit (echo guard)
-- Location: [mwr-front-end/src/App.vue](../../mwr-front-end/src/App.vue#L106) (watcher on `currentCampaignShared`)
+- Location: [mwr-front-end/src/App.vue](../../mwr-front-end/src/App.vue#L108) (watcher on `currentCampaignShared`)
 - Condition: When `suppressCampaignSharedSync.value = true`, watchers skip emit
 - Effect: Remote update does not re-broadcast back to server
 
@@ -140,9 +140,9 @@ sequenceDiagram
 - Emits: `clearSheet` to client
 
 ### 4. Client resets store
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L293) — `clearSheet` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L352) — `clearSheet` listener
 - Reset: `playerStore.$reset()` and `parserStore.$reset()` (sheet data cleared)
-- Note: Campaign shared data is separate; `backToCampaigns()` in App.vue resets it under the `suppressCampaignSharedSync` guard
+- Note: Campaign shared data is separate; `backToCampaigns()` in App.vue calls `flushPendingSheetUpdate()` then `userStore.clearCampaign()`
 
 ## Echo Guard Mechanism
 
@@ -199,8 +199,10 @@ socket.emit('updateCampaignShared', newVal, userStore.currentCampaign, csrfToken
 - Cause: If `nextTick()` callback never executes or guard is set again before clearing
 - Prevention: Guard is only used in one place (returnCampaignShared listener)
 
+## Campaign Sheet List
+
+`campaign.sheets` is not part of `shared` and is not synced over the room. It is edited from `CampaignEditModal.vue` with `addSheetCampaignAccess` and `removeSheetCampaignAccess`, and stores sheet **IDs**. See [sheet-rename.md](sheet-rename.md#campaigns-reference-sheets-by-id) for the add-by-pasted-ID flow and display lookup.
+
 ---
 
-**Last verified**: 2026-09-25 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L670) (connectToCampaign, updateCampaignShared), [mwr-back-end/data-objects/campaign.js](../../mwr-back-end/data-objects/campaign.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnCampaignShared listener)
-
-**Notes**: The campaign sync is less developed than sheet sync. There is no UI for updating campaign shared state. The echo guard mechanism is in place but unused since no component emits updates. Consider implementing campaign DM controls in the future.
+**Last verified**: 2026-11-21 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L703) (connectToCampaign, updateCampaignShared), [mwr-back-end/data-objects/campaign.js](../../mwr-back-end/data-objects/campaign.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnCampaignShared listener)

@@ -97,8 +97,13 @@ const sheet = await client.json.get('sheets', { path });
 // Update sheet data
 const path = '$[?(@.id == "sheet12345")].coreInfo.hp';
 await client.sendCommand(['JSON.SET', 'sheets', path, JSON.stringify(75)]);
-// Note: `updateSheet` in sheet.js reads the stored sheet first, then writes the whole
-// object back with `id` and `accessableBy` taken from the stored copy (not from the client).
+// Note: `updateSheet` in sheet.js reads the stored sheet first, sets the client's
+// `sheetName` to the stored one, then writes the whole client object back with JSON.SET.
+// `id` and `accessableBy` come from the client copy.
+
+// Rename a sheet (`renameSheet` in sheet.js; only the sheetName field is written)
+const path = '$[?(@.id == "sheet12345")].sheetName';
+await client.sendCommand(['JSON.SET', 'sheets', path, JSON.stringify('New Name')]);
 
 // Add user access
 const path = '$[?(@.id == "sheet12345")].accessableBy';
@@ -117,7 +122,7 @@ await client.json.DEL('sheets', path);
 ```javascript
 {
   id: "sheet" + hex,            // Unique ID: 'sheet' prefix + Math.random().toString(16)
-  sheetName: "string",          // Display name, max 100 chars
+  sheetName: "string",          // Display name, 1-100 chars after trimming; changed only by `renameSheet`
   coreInfo: {
     hp: number,
     maxHP: number,
@@ -132,7 +137,7 @@ await client.json.DEL('sheets', path);
   playerInfo: [
     // Column format, edited on the sheet (PlayerInfo.vue). A column holds 1 or 2 cells.
     { data: [{ id: "info_xxxxxxxx", name: "string", value: "string", display: "wide" /* optional */ }] },
-    // Blank sheets are still seeded in the legacy flat shape { name, value } (sheet.js#L159);
+    // Blank sheets are still seeded in the legacy flat shape { name, value } (sheet.js#L191);
     // PlayerInfo.vue wraps flat entries into columns in the client on load.
   ],
   proficiencyBonus: number,
@@ -206,7 +211,7 @@ await client.sendCommand(['JSON.SET', 'campaigns', path, JSON.stringify(sharedSt
   id: "camp" + hex,             // Unique ID: 'camp' prefix + Math.random().toString(16)
   name: "string",               // Display name, alphanumeric/space/hyphen/underscore, max 100 chars
   sheets: [
-    "sheet12345",               // Array of sheet IDs (sheet names stored here, not IDs)
+    "sheet12345",               // Array of sheet IDs (not names); the UI resolves names via userStore.sheets
     "sheet67890"
   ],
   accessableBy: [
@@ -228,7 +233,9 @@ await client.sendCommand(['JSON.SET', 'campaigns', path, JSON.stringify(sharedSt
 
 **Tracker cells** (`shared.trackers[].data[]`): `id` keys the value in `coreInfo`; `type: 'computed'` with `source` (`armorsAc` or `armorsAp`, defined in [trackerSources.js](../mwr-front-end/src/utilities/trackerSources.js)) makes the cell read-only and filled by the Rapture parser ([Rapture.js](../mwr-front-end/src/utilities/parsers/Rapture.js#L507-L517)); `display: 'wide'` widens a single-cell column. Older formats are converted by `scripts/migrateTrackers.js` (dry run by default, `--apply` writes, uses `MWR_REDIS_URL`). `isBlankSharedState` ([campaign.js](../mwr-back-end/data-objects/campaign.js#L346)) accepts both array and legacy object `trackers`.
 
-**Key Validation**: Campaign IDs must match `/^camp[a-f0-9]{1,20}$/`, names must match `/^[a-zA-Z0-9_\- ]{1,100}$/`
+**Key Validation**: Campaign IDs must match `/^camp[a-f0-9]{1,20}$/`, names must match `/^[a-zA-Z0-9_\- ]{1,100}$/`. Entries in `sheets` are validated as sheet IDs (`/^sheet[a-f0-9]{1,20}$/`).
+
+**Migration**: older campaigns stored sheet names in `sheets`. `scripts/migrateCampaignSheetIds.js` converts them to IDs (dry run by default, `--apply` writes, uses `MWR_REDIS_URL`). Names that match no sheet, or several sheets that cannot be told apart by shared users, are logged and left unchanged.
 
 ---
 
@@ -318,7 +325,7 @@ csrfTokens = new Map([
 **Lifecycle**:
 1. **Generated on login** → `generateCsrfToken(username, socketId)`
 2. **Reused** → If existing token is still valid (< 24 hrs old), returned as-is
-3. **Validated** → On protected operations (`updateSheet`, `changePassword`, `updateCampaignShared`)
+3. **Validated** → On protected operations (`updateSheet`, `updateBackstory`, `renameSheet`, `changePassword`, `updateCampaignShared`)
 4. **Cleared** → On logout via `clearUserCsrfTokens(username)`
 
 **Validation Rules**:

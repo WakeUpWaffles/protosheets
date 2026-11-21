@@ -65,12 +65,12 @@ The server handles real-time bidirectional communication for:
 
 #### `updateSheet`
 - **Parameters:** `state` (object), `userId` (string), `csrfToken` (string)
-- **What it does:** Updates sheet data. Validates CSRF token, then checks the role (Owner, DM, or Edit) of `socket.username`; the `userId` parameter is ignored. `sheet.js` `updateSheet` loads the stored sheet and keeps its `id` and `accessableBy`, so clients cannot change access through this event. On success, broadcasts the saved sheet to all other clients in the room.
+- **What it does:** Updates sheet data. Validates CSRF token, then checks the role (Owner, DM, or Edit) of `socket.username`; the `userId` parameter is ignored. `sheet.js` `updateSheet` reads the stored sheet, overwrites `state.sheetName` with the stored name, and writes the whole `state` object back, so renames only happen through `renameSheet`. Every other field, including `accessableBy`, is taken from the client (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)). On success, broadcasts `state` to all other clients in the room.
 - **Emits back to client:**
   - `csrfValidationFailed` — CSRF token invalid or expired
   - `roleValidationFailed` — user lacks Owner/DM/Edit role
 - **Broadcasts to room:**
-  - `returnSheet` — the saved sheet, with server-owned `accessableBy` (via `socket.to(saved.id).emit`)
+  - `returnSheet` — the received `state` with the stored `sheetName` (via `socket.to(state.id).emit`)
 
 #### `updateBackstory`
 - **Parameters:** `backstoryDelta` (object), `sheetId` (string), `userId` (string), `csrfToken` (string)
@@ -80,6 +80,17 @@ The server handles real-time bidirectional communication for:
   - `roleValidationFailed` — user lacks Owner/DM/Edit role
 - **Broadcasts to room:**
   - `returnBackstory` — the backstory delta (via `socket.to(sheetId).emit`)
+
+#### `renameSheet`
+- **Parameters:** `sheetId` (string), `newName` (string), `csrfToken` (string)
+- **What it does:** Renames a sheet (trimmed, 1-100 characters; invalid input is dropped with no reply). Validates CSRF token, then requires the Owner or DM role for `socket.username`. `renameSheet` in `sheet.js` writes only `sheetName`; `updateSheet` keeps the stored name so stale clients cannot revert it. Emitted from `SheetEditModal.vue`.
+- **Emits back to client:**
+  - `csrfValidationFailed` — CSRF token invalid or expired
+  - `roleValidationFailed` — user lacks Owner/DM role
+  - `returnSheetName` — `(sheetId, name)` for the caller
+  - `updateSheetList` — the caller's updated sheet list
+- **Broadcasts to room:**
+  - `returnSheetName` — `(sheetId, name)` (via `socket.to(sheetId).emit`)
 
 #### `createSheet`
 - **Parameters:** `userId` (string), `sheetName` (string)
@@ -144,12 +155,13 @@ The server handles real-time bidirectional communication for:
 
 #### `addSheetCampaignAccess`
 - **Parameters:** `sheetId` (string), `campaignId` (string)
-- **What it does:** Adds a sheet to a campaign.
-- **Emits back to client:** none
+- **What it does:** Adds a sheet to a campaign. `campaign.sheets` stores sheet IDs (the user pastes the ID copied from `SheetEditModal.vue`). The sheet must exist and `socket.username` must have any role on it, and the campaign must exist; duplicates are ignored. No campaign role or CSRF check is made.
+- **Emits back to client:**
+  - `roleValidationFailed` — sheet ID not found or not accessible to the user
 
 #### `removeSheetCampaignAccess`
 - **Parameters:** `sheetId` (string), `campaignId` (string)
-- **What it does:** Removes a sheet from a campaign.
+- **What it does:** Removes a sheet ID from a campaign's `sheets` list. No session, role or CSRF check is made.
 - **Emits back to client:** none
 
 ### Constants
@@ -185,14 +197,14 @@ The server handles real-time bidirectional communication for:
 | `parseCookies(cookieString)` | Parses cookies from socket handshake headers into a key-value object. | (internal helper, not directly used in event handlers) |
 | `storeSession(username, sessionId, socketId, clientIp, userAgent)` | Stores a session server-side with IP and user-agent binding for session fixation protection. Maps username to session metadata. | `login`, `changePassword`, `checkSessionId` |
 | `validateSessionBinding(username, clientIp, userAgent)` | Validates that the stored session's IP and user-agent match the current request. Prevents session hijacking. | `checkSessionId` |
-| `getSession(username)` | Retrieves session data for a user from server-side storage. | `checkSessionId`, `connectToSheet`, `connectToCampaign`, `getSheet` |
+| `getSession(username)` | Retrieves session data for a user from server-side storage. | `checkSessionId` |
 | `clearSession(username)` | Removes a user's session from server-side storage. | `logout`, `changePassword` |
 | `getClientIp(socket)` | Extracts the client's IP address from the socket, checking the connection's remote address and the x-forwarded-for header. | `login`, `changePassword`, `checkSessionId`, `connectToSheet`, `connectToCampaign`, `getSheet` |
 | `checkRateLimit(ip)` | Checks if an IP has exceeded the login attempt rate limit (5 failed attempts in 15 minutes). | `login` |
 | `recordLoginAttempt(ip, success)` | Records a login attempt (success or failure) for an IP. Used to enforce rate limiting. | `login` |
 | `getRemainingAttempts(ip)` | Returns the number of remaining login attempts for an IP before rate limiting kicks in. | `login` |
 | `generateCsrfToken(username, socketId)` | Generates a new CSRF token for a user or reuses an existing valid token (24-hour validity). Tokens survive page refresh and multiple operations. | `login`, `changePassword`, `checkSessionId` |
-| `validateCsrfToken(token, username)` | Validates a CSRF token for a user, checking expiration and token match. | `changePassword`, `updateSheet`, `updateBackstory`, `updateCampaignShared` |
+| `validateCsrfToken(token, username)` | Validates a CSRF token for a user, checking expiration and token match. | `changePassword`, `updateSheet`, `updateBackstory`, `renameSheet`, `updateCampaignShared` |
 | `clearUserCsrfTokens(username)` | Clears all CSRF tokens for a user on logout. | `logout` |
 | `checkAccountLockout(username)` | Checks if an account is currently locked due to too many failed login attempts. Returns lockout info if active, null otherwise. | `recordAccountLockoutAttempt`, `getAccountLockoutStatus` |
 | `recordAccountLockoutAttempt(username)` | Records a failed login attempt for an account. Triggers a 30-minute lockout after 5 consecutive failures. | `login` |

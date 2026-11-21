@@ -154,7 +154,6 @@ function handleKeydown(e, index) {
                         <span :data-sub-anchor="column.data[0].id" class="inline-flex items-center">
                             <span 
                                 v-if="editingIndex !== index"
-                                @dblclick="isEdit && startEditing(index, column.data[0].name)"
                                 class="font-bold text-contrast cursor-pointer select-none"
                             >
                                 {{ column.data[0].name }}
@@ -199,7 +198,6 @@ function handleKeydown(e, index) {
                             <span :data-sub-anchor="row.id" class="inline-flex items-center">
                                 <span 
                                     v-if="editingIndex !== `${index}-${rowIndex}`"
-                                    @dblclick="isEdit && startEditing(`${index}-${rowIndex}`, row.name)"
                                     class="text-sm cursor-pointer select-none"
                                 >
                                     {{ row.name }}
@@ -261,6 +259,15 @@ function handleKeydown(e, index) {
                         title="Combine with next column"
                     >
                         ⬆
+                    </button>
+                    <button
+                        v-for="(cell, cellIndex) in column.data"
+                        :key="`rename-${cell.id}`"
+                        @click="startEditing(column.data.length === 1 ? index : `${index}-${cellIndex}`, cell.name)"
+                        class="renameBtn bg-contrast rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
+                        :title="`Rename: ${cell.name}`"
+                    >
+                        <span class="editIcon"></span>
                     </button>
                     <template v-if="props.allowChildren">
                         <button
@@ -328,6 +335,22 @@ input, select {
     color: var(--color-contrast);
     opacity: 0.8;
     pointer-events: none;
+}
+
+/* The global button rule beats the utility colours, so follow the button's text colour like the other glyphs. */
+.editIcon {
+    display: block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    background-color: currentColor;
+    -webkit-mask: url('../../assets/icons/edit.svg') center / contain no-repeat;
+    mask: url('../../assets/icons/edit.svg') center / contain no-repeat;
+}
+
+/* The global button padding would otherwise leave no room for the icon. */
+.renameBtn {
+    padding: 0;
 }
 
 /* Matches the global select rule, which beats the rounded utility. */

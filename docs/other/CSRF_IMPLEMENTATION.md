@@ -88,7 +88,7 @@ If invalid:
    - User may need to log in again if token expired
 ```
 
-**Code location**: `socket.on("updateSheet")` handler at [line 736](../../mwr-back-end/index.js#L736)
+**Code location**: `socket.on("updateSheet")` handler at [line 738](../../mwr-back-end/index.js#L738)
 
 ---
 
@@ -232,13 +232,15 @@ if (tokenData.username !== username) {
 ## Current Handlers Using CSRF Protection
 
 ### Protected (with CSRF validation):
-- **`updateSheet`** ([line 736](../../mwr-back-end/index.js#L736)): Updates a character sheet
+- **`updateSheet`** ([line 738](../../mwr-back-end/index.js#L738)): Updates a character sheet
   - Emits `csrfValidationFailed` error on validation failure
-- **`changePassword`** ([line 622](../../mwr-back-end/index.js#L622)): Changes password
+- **`changePassword`** ([line 624](../../mwr-back-end/index.js#L624)): Changes password
   - Emits `csrfValidationFailed` error on validation failure
-- **`updateBackstory`** ([line 764](../../mwr-back-end/index.js#L764)): Updates a sheet's backstory
+- **`updateBackstory`** ([line 766](../../mwr-back-end/index.js#L766)): Updates a sheet's backstory
   - Emits `csrfValidationFailed` error on validation failure
-- **`updateCampaignShared`** ([line 789](../../mwr-back-end/index.js#L789)): Updates shared campaign settings
+- **`renameSheet`** ([line 791](../../mwr-back-end/index.js#L791)): Renames a sheet (Owner/DM only)
+  - Emits `csrfValidationFailed` error on validation failure
+- **`updateCampaignShared`** ([line 821](../../mwr-back-end/index.js#L821)): Updates shared campaign settings
   - Emits `csrfValidationFailed` error on validation failure
 
 ### Not Protected (missing CSRF):
@@ -277,9 +279,9 @@ socket.on("updateSheet", (state, userId, csrfToken) => {
   
   validateRole(socket.username, state?.id, ['Owner', 'DM', 'Edit']).then(res => {
     if(res){
-      updateSheet(state).then(saved => {
-        if(!saved) return;
-        socket.to(saved.id).emit("returnSheet", saved);
+      updateSheet(state).then(res2 => {
+        if(!res2) return;
+        socket.to(state.id).emit("returnSheet", state);
       })
     } else {
       socket.emit('roleValidationFailed', { /* error, message */ });
@@ -345,6 +347,7 @@ socket.emit('csrfValidationFailed', {
 - `updateSheet`
 - `changePassword`
 - `updateBackstory`
+- `renameSheet`
 - `updateCampaignShared`
 
 **Location**: Error emission happens immediately before `return`, preventing any operation processing

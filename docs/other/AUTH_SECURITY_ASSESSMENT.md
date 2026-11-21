@@ -182,11 +182,12 @@ export function validateInputFormat(input, type) {
 - ✅ `validateSession(username, sessionId)` - Validates both inputs before query
 - ✅ `changeUserPassword(userId, newPassword)` - Validates userId before query
 
-**sheet.js (6 functions):**
+**sheet.js (7 functions):**
 - ✅ `getSheet(userId, sheetId)` - Validates userId + sheetId
 - ✅ `getUserSheets(userId)` - Validates userId
-- ✅ `updateSheet(userId, sheetId, data)` - Validates userId + sheetId
-- ✅ `updateBackstory(userId, sheetId, backstory)` - Validates userId + sheetId
+- ✅ `updateSheet(newSheet)` - Validates `newSheet.id`
+- ✅ `renameSheet(sheetId, newName)` - Validates sheetId and name length (1-100 after trimming)
+- ✅ `updateBackstory(sheetId, backstoryDelta)` - Validates sheetId
 - ✅ `addUserAccess(userId, sheetId, newUserId)` - Validates all userIds + sheetId
 - ✅ `removeUserAccess(userId, sheetId, removeUserId)` - Validates all userIds + sheetId
 
@@ -1398,7 +1399,9 @@ clearUserCsrfTokens(username) → All tokens cleared
 - ✅ `login` - Issues CSRF token on successful authentication
 - ✅ `changePassword` - Validates CSRF token before processing
 - ✅ `updateSheet` - Validates CSRF token before update
-- ⏳ `updateCampaignShared` - Deferred (no frontend implementation yet)
+- ✅ `updateBackstory` - Validates CSRF token before update
+- ✅ `renameSheet` - Validates CSRF token before the Owner/DM role check
+- ✅ `updateCampaignShared` - Validates CSRF token; emitted from the `currentCampaignShared` watcher in `App.vue`
 
 **Testing Verification:**
 ✅ CSRF tokens issued on successful login
