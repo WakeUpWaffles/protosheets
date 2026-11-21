@@ -79,6 +79,16 @@ function setContainerClosed(containerId, isClosed) {
   saveContainerStates();
 }
 
+/**
+ * Saves a reordered item list to the player's own container; the rendered copy in parserStore is read-only.
+ * @param {string} containerId ID of the container whose items changed
+ * @param {Array} items New item order
+ */
+function setContainerItems(containerId, items) {
+  const container = playerStore.Inventory.find(cont => cont.id === containerId);
+  if (container) container.items = items;
+}
+
 // Load states when component mounts
 onMounted(() => {
   loadContainerStates();
@@ -252,7 +262,7 @@ function deleteContainer(containerId) {
               <GenericIcon v-if="!data.isMain" class="selectable" src="trash.svg" @click="deleteContainer(data.id)"/>
             </div>
             <!-- Start For-Loop of Items in Container -->
-            <VueDraggable v-if="!getContainerClosed(data.id)" v-model="data.items" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
+            <VueDraggable v-if="!getContainerClosed(data.id)" :model-value="data.items" @update:model-value="items => setContainerItems(data.id, items)" handle=".handle" :animation="150" group="items" :key="data.items" :disabled="userStore.currentSheet.role === 'Read'">
               <template v-for="item in data.items" :key="item.id">
                 <!-- Add item -->
                 <ItemRow :name="item.name" :data="item" :container="data.name" @zeroed="removeItem(data.id, item.id)" :containerId="data.id" :isDivider="item.isDivider"></ItemRow>

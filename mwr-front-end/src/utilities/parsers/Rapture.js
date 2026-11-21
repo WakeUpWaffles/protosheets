@@ -490,15 +490,16 @@ export default {
         // }
         //console.log(state.Spells)
         if(obj['spells'].knownSpells){
-            for(let lvl of obj['spells'].knownSpells){
-                for(let idx in lvl.spells){
-                    lvl.spells[idx] = {...lvl.spells[idx], ...constantStore.spells.find(s => s.Name === lvl.spells[idx].name)};
-                }
-            }
+            // New objects only: writing onto state's spells would re-trigger the playerStore subscription.
+            obj['spells'].knownSpells = obj['spells'].knownSpells.map(lvl => ({
+                ...lvl,
+                spells: lvl.spells.map(spell => ({...spell, ...constantStore.spells.find(s => s.Name === spell.name)}))
+            }))
         }
 
         //Gear
-        obj['Inventory'] = [...state.Inventory]
+        // Copy containers so weightVal below is not written onto the playerStore objects.
+        obj['Inventory'] = state.Inventory.map(container => ({...container}))
         obj['attunedItems'] = [];
         
         for(let containerIdx in obj['Inventory']){
@@ -555,17 +556,17 @@ export default {
         // Campaign shared skills config is the source of truth for which score categories/abilities exist;
         // the sheet's own state.scores is the source of truth for values. Merge them so a score category
         // defined in the campaign but missing from the sheet still renders with blank/default values.
-        obj['scores'] = {...state.scores}
+        const stateScores = state.scores || {}
+        obj['scores'] = {}
         let sharedSkills = userStore.currentCampaignShared?.skills || {};
-        for(let score of new Set([...Object.keys(obj['scores']), ...Object.keys(sharedSkills)])){
-            if(!obj['scores'][score]){
-                obj['scores'][score] = {
-                    score: '',
-                    proficiencies: {
-                        Save: ''
-                    }
-                };
-            }
+        for(let score of new Set([...Object.keys(stateScores), ...Object.keys(sharedSkills)])){
+            // Copy so the fields set below are not written onto the playerStore score objects.
+            obj['scores'][score] = {...(stateScores[score] ?? {
+                score: '',
+                proficiencies: {
+                    Save: ''
+                }
+            })};
             obj['scores'][score]['scoreVal'] = obj['scores'][score]['score']
             // Coerce blank/missing score to 0 for math, while scoreVal above keeps the blank display value
             let modVal = Math.floor(((Number(obj['scores'][score]['scoreVal']) || 0)/2) - 5);
