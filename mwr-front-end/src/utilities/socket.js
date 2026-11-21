@@ -101,6 +101,7 @@ function setupPlayerStoreSubscription() {
             const csrfToken = localStorage.getItem('csrfToken');
             socket.emit("updateSheet", state, userStore.username, csrfToken);
             lastUpdateTime = new Date();
+            lastUpdateTimeout = null;
           }, 500)
         }
     })
