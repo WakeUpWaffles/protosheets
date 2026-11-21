@@ -110,9 +110,6 @@ function proficiencyChange(){
         <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.ceil(proficienciesLength/2), proficienciesLength)">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
-        <template v-if="proficienciesLength % 2 === 0">
-          <div style="height: 40px"></div>
-        </template>
       </div>
     </div>
     <div class="addAttr">

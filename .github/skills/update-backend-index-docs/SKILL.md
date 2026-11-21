@@ -1,7 +1,7 @@
 ---
+name: update-backend-index-docs
 description: "Regenerate docs/index.md from mwr-back-end/index.js"
-agent: "agent"
-tools: [read, edit/editFiles]
+disable-model-invocation: true
 ---
 Regenerate [docs/index.md](../../docs/index.md) to accurately document the current state of
 [mwr-back-end/index.js](../../mwr-back-end/index.js).

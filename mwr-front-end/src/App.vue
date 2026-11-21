@@ -178,14 +178,8 @@ function backToCampaigns(){
 
       <!-- Right: User info & Actions -->
       <div class="flex flex-row items-center ml-auto gap-2 sm:gap-4">
-        <!-- Desktop: Show username and logout -->
-        <div class="hidden md:flex flex-row items-center gap-4">
-          <span class="text-sm cursor-pointer selectable" @click="changePassword">{{ userStore.username }}</span>
-          <button class="px-3 py-1 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity" @click="logout">Logout</button>
-        </div>
-
-        <!-- Mobile: Hamburger Menu Button -->
-        <button @click="isHeaderMenuOpen = !isHeaderMenuOpen" class="md:hidden p-2 rounded hover:bg-[var(--color-contrast)] hover:bg-opacity-10 transition-colors" title="Menu">
+        <!-- Hamburger Menu Button -->
+        <button @click="isHeaderMenuOpen = !isHeaderMenuOpen" class="p-2 rounded hover:bg-[var(--color-contrast)] hover:bg-opacity-10 transition-colors" title="Menu">
           <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
             <path v-if="!isHeaderMenuOpen" fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
             <path v-else fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
@@ -194,21 +188,24 @@ function backToCampaigns(){
       </div>
     </header>
 
-    <!-- Mobile Menu Dropdown -->
-    <div v-if="isHeaderMenuOpen" class="md:hidden fixed left-0 right-0 top-[7vh] bg-[var(--color-background)] border-b-2 border-[var(--color-border)] flex flex-col z-50">
-      <!-- Campaign Name -->
-      <div class="px-4 py-2 text-xs">Current Campaign: <span class="italic">{{ userStore.currentCampaign }}</span></div>
-        <div class="px-4 py-3 flex flex-col gap-2">
-        <!-- Back to Campaign Button -->
+    <!-- Menu Dropdown -->
+    <div v-if="isHeaderMenuOpen" class="fixed left-0 right-0 md:left-auto md:right-4 md:w-64 md:border-x-2 md:rounded-b top-[7vh] bg-[var(--color-background)] border-b-2 border-[var(--color-border)] flex flex-col z-50">
+      <!-- Campaign Name (mobile only) -->
+      <div class="md:hidden px-4 py-2 text-xs">Current Campaign: <span class="italic">{{ userStore.currentCampaign }}</span></div>
+        <div class="md:hidden px-4 py-3 flex flex-col gap-2">
+        <!-- Back to Campaign Button (mobile only) -->
         <button @click="backToCampaigns(); isHeaderMenuOpen = false" class="w-full px-4 py-2 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity">
           Back to Campaigns
         </button>
       </div>
       <!-- User Actions -->
-      <div class="px-4 py-2 text-xs">
+      <div class="px-4 py-2 text-s">
         User: <span class="italic">{{ userStore.username }}</span>
       </div>
       <div class="px-4 py-3 flex flex-col gap-2">
+        <button disabled class="w-full px-4 py-2 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity">
+          Settings
+        </button>
         <button @click="changePassword" class="w-full px-4 py-2 rounded text-sm bg-[var(--color-contrast)] text-[var(--color-background)] hover:opacity-80 transition-opacity">
           Change Password
         </button>
