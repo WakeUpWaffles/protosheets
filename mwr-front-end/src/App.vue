@@ -3,7 +3,7 @@ import { computed, watch, inject, ref, nextTick } from 'vue';
 import ScoreBox from '@/components/sheets/hud/score/ScoreBox.vue'
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { socket } from "@/utilities/socket";
+import { socket, flushPendingSheetUpdate } from "@/utilities/socket";
 import SheetList from '@/components/sheets/hud/topBar/parts/SheetList.vue'
 import SheetTabList from '@/components/sheets/hud/topBar/parts/SheetTabList.vue';
 import TextEditor from './components/sheets/tabs/detailTab/TextEditor.vue';
@@ -58,6 +58,7 @@ function login(){
  * SessionId is cleared via httpOnly cookie expiration on backend.
  */
 function logout(){
+  flushPendingSheetUpdate();
   localStorage.setItem("username", "");
   userStore.$patch({
       username: '',
@@ -116,6 +117,7 @@ watch(
 )
 
 function backToCampaigns(){
+  flushPendingSheetUpdate();
   userStore.clearCampaign();
 }
 

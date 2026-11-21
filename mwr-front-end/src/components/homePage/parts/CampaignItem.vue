@@ -2,7 +2,7 @@
 import { useModal } from 'vue-final-modal'
 import CampaignEditModal from '../modals/CampaignEditModal.vue';
 import { useUserStore } from '@/stores/user';
-import { socket } from '../../../utilities/socket';
+import { socket, flushPendingSheetUpdate } from '../../../utilities/socket';
 import { ref } from "vue";
 
 const userStore = useUserStore();
@@ -27,6 +27,7 @@ const editCampaignModal = useModal({
  */
 function loadCampaign(campaign){
   const previousCampaign = userStore.currentCampaign;
+  flushPendingSheetUpdate();
   userStore.clearCampaign();
   socket.emit('connectToCampaign', userStore.username, previousCampaign, campaign.name);
   userStore.currentCampaign = campaign.name;
