@@ -59,6 +59,11 @@ function applyLazyUpdate(state) {
     }
 }
 
+// The server rejects saves from Read users, so don't send them.
+function canSaveSheet() {
+    return userStore?.currentSheet?.role !== 'Read';
+}
+
 /**
  * Sends any debounced sheet/backstory edit right away and cancels its timer.
  * Call before switching sheets, campaigns or logging out, while playerStore still holds the edited sheet.
@@ -70,7 +75,7 @@ export function flushPendingSheetUpdate() {
     if (backstoryUpdateTimeout != null) {
         clearTimeout(backstoryUpdateTimeout);
         backstoryUpdateTimeout = null;
-        if (state?.id) {
+        if (state?.id && canSaveSheet()) {
             socket.emit("updateBackstory", state.Backstory, state.id, userStore.username, csrfToken);
         }
     }
@@ -80,7 +85,9 @@ export function flushPendingSheetUpdate() {
         lastUpdateTimeout = null;
         if (state?.id) {
             parserStore.$patch(getParser(parserVal).render(state, constantStore, userStore));
-            socket.emit("updateSheet", state, userStore.username, csrfToken);
+            if (canSaveSheet()) {
+                socket.emit("updateSheet", state, userStore.username, csrfToken);
+            }
             lastUpdateTime = new Date();
         }
     }
@@ -102,7 +109,7 @@ function setupPlayerStoreSubscription() {
             backstoryUpdateTimeout = setTimeout(() => {
                 backstoryUpdateTimeout = null;
                 // Store may have been reset by navigation while the timer was pending
-                if (!state.id) return;
+                if (!state.id || !canSaveSheet()) return;
                 socket.emit("updateBackstory", state.Backstory, state.id, userStore.username, localStorage.getItem('csrfToken'));
             }, 500);
             return; // Don't emit full sheet for backstory changes
@@ -115,7 +122,9 @@ function setupPlayerStoreSubscription() {
           parserStore.$patch(parser.render(state, constantStore, userStore));
           // Topic #10: Include CSRF token with protected operation
           const csrfToken = localStorage.getItem('csrfToken');
-          socket.emit("updateSheet", state, userStore.username, csrfToken);  
+          if (canSaveSheet()) {
+            socket.emit("updateSheet", state, userStore.username, csrfToken);
+          }
           // Reset time for update
           lastUpdateTime = new Date();
           // Clear active timeout if present
@@ -131,7 +140,9 @@ function setupPlayerStoreSubscription() {
             parserStore.$patch(parser.render(state, constantStore, userStore));
             // Topic #10: Include CSRF token with protected operation
             const csrfToken = localStorage.getItem('csrfToken');
-            socket.emit("updateSheet", state, userStore.username, csrfToken);
+            if (canSaveSheet()) {
+              socket.emit("updateSheet", state, userStore.username, csrfToken);
+            }
             lastUpdateTime = new Date();
           }, 500)
         }
