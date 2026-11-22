@@ -6,6 +6,7 @@
     import { useUserStore } from '../../../../../stores/user';
     import { defineAsyncComponent } from 'vue'
     import GenericPopup from '../../../../generic/GenericPopup.vue';
+    import GenericTag from '../../../../generic/GenericTag.vue';
     import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
     
     const props = defineProps({
@@ -92,7 +93,7 @@
             {{ props.abilityFields.simple }}
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox" v-for="(value, name) in props.abilityFields.tags">{{ name }}</div>
+            <GenericTag v-for="(value, name) in props.abilityFields.tags" :name="name"></GenericTag>
         </div>
         <GenericPopup :show="displayDesc && !!props?.abilityFields.full" :anchor-el="rowEl" placement="below">
             {{ props.abilityFields.full }}

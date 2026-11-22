@@ -9,7 +9,7 @@ throughout the sheet UI:
   that manages the delayed show/hide state for a hover interaction.
 
 Using them together keeps popup behavior (delay, positioning, styling) consistent across
-components like `ItemRow`, `InventoryBox`, `AbilityRow`, and `WeaponAttributeItem`.
+components like `ItemRow`, `InventoryBox`, `AbilityRow`, and `GenericTag`.
 
 ## `useHoverDelay(delay = 400)`
 
@@ -66,7 +66,7 @@ const { show: displayDesc, schedule: scheduleDesc, cancel: hideDesc } = useHover
 ```
 
 This is essentially the pattern used in
-[`WeaponAttributeItem.vue`](../mwr-front-end/src/components/sheets/tabs/weaponTab/parts/WeaponAttributeItem.vue)
+[`GenericTag.vue`](../mwr-front-end/src/components/generic/GenericTag.vue)
 and [`ItemRow.vue`](../mwr-front-end/src/components/sheets/tabs/gearTab/parts/ItemRow.vue).
 
 ## Conventions to follow
