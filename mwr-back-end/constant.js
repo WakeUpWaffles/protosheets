@@ -123,3 +123,11 @@ export function editItem(oldName, data){
         return false;
     })
 }
+
+/**
+ * Get all tags from the constant data store.
+ * @returns {Promise<Array>} List of tag objects.
+ */
+export function getTags(){
+    return client.json.get('tags')
+}

@@ -13,7 +13,8 @@ export const useConstantStore = defineStore('constant', {
             weapons: [],
             spells: [],
             armors: [],
-            items: []
+            items: [],
+            tags: []
         }
     },
     getters: {
