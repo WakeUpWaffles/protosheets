@@ -11,8 +11,11 @@ Uses whitelist approach - only allows expected character patterns</p>
 <dt><a href="#getUserSheets">getUserSheets(userId)</a> ⇒ <code>Promise.&lt;Array&gt;</code></dt>
 <dd><p>Get all sheets a user has access to.</p>
 </dd>
-<dt><a href="#updateSheet">updateSheet(newSheet)</a> ⇒ <code>Promise.&lt;(object|false)&gt;</code></dt>
-<dd><p>Overwrite an existing sheet with new data. <code>id</code> and <code>accessableBy</code> are server-owned and kept from the stored sheet.</p>
+<dt><a href="#updateSheet">updateSheet(newSheet)</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
+<dd><p>Overwrite an existing sheet with new data.</p>
+</dd>
+<dt><a href="#renameSheet">renameSheet(sheetId, newName)</a> ⇒ <code>Promise.&lt;(string|null)&gt;</code></dt>
+<dd><p>Change a sheet&#39;s display name.</p>
 </dd>
 <dt><a href="#updateBackstory">updateBackstory(sheetId, backstoryDelta)</a> ⇒ <code>Promise.&lt;boolean&gt;</code></dt>
 <dd><p>Replace the Backstory field of a sheet.</p>
@@ -68,15 +71,28 @@ Get all sheets a user has access to.
 
 <a name="updateSheet"></a>
 
-## updateSheet(newSheet) ⇒ <code>Promise.&lt;(object\|false)&gt;</code>
-Overwrite an existing sheet with new data. `id` and `accessableBy` are server-owned and kept from the stored sheet.
+## updateSheet(newSheet) ⇒ <code>Promise.&lt;boolean&gt;</code>
+Overwrite an existing sheet with new data.
 
 **Kind**: global function  
-**Returns**: <code>Promise.&lt;(object\|false)&gt;</code> - The sheet as persisted, or false if the update failed.  
+**Returns**: <code>Promise.&lt;boolean&gt;</code> - True if the update succeeded, false otherwise.  
 
 | Param | Type | Description |
 | --- | --- | --- |
 | newSheet | <code>object</code> | The full sheet object, including its `id`. |
+
+<a name="renameSheet"></a>
+
+## renameSheet(sheetId, newName) ⇒ <code>Promise.&lt;(string\|null)&gt;</code>
+Change a sheet's display name.
+
+**Kind**: global function  
+**Returns**: <code>Promise.&lt;(string\|null)&gt;</code> - The stored name, or null if the input was invalid or the update failed.  
+
+| Param | Type | Description |
+| --- | --- | --- |
+| sheetId | <code>string</code> | The sheet's ID. |
+| newName | <code>string</code> | The new display name (1-100 characters after trimming). |
 
 <a name="updateBackstory"></a>
 

@@ -47,12 +47,12 @@ sequenceDiagram
     Server ->> Server: Validate CSRF token
     Server ->> Server: Validate user role (Owner/DM/Edit)
     Server ->> sheet.js: updateSheet(state)
-    sheet.js ->> Redis: Read stored sheet (keep id + accessableBy)
-    sheet.js ->> Redis: JSON.SET sheets[?(@.id == sheetId)] = merged sheet
+    sheet.js ->> Redis: Read stored sheet (keep sheetName)
+    sheet.js ->> Redis: JSON.SET sheets[?(@.id == sheetId)] = state
     Redis -->> sheet.js: Success
-    sheet.js -->> Server: Return saved sheet
+    sheet.js -->> Server: Return true
     
-    Server ->> Other Clients: emit returnSheet(saved)<br/>to room (via socket.to())
+    Server ->> Other Clients: emit returnSheet(state)<br/>to room (via socket.to())
     Other Clients ->> store: Apply remote update<br/>$patch(state)
     
   else User edits backstory
@@ -96,7 +96,7 @@ sequenceDiagram
 - Parameters: `userId` (username), `oldSheetId` (previous sheet, empty on first load), `sheetId` (sheet ID to connect to)
 
 ### 3. Server validates session and joins room
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L680) lines 680–699
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L682) lines 682–701
 - Validates session via `validateSession(userId, sessionId, clientIp, userAgent)`
 - Leaves old room if `oldSheetId !== ""`
 - Joins new room: `socket.join(sheetId)`
@@ -110,18 +110,19 @@ sequenceDiagram
 - Emit: `returnSheet` with full sheet object
 
 ### 6. Client receives and applies sheet data
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L257) lines 257–293
-- Check: If data changed (prevent unnecessary patch)
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L304) lines 304–341
+- Check: Patches only if one of a fixed list of fields differs from the store (scores, Inventory, Backstory, Currencies, weapons, Spells, playerInfo, coreInfo, currencyInfo, armor, abilities, armorAcMod, armorApMod); other fields such as `Trackers`, `proficiencyBonus` and `sheetName` do not trigger a patch
 - Update: `playerStore.$patch(data)` to apply all properties
 - Set up subscription: `setupPlayerStoreSubscription()` on first load only
 
 ### 7. Set up debounced subscription
-- Location: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L59) lines 59–101
+- Location: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L97) lines 97–148
 - Watches: All mutations on `playerStore` via `playerStore.$subscribe()`
-- Debounce: 
-  - Min interval: 250 ms (skip emit if last update < 250 ms ago)
-  - Max interval: 500 ms (force emit after 500 ms of activity)
-- Guard: `isApplyingRemoteUpdate` flag prevents echo when applying remote updates
+- Throttle:
+  - Emit immediately if more than 250 ms have passed since the last send
+  - Otherwise schedule one trailing emit 500 ms later; later mutations are ignored while it is pending
+- Guard: `isApplyingRemoteUpdate` flag prevents echo when applying remote updates; mutations are also ignored when `state.id` is empty
+- `canSaveSheet()` ([line 63](../../mwr-front-end/src/utilities/socket.js#L63)) skips every emit when `userStore.currentSheet.role` is `Read`
 
 ### 8a. User edits sheet (e.g., HP, inventory, spells)
 - Action: Update any property on `playerStore`
@@ -135,12 +136,13 @@ sequenceDiagram
   - Else: Timeout already pending, just return
 
 ### 8c. Client emits `updateSheet`
-- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L84) (immediate path) and [L98](../../mwr-front-end/src/utilities/socket.js#L98) (timeout path)
+- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L126) (immediate path), [L144](../../mwr-front-end/src/utilities/socket.js#L144) (trailing-timer path) and [L89](../../mwr-front-end/src/utilities/socket.js#L89) (`flushPendingSheetUpdate`)
 - Parameters: `state` (full playerStore state), `userId`, `csrfToken` (from localStorage)
-- The echo guard is only set when applying remote data (`returnSheet`/`returnBackstory`), not around local emits
+- The echo guard is only set when applying remote data (`returnSheet`/`returnSheetName`/`returnBackstory`), not around local emits
+- `flushPendingSheetUpdate()` ([line 71](../../mwr-front-end/src/utilities/socket.js#L71)) cancels the pending timers and sends immediately; it is called by `SheetList.vue`, `CampaignItem.vue`, `CampaignEditModal.vue` (on unmount) and `App.vue` (logout and back to campaigns) before the store is reset
 
 ### 9. Server validates CSRF and role
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L736) lines 736–762
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L738) lines 738–764
 - Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`
 - Validate role: `validateRole(socket.username, state?.id, ['Owner', 'DM', 'Edit'])` (the client-supplied `userId` is ignored); `validateRole` rejects IDs that fail `validateInputFormat`
 - If CSRF fails: Emit `csrfValidationFailed` and return
@@ -148,15 +150,15 @@ sequenceDiagram
 
 ### 10. Server updates Redis
 - Call: [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js#L82) `updateSheet(state)`
-- Loads the stored sheet with `getSheet`, then writes `{ ...state, id: stored.id, accessableBy: stored.accessableBy }`; the client cannot change `id` or `accessableBy`
-- Update: Redis key `sheets`, `JSON.SET` of the merged sheet; returns the saved sheet, or `false` if the id is invalid, the sheet does not exist, or Redis fails
+- Loads the stored sheet with `getSheet`, sets `state.sheetName` to the stored name (so a stale client cannot revert a rename), then writes the whole `state` object; every other field, including `id` and `accessableBy`, comes from the client (see [KNOWN_ISSUES.md](../KNOWN_ISSUES.md))
+- Update: Redis key `sheets`, `JSON.SET` of `state`; resolves `true`, or `false` if the id is invalid, the sheet does not exist, or Redis fails
 
 ### 11. Server broadcasts to room
-- Emit: `socket.to(saved.id).emit('returnSheet', saved)` (the saved sheet, not the client's copy)
+- Emit: `socket.to(state.id).emit('returnSheet', state)` (the received state with the stored `sheetName`)
 - Scope: All clients in room except sender
 
 ### 12. Other clients receive remote update
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L257) — `returnSheet` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L304) — `returnSheet` listener
 - Guard: Set `isApplyingRemoteUpdate = true` before patching
 - Update: `playerStore.$patch(data)`
 - Guard: Promise.resolve() callback clears flag after patch
@@ -176,11 +178,11 @@ sequenceDiagram
 - Clear previous timeout and reschedule
 
 ### 3. Client emits `updateBackstory`
-- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L72)
+- Call: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L113) (debounce timer) and [L79](../../mwr-front-end/src/utilities/socket.js#L79) (`flushPendingSheetUpdate`)
 - Parameters: `backstoryDelta` (the backstory value), `sheetId`, `userId`, `csrfToken` (from localStorage)
 
 ### 4. Server validates CSRF and role, then updates
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L764) lines 764–787
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L766) lines 766–789
 - Validate CSRF: `validateCsrfToken(csrfToken, socket.username)`; on failure emit `csrfValidationFailed` and return
 - Validate role: `validateRole(socket.username, sheetId, ['Owner', 'DM', 'Edit'])`; on failure emit `roleValidationFailed`
 - Update: [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js) `updateBackstory(sheetId, backstoryDelta)`
@@ -189,7 +191,7 @@ sequenceDiagram
 - Emit: `socket.to(sheetId).emit('returnBackstory', backstoryDelta)`
 
 ### 6. Other clients apply remote backstory
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L335) — `returnBackstory` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L391) — `returnBackstory` listener
 - Guard: Set `isApplyingRemoteUpdate = true` before updating
 - Update: `playerStore.Backstory = backstoryData`
 - Guard: Promise.resolve() callback clears flag
@@ -208,8 +210,12 @@ sequenceDiagram
 - Emits: `clearSheet` to client
 
 ### 4. Client resets store
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L293) — `clearSheet` listener
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L352) — `clearSheet` listener
 - Reset: `playerStore.$reset()` and `parserStore.$reset()`
+
+## Sheet Name Updates
+
+Sheet renames take a separate path from `updateSheet`; see [sheet-rename.md](sheet-rename.md). A rename reaches other open editors through `returnSheetName`, which the client applies under the same `isApplyingRemoteUpdate` guard.
 
 ## Failure Paths
 
@@ -221,14 +227,13 @@ sequenceDiagram
 
 ### User Role Insufficient
 - Condition: User does not have Owner, DM, or Edit role on sheet
-- Response: Update silently fails (handler checks role but does not emit error)
-- User impact: Edit appears to work locally but is not saved to server
-- Problem: No feedback to user (see [KNOWN_ISSUES.md](../KNOWN_ISSUES.md))
+- Response: `roleValidationFailed` event; the client shows its `message` as an error toast ([socket.js](../../mwr-front-end/src/utilities/socket.js#L407))
+- User impact: The change is not saved or broadcast. Users with the `Read` role do not emit at all because `canSaveSheet()` blocks it client-side
 
 ### Redis Connection Lost
 - Condition: Redis is down or unreachable
-- Response: Handler catches error (not visible in code shown)
-- User impact: Edits appear to work but are not persisted
+- Response: `updateSheet` and `updateBackstory` in `sheet.js` catch the error, log it and resolve `false`; the handler then returns without broadcasting or notifying the caller
+- User impact: Edits appear to work locally but are not persisted
 - Recovery: Manual retry after Redis recovers
 
 ### Session Expired
@@ -245,4 +250,4 @@ sequenceDiagram
 
 ---
 
-**Last verified**: 2026-10-04 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L680) (connectToSheet), [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnSheet listener and subscription)
+**Last verified**: 2026-11-21 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L682) (connectToSheet), [mwr-back-end/sheet.js](../../mwr-back-end/sheet.js), and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js) (returnSheet listener and subscription)

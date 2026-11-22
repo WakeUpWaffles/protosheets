@@ -45,8 +45,8 @@ function commitFocusedInput() {
 function onPointerDown(e) {
     if (panel.value?.contains(e.target)) return
     commitFocusedInput()
-    // Toggle buttons (and names in view mode) switch or close the panel themselves; closing here too would make their click reopen it.
-    const selfHandled = props.isEdit ? '[data-sub-toggle]' : '[data-sub-toggle], [data-sub-anchor]'
+    // Toggle buttons (and cells with sub trackers in view mode) switch or close the panel themselves; closing here too would make their click reopen it.
+    const selfHandled = '[data-sub-toggle], [data-sub-cell]'
     if (props.anchorEl?.contains(e.target) || e.target.closest?.(selfHandled)) return
     emit('close')
 }
@@ -107,7 +107,7 @@ watch(() => props.anchorEl, reposition)
           </button>
         </template>
         <template v-else>
-          <span class="text-sm">{{ child.name }}</span>
+          <span class="text-sm">{{ child.name }} <span v-if="child.multiplier" class="opacity-50 text-xs">(×{{ child.multiplier ?? 1 }})</span></span>
           <input
             class="subValue h-8 w-20 text-center rounded"
             :disabled="disabled"

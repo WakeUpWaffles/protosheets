@@ -88,8 +88,12 @@ function toggleChildren(cell, event) {
     openCellId.value = cell.id
 }
 
+function isClickToggle(cell) {
+    return props.allowChildren && !props.isEdit && hasChildren(cell)
+}
+
 function onNameClick(cell, event) {
-    if (props.allowChildren && !props.isEdit && hasChildren(cell)) toggleChildren(cell, event)
+    if (isClickToggle(cell)) toggleChildren(cell, event)
 }
 
 const editingIndex = ref(null)
@@ -144,12 +148,12 @@ function handleKeydown(e, index) {
     <VueDraggable v-if="props.trackers" v-model="list" :disabled="!isEdit" class="h-full w-full flex flex-wrap items-center gap-6 justify-start overflow-y-auto max-h-full p-1" :class="{ 'pr-12': isEdit }">
             <div v-for="(column, index) in props.trackers" :key="column.data.map(c => c.id).join('|')" class="relative group">
                 <template v-if="column.data.length === 1">
-                    <div class="flex flex-col items-center" :class="isWide(column) ? 'w-64 max-w-full' : 'flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]'">
+                    <div class="flex flex-col items-center" :class="isWide(column) ? 'w-64 max-w-full' : 'flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]'"
+                        :data-sub-cell="isClickToggle(column.data[0]) ? '' : null"
+                        @click="onNameClick(column.data[0], $event)">
                         <span :data-sub-anchor="column.data[0].id" class="inline-flex items-center">
                             <span 
                                 v-if="editingIndex !== index"
-                                @dblclick="isEdit && startEditing(index, column.data[0].name)"
-                                @click="onNameClick(column.data[0], $event)"
                                 class="font-bold text-contrast cursor-pointer select-none"
                             >
                                 {{ column.data[0].name }}
@@ -178,7 +182,7 @@ function handleKeydown(e, index) {
                         <div v-else class="relative" :class="isWide(column) ? 'w-full' : 'w-14'" :title="calculatedTitle(column.data[0])">
                             <input class="h-10 w-full text-center bg-background rounded"
                                 :data-sub-input="column.data[0].id"
-                                :class="isWide(column) ? 'text-base' : 'text-2xl font-semibold'"
+                                :class="[isWide(column) ? 'text-base' : 'text-2xl font-semibold', { 'pointer-events-none': isDisabled(column.data[0]) }]"
                                 :disabled="isDisabled(column.data[0])"
                                 :value="props.values?.[column.data[0].id]"
                                 @change="emit('update-value', column.data[0].id, $event.target.value)" />
@@ -188,12 +192,12 @@ function handleKeydown(e, index) {
                 </template>
                 <template v-else>
                     <div class="flex flex-col gap-2 justify-end flex-grow basis-1/8 min-w-[5rem] max-w-[9rem]">
-                        <div v-for="(row, rowIndex) in column.data" :key="row.id" class="flex justify-end items-center gap-1">
+                        <div v-for="(row, rowIndex) in column.data" :key="row.id" class="flex justify-end items-center gap-1"
+                            :data-sub-cell="isClickToggle(row) ? '' : null"
+                            @click="onNameClick(row, $event)">
                             <span :data-sub-anchor="row.id" class="inline-flex items-center">
                                 <span 
                                     v-if="editingIndex !== `${index}-${rowIndex}`"
-                                    @dblclick="isEdit && startEditing(`${index}-${rowIndex}`, row.name)"
-                                    @click="onNameClick(row, $event)"
                                     class="text-sm cursor-pointer select-none"
                                 >
                                     {{ row.name }}
@@ -219,6 +223,7 @@ function handleKeydown(e, index) {
                             </div>
                             <div v-else class="relative w-12" :title="calculatedTitle(row)">
                                 <input class="w-full h-7 text-center bg-background rounded"
+                                    :class="{ 'pointer-events-none': isDisabled(row) }"
                                     :data-sub-input="row.id"
                                     :disabled="isDisabled(row)"
                                     :value="props.values?.[row.id]"
@@ -254,6 +259,15 @@ function handleKeydown(e, index) {
                         title="Combine with next column"
                     >
                         ⬆
+                    </button>
+                    <button
+                        v-for="(cell, cellIndex) in column.data"
+                        :key="`rename-${cell.id}`"
+                        @click="startEditing(column.data.length === 1 ? index : `${index}-${cellIndex}`, cell.name)"
+                        class="renameBtn bg-contrast rounded hover:opacity-80 transition h-4 w-4 flex items-center justify-center"
+                        :title="`Rename: ${cell.name}`"
+                    >
+                        <span class="editIcon"></span>
                     </button>
                     <template v-if="props.allowChildren">
                         <button
@@ -321,6 +335,22 @@ input, select {
     color: var(--color-contrast);
     opacity: 0.8;
     pointer-events: none;
+}
+
+/* The global button rule beats the utility colours, so follow the button's text colour like the other glyphs. */
+.editIcon {
+    display: block;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    background-color: currentColor;
+    -webkit-mask: url('../../assets/icons/edit.svg') center / contain no-repeat;
+    mask: url('../../assets/icons/edit.svg') center / contain no-repeat;
+}
+
+/* The global button padding would otherwise leave no room for the icon. */
+.renameBtn {
+    padding: 0;
 }
 
 /* Matches the global select rule, which beats the rounded utility. */

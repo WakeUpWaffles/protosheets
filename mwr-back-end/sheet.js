@@ -88,14 +88,46 @@ export function updateSheet(newSheet){
     }
     
     let strPath = '$[?(@.id == "' + sanitizedSheetId + '")]'
-    return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(newSheet)]).then(res => {
-        if(res == 'OK'){
-            return true;
-        }
-        return false;
+    return getSheet(null, sanitizedSheetId).then(existing => {
+        if(!existing[0]) return false;
+        // Renames go through renameSheet; a stale client copy must not revert them.
+        newSheet.sheetName = existing[0].sheetName;
+        return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(newSheet)]).then(res => {
+            if(res == 'OK'){
+                return true;
+            }
+            return false;
+        });
     }).catch(err => {
         console.log("Update Sheet ERROR: ", newSheet, err.message);
         return false;
+    })
+}
+
+/**
+ * Change a sheet's display name.
+ * @param {string} sheetId - The sheet's ID.
+ * @param {string} newName - The new display name (1-100 characters after trimming).
+ * @returns {Promise<string|null>} The stored name, or null if the input was invalid or the update failed.
+ */
+export function renameSheet(sheetId, newName){
+    const sanitizedSheetId = validateInputFormat(sheetId, 'sheetId');
+    if (!sanitizedSheetId || typeof newName !== 'string') {
+        console.warn('❌ renameSheet rejected due to invalid input format');
+        return Promise.resolve(null);
+    }
+    const trimmed = newName.trim();
+    if (trimmed.length < 1 || trimmed.length > 100) {
+        console.warn('❌ renameSheet rejected due to invalid name length');
+        return Promise.resolve(null);
+    }
+
+    let strPath = '$[?(@.id == "' + sanitizedSheetId + '")].sheetName'
+    return client.sendCommand(['JSON.SET', 'sheets', strPath, JSON.stringify(trimmed)]).then(res => {
+        return res == 'OK' ? trimmed : null;
+    }).catch(err => {
+        console.log("Rename Sheet ERROR: ", sheetId, err.message);
+        return null;
     })
 }
 

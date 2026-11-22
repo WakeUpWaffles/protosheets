@@ -6,27 +6,28 @@
 - **Socket flows** (detailed sequence diagrams and step-by-step guides):
   - [flows/login-and-session.md](flows/login-and-session.md) — User login, session creation, account lockout
   - [flows/sheet-sync.md](flows/sheet-sync.md) — Character sheet edits, debouncing, broadcasts, echo guard
+  - [flows/sheet-rename.md](flows/sheet-rename.md) — Sheet rename, Copy ID, campaigns referencing sheets by ID
   - [flows/campaign-sync.md](flows/campaign-sync.md) — Campaign updates and shared state
   - [flows/password-change.md](flows/password-change.md) — Password reset with session invalidation
   - [flows/reconnect.md](flows/reconnect.md) — Disconnect/reconnect toasts and session persistence
 
 ## Back-end (`mwr-back-end`)
 
-- [index.md](index.md) — Socket.IO server: connection helpers and all `socket.on` events. Hand-written reference.
-- [constant.md](constant.md) — Reference data (weapons, armors, spells, metals, items).
-- [functions.md](functions.md) — Shared helper functions.
-- [sheet.md](sheet.md) — Character sheet CRUD and access control.
-- [users.md](users.md) — Authentication, sessions, and password management.
-- [campaign.md](campaign.md) — Campaign CRUD and access control.
+- [index.md](index.md) — Socket.IO server: all `socket.on` events and connection helpers. Hand-written reference.
+- [back-end/index.md](back-end/index.md) — JSDoc'd helpers from `index.js` only (generated; not the socket events).
+- [back-end/constant.md](back-end/constant.md) — Reference data (weapons, armors, spells, metals, items) (generated).
+- [back-end/functions.md](back-end/functions.md) — Shared helper functions (generated).
+- [back-end/sheet.md](back-end/sheet.md) — Character sheet CRUD, rename and access control (generated).
+- [back-end/users.md](back-end/users.md) — Authentication, sessions, and password management (generated).
+- [back-end/data-objects-campaign.md](back-end/data-objects-campaign.md) — Campaign CRUD and access control (generated).
 
-`constant.md`, `functions.md`, `sheet.md`, `users.md`, and `campaign.md` are generated from JSDoc
-comments. To regenerate them after changing back-end code, run from `mwr-back-end/`:
+Everything under `back-end/` is generated from JSDoc comments. To regenerate after changing back-end code, run from `mwr-back-end/`:
 
 ```
 npm run docs
 ```
 
-`index.md` is written by hand since `index.js` has no exported functions for the generator to pick up.
+`docs/index.md` is written by hand and covers the socket events. `back-end/campaign.md` is a stale duplicate of `back-end/data-objects-campaign.md` (see [KNOWN_ISSUES.md](KNOWN_ISSUES.md)).
 
 ## Front-end (`mwr-front-end`)
 

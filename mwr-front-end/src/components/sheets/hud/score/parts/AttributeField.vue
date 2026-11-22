@@ -66,6 +66,34 @@ function proficiencyChange(event){
   }
 }
 
+/**
+ * Cycles the proficiency level on click: '' -> 'P' -> 'E' -> ''.
+ * Only used when the campaign's skillCalc is 'Proficiency'.
+ */
+function proficiencyCycle(){
+  if(userStore.currentSheet.role === 'Read' || userStore.isScoreBoxLocked) return;
+
+  ensureScoreExists();
+  const splitArr = props.type.split(": ")
+  const isFlex = isFlexList(splitArr[0])
+  const profs = playerStore.scores[props.title].proficiencies
+  const flexEntry = isFlex ? profs[splitArr[0]].find(skill => skill[0] == splitArr[1]) : null
+
+  let current = isFlex ? flexEntry[1] : profs[props.type]
+  // Legacy boolean values from older sheets
+  if(current === true) current = 'P'
+
+  const next = current === 'P' ? 'E' : current === 'E' ? '' : 'P'
+
+  // Update the displayed value now; the debounced render in socket.js recalculates the bonus later.
+  parserStore.scores[props.title].ability[props.type].rawVal = next
+  if(isFlex){
+    flexEntry[1] = next
+  }else{
+    profs[props.type] = next
+  }
+}
+
 function proficiencyQuickChange(){
   if(userStore.currentSheet.role !== 'Read' && userStore.currentCampaignShared.skillCalc === 'Add'){
     //if cooling ignore logic
@@ -116,6 +144,7 @@ function addValue(){
   <div class="attrField">
     <input :disabled="isCooling" v-if="userStore.isScoreBoxLocked" type="button" class="score subheader-3" :class="{cooling: isCooling}" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyQuickChange()">
     <div v-else-if="isEditable" class="type subheader-4">{{ type }}:</div>
+    <input v-else-if="userStore.currentCampaignShared.skillCalc === 'Proficiency'" type="button" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyCycle()">
     <input v-else type="text" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @change="proficiencyChange">
     <input v-if="isEditable" type="text" style="width: 6.5rem;" v-model="editValue" @keypress.enter="addValue"></input>
     <template v-else>

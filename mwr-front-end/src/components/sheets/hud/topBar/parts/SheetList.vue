@@ -1,6 +1,6 @@
 <script setup>
 import { useUserStore } from '@/stores/user';
-import { socket } from "@/utilities/socket";
+import { socket, flushPendingSheetUpdate } from "@/utilities/socket";
 
 const userStore = useUserStore();
 
@@ -13,6 +13,7 @@ let selectedSheet = "";
  * @param {object} e <option> value in drop down of sheet name.
  */
 function populatePlayerSheet(e) {
+  flushPendingSheetUpdate();
   socket.emit("connectToSheet", userStore.username, selectedSheet, e.target.value);
   selectedSheet = e.target.value;
   userStore.currentSheet = userStore.campaignSheets.find(cs => cs.id === selectedSheet);

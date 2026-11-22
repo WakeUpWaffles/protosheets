@@ -3,7 +3,7 @@
   import { usePlayerStore } from '@/stores/player';
   import { useUserStore } from '@/stores/user';
   import { socket } from "@/utilities/socket";
-import { onMounted } from 'vue';
+import { computed, ref } from 'vue';
 
   const playerStore = usePlayerStore();
   const userStore = useUserStore();
@@ -19,6 +19,34 @@ import { onMounted } from 'vue';
   let newUser = ''
 
   socket.emit("getSheet", userStore.username, props.sheet.id);
+
+  // props.sheet is a snapshot, so read the live name from the store list.
+  const currentName = computed(() => userStore.sheets.find(s => s.id === props.sheet.id)?.name ?? props.sheet.name);
+  const newName = ref(props.sheet.name);
+  const copied = ref(false);
+  const canRename = computed(() => ['Owner', 'DM'].includes(props.sheet.role));
+  const canSaveName = computed(() => newName.value.trim() !== '' && newName.value.trim() !== currentName.value);
+
+  /**
+   * Emits renameSheet for this sheet. Emit caught in backend's index.js, which requires Owner or DM.
+   */
+  function saveName(){
+    if(!canSaveName.value) return;
+    socket.emit("renameSheet", props.sheet.id, newName.value.trim(), localStorage.getItem('csrfToken'));
+  }
+
+  /**
+   * Copies the sheet ID so it can be pasted into a campaign's Sheet Access.
+   */
+  async function copyId(){
+    try {
+      await navigator.clipboard.writeText(props.sheet.id);
+      copied.value = true;
+      setTimeout(() => { copied.value = false; }, 1500);
+    } catch (err) {
+      console.error('Failed to copy sheet ID', err);
+    }
+  }
 
   /**
    * Emits addUserAccess from the modal and adds the var newUser to the sheet's accessible user list.
@@ -71,8 +99,19 @@ import { onMounted } from 'vue';
     overlay-transition="vfm-fade"
     content-transition="vfm-fade"
   >
-    <h1>Editing {{ props.sheet.name }}</h1>
+    <h1>Editing {{ currentName }}</h1>
     <br>
+    <div>
+      Sheet ID: <code>{{ props.sheet.id }}</code>
+      <button @click="copyId()">{{ copied ? 'Copied' : 'Copy ID' }}</button>
+    </div>
+    <br>
+    <div v-if="canRename">
+      <h3>Sheet Name</h3>
+      <input type="text" v-model="newName" maxlength="100" @keyup.enter="saveName()">
+      <button :disabled="!canSaveName" @click="saveName()">Save Name</button>
+      <br><br>
+    </div>
     <h3>User Access</h3>
     <div v-for="user in playerStore.accessableBy" :key="user.user">
       - {{ user.user }} 

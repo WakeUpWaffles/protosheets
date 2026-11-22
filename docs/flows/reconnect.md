@@ -138,7 +138,7 @@ sequenceDiagram
 - Client side: `disconnect` event fires immediately
 
 ### 2. Client shows disconnect toast
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L119) lines 119–124
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L168) lines 168–172
 - Skipped when the page is unloading (`beforeunload`/`pageshow` flag) or `reason === 'io client disconnect'`
 - Toast: `getToast().error('Disconnected from Server')`
 - Stored in: `disconnectToast` variable
@@ -148,12 +148,12 @@ sequenceDiagram
 - Socket.IO: Auto-reconnect succeeds
 
 ### 4. Connect handler runs
-- Handler: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L103) lines 103–111
+- Handler: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L152) lines 152–160
 - Fetch constants: Emit `getConstants` (shared across all sessions)
 - Initialize stores: Get references to all Pinia stores
 
 ### 5. Reconnect event fires
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L126) lines 126–134 (`socket.io.on('reconnect')`)
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L175) lines 175–183 (`socket.io.on('reconnect')`)
 - Returns early if no disconnect toast is showing
 - Dismiss disconnect toast: `disconnectToast?.dismiss()`
 - Show reconnect toast: `getToast().success('Reconnected to Server', { duration: 1250 })`
@@ -164,34 +164,34 @@ sequenceDiagram
 - Note: Username is set by login handler, persists in localStorage
 
 ### 7. Server looks up session
-- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L472) lines 472–512
+- Handler: [mwr-back-end/index.js](../../mwr-back-end/index.js#L474) lines 474–513
 - Lookup: `getSession(username)` from server-side `activeSessions` Map
 - Check: Session exists in Map (NOT cleared on disconnect)
 
 ### 8. Server validates session binding
-- Call: `validateSessionBinding(username, clientIp, userAgent)` ([line 486](../../mwr-back-end/index.js#L486))
+- Call: `validateSessionBinding(username, clientIp, userAgent)` ([line 488](../../mwr-back-end/index.js#L488))
 - Check: Stored clientIp matches current clientIp
 - Check: Stored userAgent matches current userAgent
 - Purpose: Prevent session hijacking if attacker obtains sessionId
 
 ### 9a. Session valid: Validate with Redis
-- Call: [mwr-back-end/users.js](../../mwr-back-end/users.js) `validateSession(username, sessionId, clientIp, userAgent)` ([line 491](../../mwr-back-end/index.js#L491))
+- Call: [mwr-back-end/users.js](../../mwr-back-end/users.js) `validateSession(username, sessionId, clientIp, userAgent)` ([line 493](../../mwr-back-end/index.js#L493))
 - Query: Redis key `session:sessionId`
 - Check: Compare IP and user-agent
 - Return: userInfo if valid, null if expired or mismatch
 
 ### 9b. Session valid: Create fresh CSRF token
-- Call: `generateCsrfToken(username, socket.id)` ([line 500](../../mwr-back-end/index.js#L500))
+- Call: `generateCsrfToken(username, socket.id)` ([line 502](../../mwr-back-end/index.js#L502))
 - Logic: If token already exists and not expired, reuse it; otherwise generate new
 
 ### 9c. Session valid: Emit response
-- Emit: `loginValid(userInfo, sheets, csrfToken)` ([line 502](../../mwr-back-end/index.js#L502))
+- Emit: `loginValid(userInfo, sheets, csrfToken)` ([line 504](../../mwr-back-end/index.js#L504))
 - Note: Sessions are NOT exposed to client; only sheets and CSRF token sent
 
 ### 10. Client receives `loginValid`
-- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L137) lines 137–150
+- Listener: [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L186) lines 186–199
 - Update: userStore (username, sheets)
-- Store: CSRF token in localStorage ([line 141](../../mwr-front-end/src/utilities/socket.js#L141))
+- Store: CSRF token in localStorage ([line 190](../../mwr-front-end/src/utilities/socket.js#L190))
 
 ### 11. User is reconnected
 - Status: Still logged in, still has access to their sheets and campaigns
@@ -209,7 +209,7 @@ sequenceDiagram
 - Fetch constants again
 
 ### 3. Username persists
-- Read from: `localStorage.getItem('username')` ([set at login](../../mwr-front-end/src/utilities/socket.js#L97))
+- Read from: `localStorage.getItem('username')` ([set at login](../../mwr-front-end/src/utilities/socket.js#L188))
 - Survives page refresh
 
 ### 4. Check session (same as reconnect)
@@ -229,8 +229,8 @@ sequenceDiagram
 - On closed browser tab (until 12-hour TTL expires or user logs out)
 
 **Sessions ARE cleared:**
-- On explicit logout ([lines 901–911](../../mwr-back-end/index.js#L901))
-- On password change ([line 662](../../mwr-back-end/index.js#L662)) — old session invalidated, new one created
+- On explicit logout ([lines 948–958](../../mwr-back-end/index.js#L948))
+- On password change ([line 664](../../mwr-back-end/index.js#L664)) — old session invalidated, new one created
 - On Redis expiration (12-hour TTL; auto-expiring key)
 
 **Why preserve sessions on disconnect?**
@@ -242,7 +242,7 @@ sequenceDiagram
 
 ### Session Fixation Attack
 - Condition: Attacker obtains sessionId but cannot match IP + user-agent
-- Protection: `validateSessionBinding()` check ([line 166](../../mwr-back-end/index.js#L166))
+- Protection: `validateSessionBinding()` check ([line 168](../../mwr-back-end/index.js#L168))
 - Response: Session rejected, `loginSessionInvalid` emitted
 - User impact: Forced to login again
 
@@ -281,6 +281,6 @@ sequenceDiagram
 
 ---
 
-**Last verified**: 2026-10-04 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L472) (checkSessionId) and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L119) (disconnect/reconnect handlers)
+**Last verified**: 2026-11-21 against [mwr-back-end/index.js](../../mwr-back-end/index.js#L474) (checkSessionId) and [mwr-front-end/src/utilities/socket.js](../../mwr-front-end/src/utilities/socket.js#L168) (disconnect/reconnect handlers)
 
-**Note on reconnect behavior**: The disconnect toast is stored in `disconnectToast`. On reconnect it is dismissed and a success toast shown. If no disconnect toast was shown (page unload/refresh or a deliberate client disconnect), the reconnect handler returns early and no toast appears (socket.js lines 126–134).
+**Note on reconnect behavior**: The disconnect toast is stored in `disconnectToast`. On reconnect it is dismissed and a success toast shown. If no disconnect toast was shown (page unload/refresh or a deliberate client disconnect), the reconnect handler returns early and no toast appears (socket.js lines 175–183).

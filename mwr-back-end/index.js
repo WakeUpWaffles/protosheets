@@ -3,7 +3,7 @@ import crypto from 'crypto'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { createGiteaIssue, attachFileToIssue } from './gitea.js'
-import { getSheet, getUserSheets, updateSheet, updateBackstory, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
+import { getSheet, getUserSheets, updateSheet, updateBackstory, renameSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, editItem, addItem } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName, addCampaignFromTemplate} from './data-objects/campaign.js'
@@ -788,6 +788,36 @@ io.on('connection', (socket) => {
     })
   })
 
+  socket.on("renameSheet", (sheetId, newName, csrfToken) => {
+    if (!validateCsrfToken(csrfToken, socket.username)) {
+      console.warn(`⚠️ CSRF validation failed for renameSheet: ${socket.username}`);
+      socket.emit('csrfValidationFailed', {
+        error: 'Security validation failed',
+        message: 'Your session may have expired. Please refresh the page and try again.'
+      });
+      return;
+    }
+
+    validateRole(socket.username, sheetId, ['Owner', 'DM']).then(async res => {
+      if(!res){
+        socket.emit('roleValidationFailed', {
+          error: 'Permission denied',
+          message: 'You do not have permission to rename this sheet.'
+        });
+        return;
+      }
+      const storedName = await renameSheet(sheetId, newName);
+      if(storedName === null) return;
+      socket.to(sheetId).emit("returnSheetName", sheetId, storedName);
+      // The caller may have the sheet loaded without being in its room (edit modal).
+      socket.emit("returnSheetName", sheetId, storedName);
+      const userSheets = await getUserSheets(socket.username);
+      socket.emit("updateSheetList", userSheets);
+    }).catch(err => {
+      console.log("renameSheet Error", err.message);
+    })
+  })
+
   socket.on("updateCampaignShared", (state, campaignId, csrfToken) => {
       // Topic #10: Validate CSRF token for this protected operation
       // NOTE: Currently no frontend code emits this handler, but validation is ready
@@ -853,8 +883,23 @@ io.on('connection', (socket) => {
     removeCampaignUserAccess(userId, campaignId);
   })
 
-  socket.on("addSheetCampaignAccess", (sheetId, campaignId) => {
-    updateCampaignSheetAccess(sheetId, campaignId);
+  socket.on("addSheetCampaignAccess", async (sheetId, campaignId) => {
+    try {
+      // Pasted IDs are user input: require the sheet to exist and be visible to the caller.
+      const canSee = await validateRole(socket.username, sheetId, ['Owner', 'DM', 'Edit', 'Read']);
+      if(!canSee){
+        socket.emit('roleValidationFailed', {
+          error: 'Permission denied',
+          message: 'That sheet ID was not found or you do not have access to it.'
+        });
+        return;
+      }
+      const campaign = await getCampaign(campaignId);
+      if(!campaign[0] || campaign[0].sheets.includes(sheetId)) return;
+      updateCampaignSheetAccess(sheetId, campaignId);
+    } catch (err) {
+      console.log("addSheetCampaignAccess Error", err.message);
+    }
   })
 
   socket.on("removeSheetCampaignAccess", (sheetId, campaignId) => {

@@ -19,7 +19,7 @@
 
 /* Sizing vars */
 :root {
-    --colMargin: 0.5em;
+    --colMargin: 0.3em;
     --leftColWidth: 17.5em;
     --centerColTabsHeight: 3em;
     --centerColTopRowHeight: 6em;
@@ -70,6 +70,16 @@ input, textarea {
     border-radius: var(--cornerRadius);
     padding: 5px;
     margin: 0;
+}
+
+.input-like {
+    border: 2px solid var(--color-background);
+    color: var(--color-text);
+    background-color: var(--color-input-background);
+    border-radius: var(--cornerRadius);
+    padding: 5px;
+    margin: 0;
+    height: 20px;
 }
 
 input:hover:enabled, textarea:hover:enabled {
