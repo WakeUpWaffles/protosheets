@@ -108,6 +108,9 @@ function removeWeapon(){
  * @param val Value to set the count equal to. Minimum 0.
  */
 function setCount(val){
+    if(props.disabled){
+        return;
+    }
     playerStore.weapons.find(w => w.id === props.weapon.id).count = Math.max(val, 0);
 }
 

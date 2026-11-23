@@ -247,6 +247,73 @@ function damageTypeNameCalc(weapon){
         return ''
     }
 }
+
+/**
+ * Adds the calculated display values to a copy of a weapon.
+ * @param {object} state Player state used for scores and proficiency.
+ * @param {object} weapon Raw weapon; id and enabledAttributes are optional (preview weapons have none).
+ * @return {object} Copy of the weapon with the *Val fields.
+ */
+function renderWeapon(state, weapon){
+    let tempWeapon = {...weapon}
+    tempWeapon['attackVal'] = attackCalc(state, weapon)
+    tempWeapon['damageDiceVal'] = damageDieCalc(state, weapon)
+    tempWeapon['damageDiceFormattedVal'] = damageCountCalc(tempWeapon['damageDiceVal'])
+    tempWeapon['damageStaticVal'] = damageStaticCalc(state, weapon)
+    tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
+    tempWeapon['attackBonusDamageVal'] = attackBonusDamageCalc(weapon)
+    tempWeapon['bonusDamageVal'] = bonusDamageCalc(weapon)
+    tempWeapon['propertiesVal'] = []
+    tempWeapon['propertiesVal'].push({
+        'nameVal': weapon.metal,
+        'descVal': metalDescCalc(weapon)
+    });
+    tempWeapon['propertiesVal'].push({
+        'nameVal': attackTypeNameCalc(weapon),
+        'descVal': ''
+    })
+    tempWeapon['propertiesVal'].push({
+        'nameVal': damageTypeNameCalc(weapon),
+        'descVal': ''
+    })
+
+    for(let upgrade of weapon.WeaponUpgrades){
+        let tempUpgrade = {
+            'nameVal': upgrade.name,
+            'descVal': upgradeDescCalc(upgrade)
+        }
+        tempWeapon['propertiesVal'].push(tempUpgrade)
+    }
+    for(let property of constantStore.getWeapon(weapon.baseWeapon).properties){
+        let tag = constantStore.getTag(baseTagName(property));
+        let tempUpgrade = {
+            'nameVal': property,
+            'descVal': tag?.desc ?? '',
+            'actionVal': tag?.action ?? ''
+        }
+        if(tempUpgrade['actionVal'] === 'toggle'){
+            tempUpgrade['selectableVal'] = true;
+            tempUpgrade['selectedVal'] = !!weapon.enabledAttributes && weapon.enabledAttributes.includes(property);
+        }
+
+        tempWeapon['propertiesVal'].push(tempUpgrade)
+    }
+    let tempCrit = critCalc(weapon);
+    if(tempCrit != 20){
+        tempWeapon['propertiesVal'].push({
+            'nameVal': 'Crit on ' + tempCrit,
+            'descVal': ''
+        })
+    }
+    if(weapon.proficient){
+        tempWeapon['propertiesVal'].push({
+            'nameVal': 'Proficient',
+            'descVal': ''
+        })
+    }
+
+    return tempWeapon;
+}
 // // // END WEAPONS // // //
 
 // // // BEGIN ARMOR // // //
@@ -376,6 +443,14 @@ function proficiencyDisplay(rawVal){
 
 export default {
     /**
+     * Computes display values for a single weapon, e.g. for the add-weapon preview.
+     */
+    renderWeapon(state, weapon, constants) {
+        constantStore = constants;
+        return renderWeapon(state, weapon);
+    },
+
+    /**
      * Format raw state into something more UI-friendly
      * e.g., convert numbers to strings, add labels, sort entries
      */
@@ -391,70 +466,7 @@ export default {
         // WEAPONS
         obj['weapons'] = []
         for(let weapon of state.weapons){
-            let tempWeapon = {...weapon}
-            //     "id": weapon.id,
-            //     "displayName": weapon.displayName,
-            //     "metal": weapon.metal
-            // }
-            tempWeapon['attackVal'] = attackCalc(state, weapon)
-            tempWeapon['damageDiceVal'] = damageDieCalc(state, weapon)
-            tempWeapon['damageDiceFormattedVal'] = damageCountCalc(tempWeapon['damageDiceVal'])
-            tempWeapon['damageStaticVal'] = damageStaticCalc(state, weapon)
-            tempWeapon['damageTypeVal'] = damageTypeCalc(weapon)
-            //tempWeapon['damageTypeNameVal'] = damageTypeNameCalc(weapon)
-            tempWeapon['attackBonusDamageVal'] = attackBonusDamageCalc(weapon)
-            tempWeapon['bonusDamageVal'] = bonusDamageCalc(weapon)
-            tempWeapon['propertiesVal'] = []
-            tempWeapon['propertiesVal'].push({
-                'nameVal': weapon.metal,
-                'descVal': metalDescCalc(weapon)
-            });
-            tempWeapon['propertiesVal'].push({
-                'nameVal': attackTypeNameCalc(weapon),
-                'descVal': ''
-            })
-            tempWeapon['propertiesVal'].push({
-                'nameVal': damageTypeNameCalc(weapon),
-                'descVal': ''
-            })
-
-            for(let upgrade of weapon.WeaponUpgrades){
-                let tempUpgrade = {
-                    'nameVal': upgrade.name,
-                    'descVal': upgradeDescCalc(upgrade)
-                }
-                tempWeapon['propertiesVal'].push(tempUpgrade)
-            }
-            for(let property of constantStore.getWeapon(weapon.baseWeapon).properties){
-                let tag = constantStore.getTag(baseTagName(property));
-                let tempUpgrade = {
-                    'nameVal': property,
-                    'descVal': tag?.desc ?? '',
-                    'actionVal': tag?.action ?? ''
-                }
-                if(tempUpgrade['actionVal'] === 'toggle'){
-                    tempUpgrade['selectableVal'] = true;
-                    tempUpgrade['selectedVal'] = !!weapon.enabledAttributes && weapon.enabledAttributes.includes(property);
-                }
-
-                tempWeapon['propertiesVal'].push(tempUpgrade)
-            }
-            let tempCrit = critCalc(weapon);
-            if(tempCrit != 20){
-                tempWeapon['propertiesVal'].push({
-                    'nameVal': 'Crit on ' + tempCrit,
-                    'descVal': ''
-                })
-            }
-            if(weapon.proficient){
-                tempWeapon['propertiesVal'].push({
-                    'nameVal': 'Proficient',
-                    'descVal': ''
-                })
-            }
-
-
-            obj['weapons'].push(tempWeapon);
+            obj['weapons'].push(renderWeapon(state, weapon));
         }
 
         // ARMOR

@@ -5,7 +5,6 @@ import { useParserStore } from '@/stores/parser';
 import { useConstantStore } from '@/stores/constant';
 import WeaponRow from './parts/WeaponRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal'
-import WeaponAddModal from './modals/WeaponAddModal.vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import WeaponDisplayModalPanel from './modals/WeaponDisplayModalPanel.vue';
 import {ref, markRaw} from 'vue';
