@@ -145,7 +145,7 @@ function setCount(val){
             <GenericTag v-if="weapon.equipped || !weapon.disabled" :class="weapon.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="weapon.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!weapon.equipped" :disabled="userStore.currentSheet.role === 'Read' || props.disabled" @update="setEquipped"></GenericTag>
             <template v-for="(property, idx) in weapon.propertiesVal">
                 <template v-if="property.nameVal">
-                    <GenericTag :key="weapon.id + property.nameVal + idx" :name="property.nameVal" :desc="property.descVal" :selectable="property.selectableVal" :enabled="property.selectedVal" @update="updateVals"></GenericTag>
+                    <GenericTag :key="weapon.id + property.nameVal + idx" :name="property.nameVal" :desc="property.descVal" :selectable="property.actionVal === 'toggle'" :enabled="!!property.selectedVal" :disabled="userStore.currentSheet.role === 'Read' || props.disabled" @update="updateVals"></GenericTag>
                 </template>
             </template>
         </div>

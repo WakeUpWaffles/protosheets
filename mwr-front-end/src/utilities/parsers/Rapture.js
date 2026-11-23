@@ -30,28 +30,34 @@ function getSuccessMod(num) {
 
 // // // BEGIN WEAPONS // // //
 /**
+ * Strips the extra text from a property string, e.g. "Thrown (20/60)" => "Thrown".
+ * @param {string} property Property string as stored on the base weapon or in enabledAttributes.
+ * @return {string} Base tag name.
+ */
+function baseTagName(property){
+    return property.replace(/\s*\(.*\)\s*$/, '');
+}
+
+/**
+ * Checks if a weapon has the given tag toggled on in its enabledAttributes.
+ */
+function hasTagEnabled(state, weapon, tagName){
+    if(!weapon.id){
+        return false;
+    }
+    let attrList = state.weapons.find(w => w.id === weapon.id).enabledAttributes;
+    return !!attrList && attrList.some(a => baseTagName(a).toLowerCase() === tagName.toLowerCase());
+}
+
+/**
  * Checks if a Versatile attribute is enabled/disabled(including not Versatile)
  */
 function hasVersatileEnabled(state, weapon) {
-    if(!weapon.id){
-        return false;
-    }
-    let attrList = state.weapons.find(w => w.id === weapon.id).enabledAttributes;
-    if(attrList && attrList.some(a => a.startsWith('Versatile'))){
-        return true;
-    }
-    return false;
+    return hasTagEnabled(state, weapon, 'Versatile');
 }
 
 function hasAqenProtectionEnabled(state, weapon){
-    if(!weapon.id){
-        return false;
-    }
-    let attrList = state.weapons.find(w => w.id === weapon.id).enabledAttributes;
-    if(attrList && attrList.some(a => a.startsWith('Aqen\'s Protection'))){
-        return true;
-    }
-    return false;
+    return hasTagEnabled(state, weapon, 'Aqen\'s Protection');
 }
 
 
@@ -420,18 +426,15 @@ export default {
                 tempWeapon['propertiesVal'].push(tempUpgrade)
             }
             for(let property of constantStore.getWeapon(weapon.baseWeapon).properties){
+                let tag = constantStore.getTag(baseTagName(property));
                 let tempUpgrade = {
                     'nameVal': property,
-                    'descVal': ''
+                    'descVal': tag?.desc ?? '',
+                    'actionVal': tag?.action ?? ''
                 }
-                if(property.startsWith('Versatile') || property.startsWith('Aqen\'s Protection')){
+                if(tempUpgrade['actionVal'] === 'toggle'){
                     tempUpgrade['selectableVal'] = true;
-                    if(weapon.enabledAttributes && weapon.enabledAttributes.includes(property)){
-                        tempUpgrade['selectedVal'] = true;
-                    }else{
-                        tempUpgrade['selectedVal'] = false;
-                    }
-                    
+                    tempUpgrade['selectedVal'] = !!weapon.enabledAttributes && weapon.enabledAttributes.includes(property);
                 }
 
                 tempWeapon['propertiesVal'].push(tempUpgrade)
@@ -440,13 +443,13 @@ export default {
             if(tempCrit != 20){
                 tempWeapon['propertiesVal'].push({
                     'nameVal': 'Crit on ' + tempCrit,
-                    'desc': ''
+                    'descVal': ''
                 })
             }
             if(weapon.proficient){
                 tempWeapon['propertiesVal'].push({
                     'nameVal': 'Proficient',
-                    'desc': ''
+                    'descVal': ''
                 })
             }
 

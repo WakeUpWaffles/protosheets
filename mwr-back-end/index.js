@@ -5,7 +5,7 @@ import { Server } from 'socket.io'
 import { createGiteaIssue, attachFileToIssue } from './gitea.js'
 import { getSheet, getUserSheets, updateSheet, updateBackstory, renameSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, editItem, addItem } from './constant.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, getTags, editItem, addItem } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName, addCampaignFromTemplate} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
@@ -914,7 +914,8 @@ io.on('connection', (socket) => {
       getWeaponUpgrades(),
       getSpells(),
       getArmors(),
-      getItems()
+      getItems(),
+      getTags().catch(() => [])
     ]).then(constants => {
       socket.emit("updateConstants", constants);
     })

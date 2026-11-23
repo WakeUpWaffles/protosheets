@@ -74,8 +74,9 @@ Equipped/Unequipped is rendered as a single tag whose `name` and class switch wi
 ## Where it is used
 
 - [`WeaponRow.vue`](../../mwr-front-end/src/components/sheets/tabs/weaponTab/parts/WeaponRow.vue) — Equipped toggle
-  and weapon properties. Versatile and Aqen's Protection are selectable; the parser sets
-  `selectableVal` / `selectedVal` and `updateVals` stores the result in `enabledAttributes`.
+  and weapon properties. Descriptions and the `action` come from the `tags` constant (matched by the name before
+  any `(extra)` text). Tags with `action: "toggle"` (Versatile, Aqen's Protection) are selectable; the parser sets
+  `selectedVal` and `updateVals` stores the full property string in `enabledAttributes`.
 - [`ArmorRow.vue`](../../mwr-front-end/src/components/sheets/tabs/armorTab/parts/ArmorRow.vue) — Equipped toggle,
   armor category and properties. Equipping a piece unequips others of the same type, which `enabled` resyncs.
 - [`AbilityRow.vue`](../../mwr-front-end/src/components/sheets/tabs/classTab/parts/AbilityRow.vue) — ability tags.
@@ -85,5 +86,6 @@ Equipped/Unequipped is rendered as a single tag whose `name` and class switch wi
 1. Pass `selectable` and bind `:enabled` to the persisted value.
 2. Handle `@update="(enabled, name) => ..."` and write the value to the store.
 3. Pass `:disabled` for read-only sheets.
-4. If the toggle affects calculations, add the check in the relevant parser (see
-   `hasVersatileEnabled` / `hasAqenProtectionEnabled` in `utilities/parsers/Rapture.js`).
+4. For weapon properties, set `action: "toggle"` on the tag in the DB `tags` list instead of editing the parser.
+5. If the toggle affects calculations, add the check in the relevant parser (see
+   `hasTagEnabled` and its callers in `utilities/parsers/Rapture.js`).

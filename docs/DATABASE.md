@@ -269,7 +269,7 @@ const template = await client.json.get('campaignTemplates', { path });
 ### 6. Reference Data (Weapons, Armors, Spells, Items)
 
 **Type**: JSON Arrays  
-**Keys**: `weapons`, `weaponUpgrades`, `metals`, `spells`, `armors`, `items`  
+**Keys**: `weapons`, `weaponUpgrades`, `metals`, `spells`, `armors`, `items`, `tags`  
 **Query Method**: Direct retrieval or JSONPath filter
 
 ```javascript
@@ -297,6 +297,9 @@ await client.sendCommand(['JSON.SET', 'items', path, JSON.stringify(20)]);
 - `spells` - Spell definitions
 - `armors` - Armor definitions
 - `items` - Generic items (potions, tools, etc.)
+- `tags` - Tag definitions shown on weapon rows: `{ name, desc, extraName?: string[], action }`. `action: "toggle"` makes the tag a selectable toggle stored in the weapon's `enabledAttributes`. Weapon `properties` strings use `"Name (extra)"`, e.g. `"Thrown (20/60)"`, and match a tag by the name before the parentheses. Apply toggle actions with `scripts/migrateTagActions.js`.
+
+`getConstants` returns `[metals, weapons, weaponUpgrades, spells, armors, items, tags]` in that order.
 
 **Item Validation**: Item names must match `/^[a-zA-Z0-9_\-() ]{1,100}$/`
 
