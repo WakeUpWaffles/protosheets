@@ -291,7 +291,7 @@ await client.sendCommand(['JSON.SET', 'items', path, JSON.stringify(20)]);
 ```
 
 **Keys**:
-- `weapons` - Weapon definitions
+- `weapons` - Weapon definitions: `{ name, weaponType: string (usually "Simple"|"Martial"), attackType: string ("Melee"|"Ranged" are the only values the parsers add ability modifiers for), baseDieRoll, baseDieCount, damageType, properties: string[], acceptedTypes: string[] }`. Custom weapons are appended through the `newWeapon` socket event.
 - `weaponUpgrades` - Weapon enhancement rules
 - `metals` - Metal types/properties
 - `spells` - Spell definitions

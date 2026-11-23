@@ -5,7 +5,7 @@ import { Server } from 'socket.io'
 import { createGiteaIssue, attachFileToIssue } from './gitea.js'
 import { getSheet, getUserSheets, updateSheet, updateBackstory, renameSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
 import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
-import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, getTags, editItem, addItem } from './constant.js'
+import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, getTags, editItem, addItem, addWeapon } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName, addCampaignFromTemplate} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
 
@@ -937,6 +937,29 @@ io.on('connection', (socket) => {
       console.log(res);
       io.emit("appendConstant", 'items', data)
     })
+  })
+
+  socket.on('newWeapon', async (data, csrfToken) => {
+    if (!socket.username || !validateCsrfToken(csrfToken, socket.username)) {
+      console.warn(`⚠️ CSRF validation failed for newWeapon: ${socket.username}`);
+      socket.emit('csrfValidationFailed', {
+        error: 'Security validation failed',
+        message: 'Your session may have expired. Please refresh the page and try again.'
+      });
+      return;
+    }
+
+    try {
+      const { weapon, error } = await addWeapon(data);
+      if (error) {
+        socket.emit('weaponCreateFailed', { message: error });
+        return;
+      }
+      io.emit('appendConstant', 'weapons', weapon);
+    } catch (err) {
+      console.log('newWeapon Error', err.message);
+      socket.emit('weaponCreateFailed', { message: 'Could not create weapon.' });
+    }
   })
 
   socket.on('editItem', (oldName, data) => {

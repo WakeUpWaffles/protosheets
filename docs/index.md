@@ -184,6 +184,15 @@ The server handles real-time bidirectional communication for:
 - **Broadcasts:**
   - `appendConstant` — broadcasts to all connected clients (via `io.emit`)
 
+#### `newWeapon`
+- **Parameters:** `data` (object: `name`, `weaponType` and `attackType` (free text, same character rules as `name`), `baseDieRoll` 4-12, `baseDieCount` 1-10, `damageType`, `properties` string[], `acceptedTypes` string[]), `csrfToken` (string)
+- **What it does:** Validates the payload, rejects duplicate names (case-insensitive), and adds a new weapon to the constants database. Requires a logged-in user and a valid CSRF token.
+- **Emits back to client:**
+  - `csrfValidationFailed` — invalid CSRF token or not logged in
+  - `weaponCreateFailed` — `{ message }` for invalid data or a duplicate name
+- **Broadcasts:**
+  - `appendConstant` — broadcasts to all connected clients (via `io.emit`)
+
 #### `editItem`
 - **Parameters:** `oldName` (string), `data` (object)
 - **What it does:** Edits an existing item in the constants database.

@@ -408,3 +408,7 @@ socket.on('csrfValidationFailed', (data) => {
 socket.on('roleValidationFailed', (data) => {
   getToast().error(data.message);
 })
+
+socket.on('weaponCreateFailed', (data) => {
+  getToast().error(data.message);
+})
