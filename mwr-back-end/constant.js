@@ -36,6 +36,55 @@ export function getWeapons() {
     return client.json.get('weapons');
 }
 
+const WEAPON_DIE_SIZES = [4, 6, 8, 10, 12];
+const WEAPON_TEXT_PATTERN = /^[a-zA-Z0-9_\-() ]{1,100}$/;
+// Property strings are "Name" or "Name (extra)", e.g. "Thrown (20/60)".
+const WEAPON_PROPERTY_PATTERN = /^[a-zA-Z0-9_\-' ]{1,50}( \([a-zA-Z0-9_\-+/.,' ]{1,30}\))?$/;
+
+/**
+ * Validate a user-submitted weapon and strip it down to the whitelisted fields.
+ * @param {object} data - Untrusted weapon payload.
+ * @returns {object|null} Clean weapon object, or null if invalid.
+ */
+function sanitizeWeapon(data) {
+    if (!data || typeof data !== 'object') return null;
+    const { name, weaponType, attackType, baseDieRoll, baseDieCount, damageType, properties, acceptedTypes } = data;
+
+    if (validateInputFormat(name, 'itemName') === null || name.trim() !== name) return null;
+    if (typeof weaponType !== 'string' || !WEAPON_TEXT_PATTERN.test(weaponType)) return null;
+    if (typeof attackType !== 'string' || !WEAPON_TEXT_PATTERN.test(attackType)) return null;
+    if (!WEAPON_DIE_SIZES.includes(baseDieRoll)) return null;
+    if (!Number.isInteger(baseDieCount) || baseDieCount < 1 || baseDieCount > 10) return null;
+    if (typeof damageType !== 'string' || !WEAPON_TEXT_PATTERN.test(damageType)) return null;
+    if (!Array.isArray(properties) || properties.length > 20
+        || !properties.every(p => typeof p === 'string' && WEAPON_PROPERTY_PATTERN.test(p))) return null;
+    if (!Array.isArray(acceptedTypes) || acceptedTypes.length > 20
+        || !acceptedTypes.every(t => typeof t === 'string' && WEAPON_TEXT_PATTERN.test(t))) return null;
+
+    return { name, weaponType, attackType, baseDieRoll, baseDieCount, damageType, properties, acceptedTypes };
+}
+
+/**
+ * Append a new weapon to the weapons data store after validating it.
+ * @param {object} data - The weapon object to add.
+ * @returns {Promise<{weapon: object|null, error: string|null}>} The stored weapon, or an error message.
+ */
+export async function addWeapon(data) {
+    const weapon = sanitizeWeapon(data);
+    if (!weapon) {
+        console.warn('❌ addWeapon rejected due to invalid weapon data');
+        return { weapon: null, error: 'Invalid weapon data.' };
+    }
+
+    const existing = (await client.json.get('weapons')) ?? [];
+    if (existing.some(w => w.name.toLowerCase() === weapon.name.toLowerCase())) {
+        return { weapon: null, error: 'A weapon with that name already exists.' };
+    }
+
+    await client.json.ARRAPPEND('weapons', '$', weapon);
+    return { weapon, error: null };
+}
+
 /**
  * Get all weapon upgrades from the constant data store.
  * @returns {Promise<Array>} List of weapon upgrade objects.
@@ -122,4 +171,12 @@ export function editItem(oldName, data){
         console.log("Update Item ERROR: ", sanitizedName, err.message);
         return false;
     })
+}
+
+/**
+ * Get all tags from the constant data store.
+ * @returns {Promise<Array>} List of tag objects.
+ */
+export function getTags(){
+    return client.json.get('tags')
 }

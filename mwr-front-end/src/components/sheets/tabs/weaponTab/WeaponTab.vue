@@ -5,10 +5,10 @@ import { useParserStore } from '@/stores/parser';
 import { useConstantStore } from '@/stores/constant';
 import WeaponRow from './parts/WeaponRow.vue';
 import { useModal, useModalSlot } from 'vue-final-modal'
-import WeaponAddModal from './modals/WeaponAddModal.vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import WeaponDisplayModalPanel from './modals/WeaponDisplayModalPanel.vue';
-import {ref} from 'vue';
+import {ref, markRaw} from 'vue';
+import WeaponCreateModal from './modals/WeaponCreateModal.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { getRandomInt } from '../../../../utilities/library';
 
@@ -47,8 +47,17 @@ const addWeaponModal = useModal({
     selected: selectedWeapon,
     hasSearch: true,
     hasFilter: false,
+    hasCreateNew: true,
+    createTitle: 'Create Custom Weapon',
+    createComponent: markRaw(WeaponCreateModal),
+    createClosesAll: true,
     //filters: spellFilters,
-    onConfirm() {
+    onConfirm(val) {
+        // The create form already sent the weapon to the server.
+        if(val === 'createClosesAll'){
+            addWeaponModal.close()
+            return
+        }
         // Init a blank array for upgrades
         let upgradeArray = [];
         // Add selected upgrade and its tier to get to the array

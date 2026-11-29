@@ -297,7 +297,8 @@ socket.on('updateConstants', (constants) => {
     weaponUpgrades: constants[2],
     spells: constants[3],
     armors: constants[4],
-    items: constants[5]
+    items: constants[5],
+    tags: constants[6]
   })
 })
 
@@ -405,5 +406,9 @@ socket.on('csrfValidationFailed', (data) => {
 })
 
 socket.on('roleValidationFailed', (data) => {
+  getToast().error(data.message);
+})
+
+socket.on('weaponCreateFailed', (data) => {
   getToast().error(data.message);
 })

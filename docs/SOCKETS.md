@@ -294,6 +294,7 @@ const csrfToken = localStorage.getItem('csrfToken');  // Retrieve on update
 | `getConstants` | socket.js (on connect) | — | `updateConstants` | — | `updateConstants` |
 | `newSpell` | CreateSpellModal | — | — | `appendConstant` to all | `appendConstant` (from all) |
 | `newItem` | AddItemModal | — | — | `appendConstant` to all | `appendConstant` (from all) |
+| `newWeapon` | WeaponCreateModal | CSRF token, logged-in user; server-side schema validation and unique name | `csrfValidationFailed`, `weaponCreateFailed` | `appendConstant` to all | `appendConstant` (from all), `weaponCreateFailed` toast |
 | `editItem` | ItemDisplayModalPanel | — | — | `changeConstant` to all | `changeConstant` (from all) |
 
 **Server-emitted events without client listeners:**

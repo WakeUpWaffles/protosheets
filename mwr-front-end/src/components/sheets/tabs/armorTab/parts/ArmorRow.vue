@@ -4,6 +4,7 @@ import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
 import GenericIcon from '../../../../generic/GenericIcon.vue';
+import GenericTag from '@/components/generic/GenericTag.vue';
 import { computed } from 'vue';
 import { useModal } from 'vue-final-modal'
 import ArmorEditModal from '../modals/ArmorEditModal.vue';
@@ -67,10 +68,9 @@ function openArmorEdit(){
             <img class="rowIcon selectable"src="@/assets/icons/trash.svg" @click="removeArmor()">
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox itemEquipped" v-if="props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Equipped</div>
-            <div class="wepAttrBox itemUnequipped" v-if="!props.armor.equipped" @click="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)">Unequipped</div>
-            <div class="wepAttrBox">{{armorStats.armorCategory}}</div>
-            <div class="wepAttrBox" v-for="(value, property) in armorStats.properties">{{ value }} {{ property }}</div>
+            <GenericTag :class="props.armor.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="props.armor.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!props.armor.equipped" :disabled="userStore.currentSheet.role === 'Read'" @update="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)"></GenericTag>
+            <GenericTag :name="armorStats.armorCategory"></GenericTag>
+            <GenericTag v-for="(value, property) in armorStats.properties" :name="`${value} ${property}`"></GenericTag>
         </div>
     </div>
 </template>
