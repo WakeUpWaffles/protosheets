@@ -4,8 +4,10 @@
     import { useModal, useModalSlot } from 'vue-final-modal'
     import { usePlayerStore } from '../../../../../stores/player';
     import { useUserStore } from '../../../../../stores/user';
+    import { useConstantStore } from '@/stores/constant';
     import { defineAsyncComponent } from 'vue'
     import GenericPopup from '../../../../generic/GenericPopup.vue';
+    import GenericTag from '../../../../generic/GenericTag.vue';
     import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
     
     const props = defineProps({
@@ -15,6 +17,16 @@
 
     const playerStore = usePlayerStore();
     const userStore = useUserStore();
+    const constantStore = useConstantStore();
+
+    /**
+     * Looks up a tag's description, ignoring any extra text such as "Reach (10)".
+     * @param {string} tagName Tag as stored on the ability.
+     * @return {string} Tag description, or empty if the tag is custom.
+     */
+    function tagDesc(tagName) {
+        return constantStore.getTag(tagName.replace(/\s*\(.*\)\s*$/, ''))?.desc ?? '';
+    }
 
     let rowEl = ref(null);
     const { show: displayDesc, schedule: scheduleDesc, cancel: hideDesc } = useHoverDelay();
@@ -92,7 +104,7 @@
             {{ props.abilityFields.simple }}
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox" v-for="(value, name) in props.abilityFields.tags">{{ name }}</div>
+            <GenericTag v-for="(value, name) in props.abilityFields.tags" :key="name" :name="name" :desc="tagDesc(name)"></GenericTag>
         </div>
         <GenericPopup :show="displayDesc && !!props?.abilityFields.full" :anchor-el="rowEl" placement="below">
             {{ props.abilityFields.full }}

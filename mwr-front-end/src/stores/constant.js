@@ -13,7 +13,8 @@ export const useConstantStore = defineStore('constant', {
             weapons: [],
             spells: [],
             armors: [],
-            items: []
+            items: [],
+            tags: []
         }
     },
     getters: {
@@ -35,6 +36,15 @@ export const useConstantStore = defineStore('constant', {
          */
         getMetal(name) {
             return this.metals.find(metal => metal.name === name);
+        },
+        /**
+         * Get a tag definition (desc, action, selectable) by its base name.
+         * @param {string} name Base name of the tag, without extra text like "(20/60)".
+         * @returns {object|undefined} Tag object if found.
+         */
+        getTag(name) {
+            const lowered = String(name).toLowerCase();
+            return (this.tags ?? []).find(tag => tag.name.toLowerCase() === lowered);
         },
         /**
          * Calcualates and returns bonus damage based on an upgrade list.

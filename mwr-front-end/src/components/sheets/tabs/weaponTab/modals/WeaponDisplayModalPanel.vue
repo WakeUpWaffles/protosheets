@@ -1,32 +1,27 @@
 <script setup>
 
 import { useConstantStore } from '@/stores/constant';
-import { computed, ref, watch, defineEmits } from 'vue';
+import { usePlayerStore } from '@/stores/player';
+import { ref, watch, defineEmits } from 'vue';
 import WeaponRow from '../parts/WeaponRow.vue';
+import getParser from '@/utilities/parseMap';
 
 const props = defineProps(['selectedWeapon'])
 const emit = defineEmits([
     'update'
 ])
 const constantStore = useConstantStore();
+const playerStore = usePlayerStore();
 
 const selectedMetal = ref('')
 const selectedUpgrades = ref([])
 const selectedProficiency = ref(false)
 const selectedHasCount = ref(false)
 
-let weaponObj = ref({
-    baseWeapon: props.selectedWeapon.name,
-    displayName: props.selectedWeapon.name,
-    metal: selectedMetal.value,
-    WeaponUpgrades: [],
-    equipped: false,
-    proficient: selectedProficiency.value,
-    bonusAttack: 0,
-    bonusDamage: 0
-})
+let weaponObj = ref({})
 
 getUpgrades()
+getWeaponObj()
 
 function getWeaponObj() {
     // Init a blank array for upgrades
@@ -38,7 +33,7 @@ function getWeaponObj() {
         }
     }
 
-    weaponObj.value = {
+    let rawWeapon = {
         baseWeapon: props.selectedWeapon.name,
         displayName: props.selectedWeapon.name,
         metal: selectedMetal.value,
@@ -48,6 +43,12 @@ function getWeaponObj() {
         bonusAttack: 0,
         bonusDamage: 0
     }
+    if(selectedHasCount.value){
+        rawWeapon.count = 1
+    }
+
+    // Same calculations as a real sheet weapon so the preview matches the Weapons tab.
+    weaponObj.value = getParser('5u').renderWeapon(playerStore.$state, rawWeapon, constantStore)
 }
 
 function getUpgrades(){

@@ -3,7 +3,7 @@ import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '@/stores/parser';
-import WeaponAttributeItem from './WeaponAttributeItem.vue';
+import GenericTag from '@/components/generic/GenericTag.vue';
 import GenericIcon from '@/components/generic/GenericIcon.vue';
 import { computed, ref } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
@@ -108,6 +108,9 @@ function removeWeapon(){
  * @param val Value to set the count equal to. Minimum 0.
  */
 function setCount(val){
+    if(props.disabled){
+        return;
+    }
     playerStore.weapons.find(w => w.id === props.weapon.id).count = Math.max(val, 0);
 }
 
@@ -142,24 +145,12 @@ function setCount(val){
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeWeapon()">
         </div>
         <div class="row prevent-highlight">
-            <div class="wepAttrBox wepAttrBoxHover selectable itemEquipped" v-if="weapon.equipped" @click="setEquipped(false)">Equipped</div>
-            <div class="wepAttrBox wepAttrBoxHover selectable itemUnequipped" v-if="!weapon.equipped && !weapon.disabled" @click="setEquipped(true)">Unequipped</div>
+            <GenericTag v-if="weapon.equipped || !weapon.disabled" :class="weapon.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="weapon.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!weapon.equipped" :disabled="userStore.currentSheet.role === 'Read' || props.disabled" @update="setEquipped"></GenericTag>
             <template v-for="(property, idx) in weapon.propertiesVal">
                 <template v-if="property.nameVal">
-                    <WeaponAttributeItem :key="weapon.id + property.nameVal + idx" :name="property.nameVal" :desc="property.descVal" :selectable="property.selectableVal" :enabled="property.selectedVal" @update="updateVals"></WeaponAttributeItem>
+                    <GenericTag :key="weapon.id + property.nameVal + idx" :name="property.nameVal" :desc="property.descVal" :selectable="property.actionVal === 'toggle'" :enabled="!!property.selectedVal" :disabled="userStore.currentSheet.role === 'Read' || props.disabled" @update="updateVals"></GenericTag>
                 </template>
             </template>
-            <!-- <WeaponAttributeItem :name="weapon.metal" :desc="weapon.metalDescVal"></WeaponAttributeItem>
-            <WeaponAttributeItem v-if="getAttackTypeName()" :name="getAttackTypeName()"></WeaponAttributeItem>
-            <WeaponAttributeItem v-if="getDamageTypeName()" :name="getDamageTypeName()"></WeaponAttributeItem>
-            <template v-for="upgrade in weapon.WeaponUpgrades">
-                <WeaponAttributeItem :name="upgrade.name" :desc="getUpgradeDesc(upgrade)"></WeaponAttributeItem>
-            </template>
-            <template v-for="property in constantStore.getWeapon(weapon.baseWeapon).properties">
-                <WeaponAttributeItem :name="property" :selectable="isVersatile(property)" @update="updateVals" :enabled="loadVals(property)"></WeaponAttributeItem>
-            </template>
-            <WeaponAttributeItem v-if="weapon.critVal !== 20" :name="getCritName()"></WeaponAttributeItem>
-            <WeaponAttributeItem v-if="weapon.proficient" name="Proficient"></WeaponAttributeItem> -->
         </div>
     </div>
 </template>
