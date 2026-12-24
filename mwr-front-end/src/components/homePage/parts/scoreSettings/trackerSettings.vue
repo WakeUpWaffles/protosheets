@@ -1,7 +1,7 @@
 <script setup>
 import { useModal } from 'vue-final-modal'
 import { useUserStore } from '@/stores/user';
-import { onMounted, onUnmounted, ref } from "vue";
+import { watch } from "vue";
 import GenericIcon from '../../../generic/GenericIcon.vue';
 import { socket } from '../../../../utilities/socket';
 import GenericTracker from '../../../generic/GenericTracker.vue';
@@ -17,22 +17,25 @@ function newTrackerId() {
     return 'tracker_' + Math.random().toString(36).slice(2, 10)
 }
 
-// Legacy configs had no ids and stored a value; strip it and assign ids.
-function migrateTrackers() {
-    const trackers = userStore.currentCampaignShared.trackers
-    if (!Array.isArray(trackers)) {
-        userStore.currentCampaignShared.trackers = []
-        return
-    }
-    for (const column of trackers) {
-        for (const cell of column.data) {
-            if (!cell.id) cell.id = newTrackerId()
-            delete cell.value
+// Shared state is replaced when the campaign loads, so re-check on every replacement.
+// New campaigns start with an empty shared state and legacy configs may have no ids
+// and store a value; both cases end up with an array of columns.
+watch(
+    () => userStore.currentCampaignShared.trackers,
+    (trackers) => {
+        if (!Array.isArray(trackers)) {
+            userStore.currentCampaignShared.trackers = []
+            return
         }
-    }
-}
-
-onMounted(migrateTrackers)
+        for (const column of trackers) {
+            for (const cell of column.data) {
+                if (!cell.id) cell.id = newTrackerId()
+                delete cell.value
+            }
+        }
+    },
+    { immediate: true }
+)
 
 function handleReorder(newList) {
     userStore.currentCampaignShared.trackers = [...newList]
