@@ -175,14 +175,29 @@ export async function invalidateSessionById(sessionId) {
 }
 
 /**
- * Look up a user by ID with private fields stripped.
- * @param {string} userId - The user's ID.
- * @returns {object} The user object without its `private` field.
- * @todo Implementation is incomplete; `user` and `users` are undefined.
+ * Look up a user by username with private fields stripped.
+ * @param {string} userId - The user's username.
+ * @returns {Promise<object|null>} The user object without its `private` field, or null if not found/invalid.
  */
-export function getUser(userId) {
-    //let user = users.find(usr => usr.username === userId);
-    //TODO: Replace above
+export async function getUser(userId) {
+    // Validate input format
+    const sanitizedId = validateInputFormat(userId, 'username');
+    if (!sanitizedId) {
+        console.warn('❌ getUser rejected due to invalid username format');
+        return null;
+    }
+
+    let strPath = '$[?(@.username == "' + sanitizedId + '")]';
+    let users = await client.json.get('users', {
+        path: strPath
+    });
+
+    if (!users || users.length === 0) {
+        console.error(`❌ User not found: ${sanitizedId}`);
+        return null;
+    }
+
+    let user = users[0];
     delete user.private;
     return user;
 }
