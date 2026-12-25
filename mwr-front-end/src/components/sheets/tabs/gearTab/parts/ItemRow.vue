@@ -57,7 +57,7 @@ function parseUrls(text) {
   
   // Store markdown links with placeholders before HTML escaping
   const mdLinks = [];
-  let withPlaceholders = text.replace(/\[(.+?)\]\((https?:\/\/[^\)]+)\)/g, (match, linkText, url) => {
+  let withPlaceholders = text.replace(/\[(.+?)\]\((https?:\/\/[^)]+)\)/g, (match, linkText, url) => {
     mdLinks.push({ text: linkText, url: url });
     return `__MD_LINK_${mdLinks.length - 1}__`;
   });
