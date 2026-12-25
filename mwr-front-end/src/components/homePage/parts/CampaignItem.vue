@@ -16,7 +16,7 @@ const editCampaignModal = useModal({
   attrs: {
       campaign: props.campaign,
       onConfirm() {
-          editWeaponModal.close()
+          editCampaignModal.close()
       },
   }
 })
@@ -120,8 +120,3 @@ const toggleExpanded = () => {
   opacity: 0;
 }
 </style>
-
-
-
-
-
