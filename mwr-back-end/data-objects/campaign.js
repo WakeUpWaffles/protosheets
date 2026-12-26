@@ -51,6 +51,39 @@ function validateInputFormat(input, type = 'username') {
 }
 
 /**
+ * Builds the default shared state every campaign starts with.
+ * New campaigns (and templates missing keys) must still initialize gear,
+ * skills, trackers and currencyTrackers, otherwise components that expect
+ * these keys (e.g. the tracker settings UI) render against undefined values.
+ * @returns {object} A fresh, empty-but-valid shared state object.
+ */
+function buildDefaultSharedState() {
+    return {
+        gear: [],
+        skills: {},
+        trackers: [],
+        currencyTrackers: []
+    };
+}
+
+/**
+ * Merges a template's shared data over the default shared state.
+ * @param {object|null|undefined} templateData Shared data stored on a campaign template (may be missing keys).
+ * @returns {object} Shared state with all default keys present.
+ */
+function mergeTemplateSharedState(templateData) {
+    const shared = buildDefaultSharedState();
+    if (templateData && typeof templateData === 'object') {
+        for (const key of Object.keys(shared)) {
+            if (templateData[key] !== undefined) {
+                shared[key] = templateData[key];
+            }
+        }
+    }
+    return shared;
+}
+
+/**
  * Get a single campaign by ID.
  * @param {string} campaignId - The campaign's ID.
  * @returns {Promise<Array>} Array containing the matching campaign, or empty if not found/invalid.
@@ -270,9 +303,7 @@ export function addCampaign(userId, campaignName){
         "accessableBy": [
             {'user': sanitizedUserId, 'role': 'Owner'}
         ],
-        "shared": {
-
-        }
+        "shared": buildDefaultSharedState()
     }
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }
@@ -311,12 +342,12 @@ export async function addCampaignFromTemplate(userId, campaignName, templateId){
         "accessableBy": [
             {'user': sanitizedUserId, 'role': 'Owner'}
         ],
-        "shared": {
-
-        }
+        "shared": buildDefaultSharedState()
     }
     const template = await getTemplate(sanitizedTemplateId);
-    blankCampaign['shared'] = template[0].data
+    if (template && template[0]) {
+        blankCampaign['shared'] = mergeTemplateSharedState(template[0].data)
+    }
 
     client.json.ARRAPPEND('campaigns', '$', blankCampaign)
 }

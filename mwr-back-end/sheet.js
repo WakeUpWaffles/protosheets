@@ -275,6 +275,8 @@ export function addSheet(userId, sheetName) {
             "abilityMod": 0,
             "attackMod": 0,
             "saveDC": 0,
+            "presets": [],       // Prepared spell presets: [{ id, name, spells: [{ level, name }] }]
+            "activePreset": null, // ID of the selected preset, or null for the "All" tab
             "knownSpells": [
                 {
                     "level": "Cantrip", // Name of level of spell
