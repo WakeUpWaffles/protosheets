@@ -272,14 +272,62 @@ export async function validateUser(userId, userPass, clientIp = null, userAgent 
 }
 
 /**
- * Register a new user.
- * @param {string} userId - The new user's ID.
- * @todo Implementation is incomplete; `users` is undefined.
+ * Register a new user in the Redis `users` store.
+ * @param {string} userId - The new user's ID (username).
+ * @param {?string} [password] - Optional plaintext password; validated for strength and stored as a bcrypt hash. If omitted, the user is created without a password.
+ * @returns {Promise<Object>} `{ success: boolean, error: string|null }` describing whether the user was added.
  */
-export function addUser(userId) {
-    //TODO Add functionality
-    users[userId] = {
-        sessionId: ""
+export async function addUser(userId, password = null) {
+    // Validate input format
+    const sanitizedId = validateInputFormat(userId, 'username');
+    if (!sanitizedId) {
+        console.warn('❌ addUser rejected due to invalid username format');
+        return { success: false, error: 'Invalid username format' };
+    }
+
+    // Reject duplicates
+    const existing = await client.json.get('users', {
+        path: '$[?(@.username == "' + sanitizedId + '")]'
+    });
+    if (existing && existing.length > 0) {
+        console.warn(`⚠️ addUser rejected: user already exists: ${sanitizedId}`);
+        return { success: false, error: 'User already exists' };
+    }
+
+    // If a password was supplied, validate its strength and store only the bcrypt hash
+    let storedPassword = null;
+    if (password !== null) {
+        const strengthResult = validatePasswordStrength(password);
+        if (!strengthResult.isValid) {
+            console.warn(`⚠️ addUser rejected: insufficient password strength (${strengthResult.score}/5 requirements met) for user: ${sanitizedId}`);
+            return { success: false, error: 'Password does not meet complexity requirements' };
+        }
+        storedPassword = await hashPassword(password);
+    }
+
+    const newUser = {
+        username: sanitizedId,
+        private: {
+            password: storedPassword,
+            sessionId: ""
+        }
+    };
+
+    // Append to the `users` JSON array (creating the key if it does not exist yet)
+    const keyExists = await client.exists('users');
+    let res;
+    if (keyExists) {
+        res = await client.sendCommand(['JSON.ARRAPPEND', 'users', '$', JSON.stringify(newUser)]);
+    } else {
+        res = await client.sendCommand(['JSON.SET', 'users', '$', JSON.stringify([newUser])]);
+    }
+
+    if (res !== null) {
+        console.log(`✓ User added successfully: ${sanitizedId}`);
+        return { success: true, error: null };
+    } else {
+        console.error(`❌ Failed to add user ${sanitizedId} to Redis`);
+        return { success: false, error: 'Failed to add user to database' };
     }
 }
 
