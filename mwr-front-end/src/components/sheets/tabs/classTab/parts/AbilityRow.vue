@@ -83,7 +83,6 @@
                 'focus-trap': false,
                 'lock-scroll': false,
                 ability: props.abilityFields,
-                onBeforeUnmount() { destroy() }
             }
         })
         abilityDetailsModal.open();

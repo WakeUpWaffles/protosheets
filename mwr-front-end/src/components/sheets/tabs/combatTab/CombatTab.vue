@@ -51,7 +51,6 @@ const openDetailsModal = (ability) => {
       'focus-trap': false,
       'lock-scroll': false,
       ability: ability,
-      onBeforeUnmount() { destroy() }
     }
   })
   abilityDetailsModal.open();
@@ -65,7 +64,6 @@ const openSpellDetailsModal = (spell) => {
       'focus-trap': false,
       'lock-scroll': false,
       spell: spell,
-      onBeforeUnmount() { destroy() }
     }
   })
   spellDetailsModal.open();

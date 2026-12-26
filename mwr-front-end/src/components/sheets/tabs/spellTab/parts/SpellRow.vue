@@ -101,7 +101,6 @@ function openSpellDetailsModal(spellName) {
             'focus-trap': false,
             'lock-scroll': false,
             spell: spellDetails,
-            onBeforeUnmount() { destroy() }
         }
     })
     spellDetailsModal.open();
