@@ -272,6 +272,21 @@ export async function validateUser(userId, userPass, clientIp = null, userAgent 
 }
 
 /**
+ * Register a new user.
+ * @param {string} userId - The new user's ID.
+ * @todo Implementation is incomplete; `users` is undefined.
+ * Placeholder kept per review feedback on PR #106: the `users` store will be
+ * wired up when user generation is implemented as a feature (issue #84).
+ */
+export function addUser(userId) {
+    //TODO Add functionality
+    // eslint-disable-next-line no-undef -- Placeholder kept per review feedback on PR #106 (issue #84)
+    users[userId] = {
+        sessionId: ""
+    }
+}
+
+/**
  * Change a user's password after validating the new password's strength.
  * @param {string} userId - The user's ID.
  * @param {string} newPassword - The new plaintext password.
