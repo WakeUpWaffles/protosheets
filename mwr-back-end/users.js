@@ -272,18 +272,6 @@ export async function validateUser(userId, userPass, clientIp = null, userAgent 
 }
 
 /**
- * Register a new user.
- * @param {string} userId - The new user's ID.
- * @todo Implementation is incomplete; `users` is undefined.
- */
-export function addUser(userId) {
-    //TODO Add functionality
-    users[userId] = {
-        sessionId: ""
-    }
-}
-
-/**
  * Change a user's password after validating the new password's strength.
  * @param {string} userId - The user's ID.
  * @param {string} newPassword - The new plaintext password.
