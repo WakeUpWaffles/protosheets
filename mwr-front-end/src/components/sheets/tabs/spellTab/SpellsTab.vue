@@ -5,6 +5,7 @@ import { useConstantStore } from '@/stores/constant';
 import { reactive, ref, markRaw, watch, computed} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
+import PresetBar from './parts/PresetBar.vue';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import DisplayModalPanel from './modals/DisplayModalPanel.vue';
@@ -129,6 +130,7 @@ function changePrepCount(val, level) {
                 </template>
             </div>
         </div>
+        <PresetBar v-if="playerStore.Spells.isPrepared" />
         <!-- TODO: Add filter to spells.knownSpells to not include any spell levels the caster doesnt have yet -->
         <div class="spellsScrollContainer">
             <div class="row">
@@ -136,7 +138,7 @@ function changePrepCount(val, level) {
                     <div class="spellLevelBox flexCol">
                         <div class="row">
                             <span class="bold">{{ index.level }} Level Spells</span>
-                            <span class="prepText" v-if="playerStore.Spells.isPrepared">Prepared: {{ index.prepared }}</span>
+                            <span class="prepText" v-if="playerStore.Spells.isPrepared">Prepared: {{ playerStore.preparedCount(index.level) }}</span>
                         </div>
                         <div class="row">
                             <table class="spellTable">

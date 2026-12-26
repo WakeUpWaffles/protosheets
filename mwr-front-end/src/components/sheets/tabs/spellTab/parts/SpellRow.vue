@@ -48,8 +48,7 @@ const emit = defineEmits([
  */
 function updateSpellPrep(event, spellName) {
     if(userStore.currentSheet.role !== 'Read'){
-        props.spellList.find(spell => spell.name === spellName).prepared = event.target.checked;
-        emit('changePrepCount', event.target.checked, props.level);
+        playerStore.setSpellPrepared(props.level, spellName, event.target.checked);
     }
 }
 
@@ -85,6 +84,7 @@ function removeSpell(name) {
         }
         let index = props.spellList.findIndex(spell => spell.name === name);
         props.spellList.splice(index, 1);
+        playerStore.removeSpellFromPresets(props.level, name);
     }   
 }
 
@@ -125,7 +125,7 @@ function openSpellDetailsModal(spellName) {
         <tr :class="{ spellRow: props.isPrepared, spellRowNoPrepare: !props.isPrepared}">
             <td class="handleCol"><img v-if="!props.disabled" class="handle" src="@/assets/icons/draggable.png"></td>
             <td class="iconCol"><GenericIcon class="selectable" src="search.svg" @click="openSpellDetailsModal(spell.name)"/></td>
-            <td v-if="props.isPrepared" class="prepCol"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="spell.prepared" @change="updateSpellPrep($event, spell.name)"></td>
+            <td v-if="props.isPrepared" class="prepCol"><input type="checkbox" :disabled="userStore.currentSheet.role === 'Read'" :checked="playerStore.isSpellPrepared(props.level, spell.name)" @change="updateSpellPrep($event, spell.name)"></td>
             <td><span class="spellName" @mouseover="showDesc($event, spell)" @mouseleave="hideDesc">{{ spell.Name }}</span></td>
             <td>{{ spell['Casting Time'] }} <i v-if="spell.School.includes('(ritual)')">(r)</i></td>
             <td>{{ spell.Duration }}</td>

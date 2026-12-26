@@ -160,6 +160,132 @@ export const usePlayerStore = defineStore('player', {
             })
         },
         /**
+         * Adds a new prepared spell preset. The preset captures the current
+         * prepared state of every known spell as a snapshot.
+         * @param {string} name Display name for the preset.
+         * @returns {object|null} The created preset, or null if the name was blank.
+         */
+        addPreset(name) {
+            const trimmed = (name || '').trim();
+            if(!trimmed) return null;
+            if(!this.Spells.presets) this.Spells.presets = [];
+            const preset = {
+                id: getNewId('pre', this.Spells.presets, "id"),
+                name: trimmed,
+                spells: this.getActivePreset()
+                    ? this.getActivePreset().spells.map(s => ({ ...s }))
+                    : this.snapshotPrepared()
+            };
+            this.Spells.presets.push(preset);
+            this.Spells.activePreset = preset.id;
+            return preset;
+        },
+        /**
+         * Renames an existing preset.
+         * @param {string} id ID of the preset to rename.
+         * @param {string} newName New display name. Ignored if blank.
+         */
+        editPreset(id, newName) {
+            const trimmed = (newName || '').trim();
+            if(!trimmed) return;
+            const preset = this.Spells.presets?.find(p => p.id === id);
+            if(preset) preset.name = trimmed;
+        },
+        /**
+         * Removes a preset. Does not affect current prepared state.
+         * @param {string} id ID of the preset to remove.
+         */
+        removePreset(id) {
+            if(!this.Spells.presets) return;
+            this.Spells.presets = this.Spells.presets.filter(p => p.id !== id);
+            if(this.Spells.activePreset === id) this.Spells.activePreset = null;
+        },
+        /**
+         * Selects the "All" tab, which uses each spell's own `prepared` flag.
+         */
+        clearActivePreset() {
+            this.Spells.activePreset = null;
+        },
+        /**
+         * @returns {object|null} The selected preset, or null on the "All" tab.
+         */
+        getActivePreset() {
+            return this.Spells.presets?.find(p => p.id === this.Spells.activePreset) ?? null;
+        },
+        /**
+         * Whether a spell is prepared on the selected tab. Preset tabs read their own
+         * list; All reads the spell's `prepared` flag.
+         * @param {string} level Spell level name.
+         * @param {string} name Spell name.
+         * @returns {boolean}
+         */
+        isSpellPrepared(level, name) {
+            const preset = this.getActivePreset();
+            if(preset) return preset.spells.some(s => s.level === level && s.name === name);
+            return !!this.Spells.knownSpells.find(l => l.level === level)?.spells.find(s => s.name === name)?.prepared;
+        },
+        /**
+         * Sets prepared on the selected tab only. Other tabs are untouched.
+         * @param {string} level Spell level name.
+         * @param {string} name Spell name.
+         * @param {boolean} value New prepared state.
+         */
+        setSpellPrepared(level, name, value) {
+            const preset = this.getActivePreset();
+            if(preset) {
+                const rest = preset.spells.filter(s => !(s.level === level && s.name === name));
+                preset.spells = value ? [...rest, { level, name }] : rest;
+                return;
+            }
+            const lvl = this.Spells.knownSpells.find(l => l.level === level);
+            const spell = lvl?.spells.find(s => s.name === name);
+            if(!spell) return;
+            spell.prepared = value;
+            lvl.prepared = lvl.spells.filter(s => s.prepared).length;
+        },
+        /**
+         * Prepared count for a level on the selected tab.
+         * @param {string} level Spell level name.
+         * @returns {number}
+         */
+        preparedCount(level) {
+            const preset = this.getActivePreset();
+            if(preset) return preset.spells.filter(s => s.level === level).length;
+            return this.Spells.knownSpells.find(l => l.level === level)?.prepared ?? 0;
+        },
+        /**
+         * Drops a removed spell from every preset so it doesn't return prepared if re-added.
+         * @param {string} level Spell level name.
+         * @param {string} name Spell name.
+         */
+        removeSpellFromPresets(level, name) {
+            for(const preset of this.Spells.presets ?? []) {
+                preset.spells = preset.spells.filter(s => !(s.level === level && s.name === name));
+            }
+        },
+        /**
+         * Captures the current prepared state of every known spell.
+         * @returns {Array} List of { level, name } for each prepared spell.
+         */
+        snapshotPrepared() {
+            const snapshot = [];
+            for(let lvl of this.Spells.knownSpells) {
+                for(let spell of lvl.spells) {
+                    if(spell.prepared) {
+                        snapshot.push({ level: lvl.level, name: spell.name });
+                    }
+                }
+            }
+            return snapshot;
+        },
+        /**
+         * Selects a preset tab. Does not touch any spell's `prepared` flag.
+         * @param {string} id ID of the preset to select.
+         */
+        applyPreset(id) {
+            if(this.Spells.presets?.some(p => p.id === id)) this.Spells.activePreset = id;
+        },
+        /**
          * Updates the main container's carryweight capacity.
          * TODO: Currently just sets it = to strength * 10. Revisit w/ modifiers panel 
          */
