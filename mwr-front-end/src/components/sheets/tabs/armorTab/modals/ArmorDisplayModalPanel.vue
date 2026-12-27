@@ -14,11 +14,11 @@ const selectedMaterial = ref('')
 
 
 watch(selectedPiece, () => {
-    emit('update', selectedPiece, selectedMaterial)
+    emit('update', selectedPiece.value, selectedMaterial.value)
 })
 
 watch(selectedMaterial, () => {
-    emit('update', selectedPiece, selectedMaterial)
+    emit('update', selectedPiece.value, selectedMaterial.value)
 })
 
 

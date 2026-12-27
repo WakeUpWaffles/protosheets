@@ -40,7 +40,7 @@
   function addArmor(){
     let armorVals = armor.value.split('-')
     let newArmor = {
-      'id': armor[0] + '-' + armor[1] + '-' + armor[2] + '-' + Math.floor(Math.random() * 9999),
+      'id': armorVals[0] + '-' + armorVals[1] + '-' + armorVals[2] + '-' + Math.floor(Math.random() * 9999),
       'baseArmor': armorVals[0],
       'pieceType': armorVals[1],
       'material': armorVals[2],
