@@ -14,6 +14,8 @@ import { suppressCampaignSharedSync } from '@/utilities/library';
     'campaign'
   ])
 
+  const emit = defineEmits(['confirm'])
+
   onMounted(() => {
     console.log('connectToCampaign', userStore.username, "", props.campaign.name);
     socket.emit('connectToCampaign', userStore.username, "", props.campaign.name);
