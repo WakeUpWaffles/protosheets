@@ -4,7 +4,7 @@ import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '@/stores/parser';
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { ModalsContainer, useModal } from 'vue-final-modal'
+import { useModal } from 'vue-final-modal'
 import { defineAsyncComponent } from 'vue'
 import GenericIcon from '../../../../generic/GenericIcon.vue';
 import GenericPopup from '../../../../generic/GenericPopup.vue';
