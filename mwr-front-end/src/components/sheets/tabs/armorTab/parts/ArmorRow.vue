@@ -65,12 +65,12 @@ function openArmorEdit(){
             <GenericIcon :src="svgType"/><span class="statText">AP:&nbsp;</span><span class="statText bold">{{ armorStats.ap }}</span>
             <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="@/assets/icons/edit.svg"> -->
             <img class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openArmorEdit()" style="margin-left: auto">
-            <img class="rowIcon selectable"src="@/assets/icons/trash.svg" @click="removeArmor()">
+            <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeArmor()">
         </div>
         <div class="row prevent-highlight">
             <GenericTag :class="props.armor.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="props.armor.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!props.armor.equipped" :disabled="userStore.currentSheet.role === 'Read'" @update="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)"></GenericTag>
             <GenericTag :name="armorStats.armorCategory"></GenericTag>
-            <GenericTag v-for="(value, property) in armorStats.properties" :name="`${value} ${property}`"></GenericTag>
+            <GenericTag v-for="(value, property) in armorStats.properties" :key="`${value} ${property}`" :name="`${value} ${property}`"></GenericTag>
         </div>
     </div>
 </template>
