@@ -58,23 +58,27 @@ Redis, or network needed.
    Blocker: imports `./parsers/5e` without a file extension, which plain Node
    ESM cannot resolve (works only under Vite). Needs vitest or an extension
    added.
-4. **mwr-front-end/src/utilities/parsers/5e.js** — large pure parser logic;
-   `constantStore` is injected via an `init`-style export, so mockable. High
-   value but sizable effort. (Rapture.js is now covered — see above; note the
-   5e parser has zero imports and should be similarly testable, but its
-   `render` shape is larger.)
-5. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
+4. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
    added or axios mocking via module loader hooks. No Redis/import blocker.
-6. **mwr-back-end/sheet.js** — `validateInputFormat` is a pure whitelist
+5. **mwr-back-end/sheet.js** — `validateInputFormat` is a pure whitelist
    validator and the top back-end candidate. Blocker: the module runs
    `await client.connect()` against Redis at import time, so it cannot be
    imported without a live Redis. Same blocker applies to
    `mwr-back-end/users.js` and `mwr-back-end/data-objects/campaign.js`.
    Needs refactor/mocking (out of scope for zero-production-change runs).
-7. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
+6. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
    @vue/test-utils + jsdom; not set up in this repo.
+
+## Excluded (do not write tests for)
+
+- **mwr-front-end/src/utilities/parsers/5e.js** — not in use, per the repo
+  owner (2026-12-28, PR #113 review). It is only imported by `parseMap.js`
+  and mapped to the game type `'5e'`; the shipped flow uses the Rapture
+  parser (`'5u'`). Do not add unit tests for 5e.js. Note: `CreateCampaignModal.vue`
+  still lists `'5e'` as a campaign-type option — if 5e is ever actually
+  used (or that option is removed), revisit this exclusion.
 
 ## Notes / blockers
 
