@@ -48,7 +48,7 @@ const openDetailsModal = (ability) => {
       background: 'interactive',
       'focus-trap': false,
       'lock-scroll': false,
-      ability: ability,\r
+      ability: ability,
     }
   })
   abilityDetailsModal.open();
@@ -61,7 +61,7 @@ const openSpellDetailsModal = (spell) => {
       background: 'interactive',
       'focus-trap': false,
       'lock-scroll': false,
-      spell: spell,\r
+      spell: spell,
     }
   })
   spellDetailsModal.open();
@@ -83,16 +83,16 @@ const hasAbilityTag = (ability, ...tagVariants) => {
             <div class="sectionHeader">Actions</div>
             <div class="sectionContent">
                 <div class="itemList">
-                    <template v-for="equippedWeapon in parserStore.weapons.filter(w => w.equipped)">
+                    <template v-for="equippedWeapon in parserStore.weapons.filter(w => w.equipped)" :key="equippedWeapon.id">
                         <div class="dummyItem">{{equippedWeapon.displayName}} (Attack: {{equippedWeapon.attackVal}}, Damage: {{equippedWeapon.damageDiceFormattedVal}}{{ equippedWeapon.damageStaticVal }})</div>
                     </template>
-                    <template v-for="ability in parserStore.abilities">
+                    <template v-for="ability in parserStore.abilities" :key="ability.name">
                         <template v-if="hasAbilityTag(ability, 'Action')">
                             <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                         </template>
                     </template>
-                    <template v-for="level in parserStore.spells.knownSpells">
-                        <template v-for="spell in level.spells">
+                    <template v-for="level in parserStore.spells.knownSpells" :key="level.level">
+                        <template v-for="spell in level.spells" :key="spell.name">
                             <template v-if="spell['Casting Time'] === 'Action' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                 <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                             </template>
@@ -110,16 +110,16 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                 <div class="sectionHeader">Bonus Actions</div>
                 <div class="sectionContent">
                     <div class="itemList">
-                        <template v-for="potion in parserStore.Inventory.find(container => container.isMain).items.filter(item => item.name.toLowerCase().includes('potion'))">
+                        <template v-for="potion in parserStore.Inventory.find(container => container.isMain).items.filter(item => item.name.toLowerCase().includes('potion'))" :key="potion.id">
                             <div class="dummyItem">Drink {{ potion.name }}<span @click="consumePotion(potion)" :class="{ flashing: flashingPotions.has(potion.id) }" class="potionCount">({{ potion.count }})</span></div>
                         </template>
-                        <template v-for="ability in parserStore.abilities">
+                        <template v-for="ability in parserStore.abilities" :key="ability.name">
                             <template v-if="hasAbilityTag(ability, 'Bonus', 'Bonus Action')">
                                 <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                             </template>
                         </template>
-                        <template v-for="level in parserStore.spells.knownSpells">
-                            <template v-for="spell in level.spells">
+                        <template v-for="level in parserStore.spells.knownSpells" :key="level.level">
+                            <template v-for="spell in level.spells" :key="spell.name">
                                 <template v-if="spell['Casting Time'] === 'Bonus' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                     <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                                 </template>
@@ -137,13 +137,13 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                     <div class="sectionHeader">Reactions</div>
                     <div class="sectionContent">
                         <div class="itemList">
-                            <template v-for="ability in parserStore.abilities">
+                            <template v-for="ability in parserStore.abilities" :key="ability.name">
                                 <template v-if="hasAbilityTag(ability, 'Reaction')">
                                     <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                                 </template>
                             </template>
-                            <template v-for="level in parserStore.spells.knownSpells">
-                                <template v-for="spell in level.spells">
+                            <template v-for="level in parserStore.spells.knownSpells" :key="level.level">
+                                <template v-for="spell in level.spells" :key="spell.name">
                                     <template v-if="spell['Casting Time'] === 'Reaction' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                         <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                                     </template>
@@ -159,13 +159,13 @@ const hasAbilityTag = (ability, ...tagVariants) => {
                     <div class="sectionHeader">Free Actions</div>
                     <div class="sectionContent">
                         <div class="itemList">
-                            <template v-for="ability in parserStore.abilities">
+                            <template v-for="ability in parserStore.abilities" :key="ability.name">
                                 <template v-if="hasAbilityTag(ability, 'Free', 'Free Action', 'Passive')">
                                     <div class="dummyItem">{{ ability.name }}<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openDetailsModal(ability)"></div>
                                 </template>
                             </template>
-                            <template v-for="level in parserStore.spells.knownSpells">
-                                <template v-for="spell in level.spells">
+                            <template v-for="level in parserStore.spells.knownSpells" :key="level.level">
+                                <template v-for="spell in level.spells" :key="spell.name">
                                     <template v-if="spell['Casting Time'] === 'Free' && (parserStore.spells.isPrepared === false || spell['prepared'] === true)">
                                         <div class="dummyItem">{{spell.name}} ({{level.level}})<img class="rowIcon selectable" src="@/assets/icons/search.svg" @click="openSpellDetailsModal(spell)"></div>
                                     </template>
@@ -184,7 +184,7 @@ const hasAbilityTag = (ability, ...tagVariants) => {
             <div class="sectionHeader">Spell Slots</div>
             <div class="sectionContent">
                 <div class="spellSlotsDisplay">
-                    <template v-for="spellLevel in parserStore.spells.knownSpells.filter(level => level.level !== 'Cantrip')">
+                    <template v-for="spellLevel in parserStore.spells.knownSpells.filter(level => level.level !== 'Cantrip')" :key="spellLevel.level">
                         <div class="dummyStat">
                             <span class="statLabel">{{ spellLevel.level }}:</span>
                             <span @click="useSpellSlot(spellLevel)" :class="{ flashing: flashingSpells.has(spellLevel.level) }" class="statValue">{{ spellLevel.used }}/{{ spellLevel.slots }}</span>

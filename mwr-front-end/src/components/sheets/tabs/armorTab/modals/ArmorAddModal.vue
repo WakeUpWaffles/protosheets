@@ -75,7 +75,7 @@
         Type
         <div class="custom-select">
           <select v-model="armor">
-          <template v-for="data in constantStore.armors">
+          <template v-for="data in constantStore.armors" :key="armorValue(data)">
             <option v-if="armorValue(data).toLowerCase().includes(search.toLowerCase())" :value="armorValue(data)">{{armorValue(data)}}</option>
           </template>
           </select>

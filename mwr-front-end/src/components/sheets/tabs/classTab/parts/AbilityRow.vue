@@ -78,7 +78,7 @@
                 background: 'interactive',
                 'focus-trap': false,
                 'lock-scroll': false,
-                ability: props.abilityFields,\r
+                ability: props.abilityFields,
             }
         })
         abilityDetailsModal.open();

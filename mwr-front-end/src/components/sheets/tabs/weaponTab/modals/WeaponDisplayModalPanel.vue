@@ -112,7 +112,7 @@ watch(selectedHasCount, () => {
         <div class="row">
             <span>
                 Upgrades: 
-                <div v-for="(data, upgradeIndex) in selectedUpgrades" :key="data.name">
+                <div v-for="data in selectedUpgrades" :key="data.name">
                     <input :disabled="!selectedMetal" v-model="data.selected" type="checkbox"> 
                     {{ data.name }}
                     <select :disabled="!data.selected" v-model="data.tier">

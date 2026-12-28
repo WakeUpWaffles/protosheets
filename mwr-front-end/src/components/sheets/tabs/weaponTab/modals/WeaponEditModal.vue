@@ -120,7 +120,7 @@ import WeaponDisplayModalPanel from './WeaponDisplayModalPanel.vue';
         <div class="row">
             <span>
                 Upgrades: 
-                <div v-for="(data, upgradeIndex) in upgrades" :key="data.name">
+                <div v-for="data in upgrades" :key="data.name">
                     <input :disabled="!metal" v-model="data.selected" type="checkbox"> 
                     {{ data.name }}
                     <select :disabled="!data.selected" v-model="data.tier">
