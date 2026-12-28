@@ -11,7 +11,7 @@ import { VueDraggable } from 'vue-draggable-plus';
 import CurrencyBox from './CurrencyBox.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { useConstantStore } from '../../../../../stores/constant';
-import { computed, ref, markRaw, onMounted } from 'vue'
+import { ref, markRaw, onMounted } from 'vue'
 import ItemDisplayModalPanel from '../modals/ItemDisplayModalPanel.vue';
 import GenericIcon from '@/components/generic/GenericIcon.vue';
 import GenericPopup from '@/components/generic/GenericPopup.vue';
@@ -235,7 +235,7 @@ function deleteContainer(containerId) {
       <button class="button buttonMajor" :disabled="userStore.currentSheet.role === 'Read'" @click="addContainerModal.open()">Add New Storage</button>
       <span ref="attunedLabelEl" @mouseover="scheduleAttunements" @mouseleave="hideAttunements">Attuned: {{ playerStore.attunedItems.length }}</span>
       <GenericPopup :show="showAttunements" :anchor-el="attunedLabelEl" placement="below">
-        <div v-for="aItem in parserStore.attunedItems">
+        <div v-for="aItem in parserStore.attunedItems" :key="aItem.id">
           - {{ aItem.name }}
         </div>
       </GenericPopup>
@@ -274,7 +274,7 @@ function deleteContainer(containerId) {
       <br>Shared Containers
       <!-- Start For-Loop of Container Wrappers -->
       <VueDraggable v-model="userStore.currentCampaignShared.gear" handle=".handle" :animation="150" :key="userStore.currentCampaignShared.gear" :disabled="userStore.currentSheet.role === 'Read'">
-        <template v-for="data in userStore.currentCampaignShared.gear">
+        <template v-for="data in userStore.currentCampaignShared.gear" :key="data.id">
           <!-- Add Container -->
           <div class='containerWrapper containerWrapperShared'>
             <div class='row'>
