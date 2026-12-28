@@ -1,18 +1,13 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
-import { useConstantStore } from '@/stores/constant';
-import { useParserStore } from '@/stores/parser';
 import GenericTag from '@/components/generic/GenericTag.vue';
 import GenericIcon from '@/components/generic/GenericIcon.vue';
-import { computed, ref } from 'vue';
 import WeaponEditModal from '../modals/WeaponEditModal.vue';
 import { useModal } from 'vue-final-modal'
 
 const playerStore = usePlayerStore()
-const parserStore = useParserStore();
 const userStore = useUserStore()
-const constantStore = useConstantStore()
 
 
 
@@ -49,15 +44,6 @@ function updateVals(enabled, val){
     }
 }
 
-
-
-/**
- * Used to check if a weapon attribute is Versatile
- * @param name {String} Attribute to check
- */
-function isVersatile(name){
-    return name.startsWith('Versatile');
-}
 
 
 /**
@@ -113,7 +99,6 @@ function setCount(val){
     }
     playerStore.weapons.find(w => w.id === props.weapon.id).count = Math.max(val, 0);
 }
-
 
 
 

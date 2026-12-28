@@ -38,7 +38,7 @@ const computedSelectedArmor = computed(() => {
                 Piece: 
                 <select v-model="selectedPiece">
                     <option default disabled selected value="">Select One</option>
-                    <option v-for="piece in computedSelectedArmor.pieces" :value="piece.name">{{ piece.name }}</option>
+                    <option v-for="piece in computedSelectedArmor.pieces" :key="piece.name" :value="piece.name">{{ piece.name }}</option>
                 </select>
             </span>
         </div>
@@ -48,7 +48,7 @@ const computedSelectedArmor = computed(() => {
                 <select :disabled="!selectedPiece" v-model="selectedMaterial">
                     <option default disabled selected value="">Select One</option>
                     <template v-if="selectedPiece">
-                        <option v-for="material in computedSelectedArmor.pieces.find(p => p.name === selectedPiece).materials">{{ material.name }}</option>
+                        <option v-for="material in computedSelectedArmor.pieces.find(p => p.name === selectedPiece).materials" :key="material.name">{{ material.name }}</option>
                     </template>
                     
                 </select>

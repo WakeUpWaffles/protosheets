@@ -113,18 +113,18 @@ import WeaponDisplayModalPanel from './WeaponDisplayModalPanel.vue';
                 Metal: 
                 <select v-model="metal">
                     <option default disabled selected value="">Select One</option>
-                    <option v-for="metal in constantStore.metals" :value="metal.name">{{ metal.name }}</option>
+                    <option v-for="metal in constantStore.metals" :key="metal.name" :value="metal.name">{{ metal.name }}</option>
                 </select>
             </span>
         </div>
         <div class="row">
             <span>
                 Upgrades: 
-                <div v-for="data in upgrades">
+                <div v-for="data in upgrades" :key="data.name">
                     <input :disabled="!metal" v-model="data.selected" type="checkbox"> 
                     {{ data.name }}
                     <select :disabled="!data.selected" v-model="data.tier">
-                        <option v-for="tier in [1, 2, 3, 4]">{{ tier }}</option>
+                        <option v-for="tier in [1, 2, 3, 4]" :key="tier">{{ tier }}</option>
                     </select>
                 </div>
                 <!-- <select :disabled="!selectedMetal" v-model="selectedUpgrades">

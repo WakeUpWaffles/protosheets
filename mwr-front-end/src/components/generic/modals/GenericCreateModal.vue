@@ -24,7 +24,7 @@ const props = defineProps(['title']);
 /**
  * Emits 'confirm' when the content component emits it (bubbles up to close modal).
  */
-const emit = defineEmits(['confirm']);
+defineEmits(['confirm']);
 
 </script>
 

@@ -1,5 +1,4 @@
 <script setup>
-import { VueFinalModal } from 'vue-final-modal';
 import { reactive, ref } from 'vue'
 import { usePlayerStore } from '@/stores/player';
 import { socket } from '@/utilities/socket';
@@ -82,7 +81,7 @@ function addItem() {
     <div class="custom-select">
       <select v-model="container"> 
           <option disabled selected>Select...</option>
-          <option v-for="data in inv" :value="data.id">{{ data.name }}</option>
+          <option v-for="data in inv" :key="data.id" :value="data.id">{{ data.name }}</option>
       </select>
       <div class="select-arrow"></div>
     </div>
@@ -113,7 +112,7 @@ function addItem() {
         <div class="row centered">
           <select v-model="type">
             <option default disabled selected value="">Item Type...</option>
-            <option v-for="type in ['Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food', 'Magical']">
+            <option v-for="type in ['Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food', 'Magical']" :key="type">
               {{ type }}
             </option>
           </select>

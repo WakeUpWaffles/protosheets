@@ -100,7 +100,7 @@ function removeCat(ability){
             </div>
           </div>
           <div class="flex items-center justify-between align-middle">
-            <input class="text-sm" type="textbox" placeholder="New Skill Name" style="padding:8px; margin-top:4px;" v-model="inputs[abilityName]"></input>
+            <input class="text-sm" type="textbox" placeholder="New Skill Name" style="padding:8px; margin-top:4px;" v-model="inputs[abilityName]" />
             <button
                 type="button"
                 class="text-xs"
@@ -115,7 +115,7 @@ function removeCat(ability){
       <div
         class="w-72 rounded-xl border p-4"
       >
-        <input class="text-sm" type="textbox" placeholder="New Category Name" style="padding:8px; margin-top:4px;" v-model="catInput"></input>
+        <input class="text-sm" type="textbox" placeholder="New Category Name" style="padding:8px; margin-top:4px;" v-model="catInput" />
         <button 
             :disabled="!catInput"
             @click="addCat" 
@@ -130,8 +130,3 @@ function removeCat(ability){
 
 
 </style>
-
-
-
-
-

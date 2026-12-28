@@ -2,7 +2,6 @@
 import { useModal } from 'vue-final-modal';
 import { useUserStore } from '@/stores/user';
 import { socket } from "@/utilities/socket";
-import Swal from 'sweetalert2'; // Phased out. Remove once modal replaced.
 import SheetItem from './parts/SheetItem.vue';
 import CampaignItem from './parts/CampaignItem.vue';
 import CreateCampaignModal from './modals/CreateCampaignModal.vue';
@@ -157,5 +156,4 @@ function createSheet(){
     </div>
   </div>
 </template>
-
 

@@ -25,16 +25,16 @@ const selectedHasCount = ref(false)
 // Spell Filter Data
 // TODO: Find a way to save this? Maybe in the sheet-specific data?
 // That will allow the filters to be saved between sessions.
-let spellFilters = {
-    "Base Armor" : {
-        "Attribute" : "baseArmor",
-        "Data" : {
-            "Leather" : 1, 
-            "TCE" : 1,
-            "XGE" : 1,
-        }
-    }
-}
+// let spellFilters = {
+//     "Base Armor" : {
+//         "Attribute" : "baseArmor",
+//         "Data" : {
+//             "Leather" : 1, 
+//             "TCE" : 1,
+//             "XGE" : 1,
+//         }
+//     }
+// }
 
 const addWeaponModal = useModal({
   component: GenericModalLayout,
