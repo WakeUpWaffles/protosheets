@@ -1,5 +1,3 @@
-
-
 import { TRACKER_SOURCES } from '../trackerSources.js';
 import { childTotal, getCurrencyColumns, hasChildren } from '../trackerChildren.js';
 
@@ -421,22 +419,6 @@ function attrCalc(state, userStore, title, score){
     }
 }
 
-/**
- * Displays the level of proficiency/expertise the attribute has.
- * @return {String} Level of proficiency/expertise to display
- */
-function proficiencyDisplay(rawVal){
-  // If-else fallback check to override false/true values.
-  // Expertise is logged as 'E' and doesn't need fallback
-  let val = rawVal;
-  if(rawVal === false){
-    val = '-'
-  }else if(rawVal === true){
-    val = 'P'
-  }
-  return val
-}
-
 
 
 // // // END SCORES // // //
@@ -487,7 +469,7 @@ export default {
         obj['armorsAcVal'] = currentAC(state, obj['armors'])
         obj['armorsWeightVal'] = currentWeight(obj['armors'])
         
-        
+
 
         // Extra
         obj['playerInfo'] = [...state.playerInfo]
@@ -710,4 +692,3 @@ export default {
       return newState;
     }
   };
-  
