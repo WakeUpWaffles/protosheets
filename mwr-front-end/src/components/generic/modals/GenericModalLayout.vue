@@ -18,8 +18,8 @@
 
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { computed, reactive, ref, watch, markRaw, nextTick } from 'vue'
-import { sanitize, setElemActive } from '@/utilities/library.js';
+import { computed, reactive, ref, nextTick } from 'vue'
+import { setElemActive } from '@/utilities/library.js';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 import GenericCreateModal from './GenericCreateModal.vue';
