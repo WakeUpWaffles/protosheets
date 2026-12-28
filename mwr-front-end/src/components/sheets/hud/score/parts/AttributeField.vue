@@ -146,7 +146,7 @@ function addValue(){
     <div v-else-if="isEditable" class="type subheader-4">{{ type }}:</div>
     <input v-else-if="userStore.currentCampaignShared.skillCalc === 'Proficiency'" type="button" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @click="proficiencyCycle()">
     <input v-else type="text" class="score subheader-3" :value="parserStore.scores[props.title].ability[props.type].rawVal" @change="proficiencyChange">
-    <input v-if="isEditable" type="text" style="width: 6.5rem;" v-model="editValue" @keypress.enter="addValue"></input>
+    <input v-if="isEditable" type="text" style="width: 6.5rem;" v-model="editValue" @keypress.enter="addValue">
     <template v-else>
       <b class="type subheader-4">{{ type }}</b>
       <div :class="{'selectable': !userStore.isScoreBoxLocked, 'prevent-highlight': true, 'push': true}" >
