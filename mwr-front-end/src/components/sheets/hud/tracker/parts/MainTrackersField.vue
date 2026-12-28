@@ -1,14 +1,11 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
 import { useUserStore } from '@/stores/user'
-import { computed } from 'vue';
-import { useConstantStore } from '@/stores/constant';
 import { useParserStore } from '../../../../../stores/parser';
 import GenericTracker from '@/components/generic/GenericTracker.vue';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
-const constantStore = useConstantStore();
 const parserStore = useParserStore();
 
 /**
