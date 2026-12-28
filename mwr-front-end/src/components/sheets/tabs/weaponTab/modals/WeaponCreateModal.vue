@@ -125,7 +125,7 @@ function createWeapon() {
           Die Size
           <div class="custom-select">
             <select v-model="baseDieRoll">
-              <option v-for="size in [4, 6, 8, 10, 12]" :value="size">d{{ size }}</option>
+              <option v-for="size in [4, 6, 8, 10, 12]" :key="size" :value="size">d{{ size }}</option>
             </select>
           </div>
         </label>
