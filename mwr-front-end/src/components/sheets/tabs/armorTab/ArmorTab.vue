@@ -11,6 +11,7 @@ import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.v
 import ArmorDisplayModalPanel from './modals/ArmorDisplayModalPanel.vue';
 import { getRandomInt } from '../../../../utilities/library';
 import { VueDraggable } from 'vue-draggable-plus';
+import { buildFilter } from '@/utilities/filters';
 
 const constantStore = useConstantStore();
 const playerStore = usePlayerStore();
@@ -29,18 +30,10 @@ const userStore = useUserStore();
 let selectedArmor = ref('')
 const selectedPiece = ref('')
 const selectedMaterial = ref('')
-// Spell Filter Data
-// TODO: Find a way to save this? Maybe in the sheet-specific data?
-// That will allow the filters to be saved between sessions.
-let spellFilters = {
-    "Base Armor" : {
-        "Attribute" : "baseArmor",
-        "Data" : {
-            "Leather" : 1, 
-            "TCE" : 1,
-            "XGE" : 1,
-        }
-    }
+// properties is keyed by name (see ArmorRow.vue), so use the keys.
+const armorFilters = {
+    "Max Dex Cap": buildFilter(constantStore.armors, { attribute: 'maxDexMod', extract: (a) => a.maxDexMod === -1 ? 'Uncapped' : 'Capped', order: ['Uncapped', 'Capped'] }),
+    "Properties": buildFilter(constantStore.armors, { attribute: 'properties', extract: (a) => Array.isArray(a.properties) ? a.properties : Object.keys(a.properties ?? {}), matchAll: true }),
 }
 
 const addArmorModal = useModal({
@@ -53,8 +46,8 @@ const addArmorModal = useModal({
     tabFilter: 'armorCategory',
     selected: selectedArmor,
     hasSearch: true,
-    hasFilter: false,
-    //filters: spellFilters,
+    hasFilter: true,
+    filters: armorFilters,
     onConfirm() {
         let newArmor = {
             'id': getRandomInt(10000),

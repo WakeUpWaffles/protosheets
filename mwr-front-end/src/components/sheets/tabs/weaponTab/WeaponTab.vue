@@ -11,6 +11,7 @@ import {ref, markRaw} from 'vue';
 import WeaponCreateModal from './modals/WeaponCreateModal.vue';
 import GenericModalLayout from '@/components/generic/modals/GenericModalLayout.vue';
 import { getRandomInt } from '../../../../utilities/library';
+import { buildFilter, baseName } from '@/utilities/filters';
 
 const playerStore = usePlayerStore();
 const parserStore = useParserStore();
@@ -22,18 +23,10 @@ const selectedMetal = ref('')
 const selectedUpgrades = ref([])
 const selectedProficiency = ref(false)
 const selectedHasCount = ref(false)
-// Spell Filter Data
-// TODO: Find a way to save this? Maybe in the sheet-specific data?
-// That will allow the filters to be saved between sessions.
-let spellFilters = {
-    "Base Armor" : {
-        "Attribute" : "baseArmor",
-        "Data" : {
-            "Leather" : 1, 
-            "TCE" : 1,
-            "XGE" : 1,
-        }
-    }
+const weaponFilters = {
+    "Damage Type": buildFilter(constantStore.weapons, { attribute: 'damageType' }),
+    "Properties": buildFilter(constantStore.weapons, { attribute: 'properties', extract: (w) => (w.properties ?? []).map(baseName), matchAll: true }),
+    "Attack Type": buildFilter(constantStore.weapons, { attribute: 'attackType' }),
 }
 
 const addWeaponModal = useModal({
@@ -46,12 +39,12 @@ const addWeaponModal = useModal({
     tabFilter: 'weaponType',
     selected: selectedWeapon,
     hasSearch: true,
-    hasFilter: false,
+    hasFilter: true,
+    filters: weaponFilters,
     hasCreateNew: true,
     createTitle: 'Create Custom Weapon',
     createComponent: markRaw(WeaponCreateModal),
     createClosesAll: true,
-    //filters: spellFilters,
     onConfirm(val) {
         // The create form already sent the weapon to the server.
         if(val === 'createClosesAll'){

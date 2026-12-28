@@ -60,9 +60,10 @@ function cycleFilter(key, key2, value) {
     <div class="FilterModal">
         <h1>{{ props.title }}</h1>
         <hr>
+        <div class="FilterModalRows">
         <!-- Start a row per filter -->
         <template v-for="(value, key) in props.sources">
-            <div class="row">
+            <div class="row filterRow">
                 <span class='subheader-1'>{{ key }}</span>
                 <div class="row">
                     <template v-for="(value2, key2) in props.sources[key]['Data']">
@@ -71,6 +72,7 @@ function cycleFilter(key, key2, value) {
                 </div>
             </div>
         </template>
+        </div>
     </div>
     </VueFinalModal>
 </template>
@@ -81,6 +83,15 @@ function cycleFilter(key, key2, value) {
     display: flex;
     width: 40vw;
     flex-direction: column;
+}
+
+.FilterModalRows {
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.filterRow {
+    margin-bottom: 10px;
 }
 
 .FilterModal hr {
@@ -94,6 +105,7 @@ function cycleFilter(key, key2, value) {
     font-size: 0.8rem;
     border-radius: 5px;
     margin-right: 5px;
+    margin-bottom: 5px;
 }
 
 .filterClickable:hover {

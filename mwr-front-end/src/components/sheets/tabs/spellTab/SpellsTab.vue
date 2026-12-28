@@ -12,6 +12,7 @@ import DisplayModalPanel from './modals/DisplayModalPanel.vue';
 import CreateSpellModal from './modals/CreateSpellModal.vue';
 import { socket } from "@/utilities/socket";
 import { getNewId, getRandomInt } from '../../../../utilities/library';
+import { buildFilter, splitList } from '@/utilities/filters';
 
 const playerStore = usePlayerStore();
 const userStore = useUserStore();
@@ -30,31 +31,78 @@ const spellLevels = computed(() =>
 
 
 let selectedSpell = ref('')
-// Spell Filter Data
+// Spell filter helpers. Spell fields are free-text strings, so some are bucketed or split for filtering.
+const SECONDS_PER_UNIT = { round: 6, minute: 60, hour: 3600, day: 86400 };
+
+const yesNo = (bool) => bool ? 'Yes' : 'No';
+
+/** Converts "10 Minutes" style text to seconds, or null when there is no number and unit. */
+function toSeconds(text) {
+    const match = String(text).toLowerCase().match(/(\d+)\s*(round|minute|hour|day)/);
+    return match ? parseInt(match[1]) * SECONDS_PER_UNIT[match[2]] : null;
+}
+
+function compareCastingTime(a, b) {
+    const fixed = ['Action', 'Bonus', 'Reaction'];
+    const rank = (v) => {
+        const i = fixed.findIndex(f => v.startsWith(f));
+        return i === -1 ? fixed.length : i;
+    };
+    if (rank(a) !== rank(b)) return rank(a) - rank(b);
+    return (toSeconds(a) ?? Infinity) - (toSeconds(b) ?? Infinity) || a.localeCompare(b);
+}
+
+function spellComponents(spell) {
+    // Material text can contain commas, so drop parentheses before splitting.
+    const letters = String(spell['Components'] ?? '').replace(/\([^)]*\)/g, '').split(',').map(s => s.trim());
+    return ['V', 'S', 'M'].filter(l => letters.includes(l));
+}
+
+function spellSchool(spell) {
+    return String(spell['School'] ?? '').replace(/\(ritual\)/i, '').trim();
+}
+
+function durationBucket(spell) {
+    const text = String(spell['Duration'] ?? '').toLowerCase();
+    if (text.includes('instant')) return 'Instantaneous';
+    if (text.includes('until dispelled') || text.includes('special')) return 'Until Dispelled / Special';
+    const seconds = toSeconds(text);
+    if (seconds === null) return 'Other';
+    if (seconds <= 60) return 'Up to 1 Minute';
+    if (seconds <= 3600) return 'Up to 1 Hour';
+    if (seconds <= 86400) return 'Up to 24 Hours';
+    return 'Longer than 24 Hours';
+}
+
+function rangeBucket(spell) {
+    const text = String(spell['Range'] ?? '').toLowerCase();
+    if (text.startsWith('self')) return 'Self';
+    if (text.includes('touch')) return 'Touch';
+    if (text.includes('sight')) return 'Sight';
+    if (text.includes('unlimited')) return 'Unlimited';
+    if (text.includes('special')) return 'Special';
+    const mile = text.match(/(\d+)\s*mile/);
+    const feet = text.match(/(\d+)\s*(?:feet|foot|ft)/);
+    const distance = mile ? parseInt(mile[1]) * 5280 : feet ? parseInt(feet[1]) : null;
+    if (distance === null) return 'Other';
+    if (distance <= 30) return '30 ft or less';
+    if (distance <= 120) return '31 to 120 ft';
+    return 'Over 120 ft';
+}
+
+const allSpells = constantStore.spells;
+
+// Spell Filter Data. Rows with Extract match on any of the returned values.
 let spellFilters = {
-    "Book Sources" : {
-        "Attribute" : "Source",
-        "Data" : {
-        }
-    }
-}
-
-// Quick loop to add all spells source's to the filter
-for(let spell in constantStore.spells) {
-    // If the source isn't already in the filter, add it.
-    if(!spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]]) {
-        spellFilters["Book Sources"]["Data"][constantStore.spells[spell]["Source"]] = 1;
-    }
-}
-
-// Load all stored filters, reset to 1 if not found.
-for(let src in spellFilters["Book Sources"]["Data"]) {
-    if(localStorage.getItem(src)) {
-        spellFilters["Book Sources"]["Data"][src] = parseInt(localStorage.getItem(src));
-    } else {
-        spellFilters["Book Sources"]["Data"][src] = 1;
-        localStorage.setItem(src, 1);
-    }
+    "Book Sources": buildFilter(allSpells, { attribute: 'Source' }),
+    "Classes": buildFilter(allSpells, { attribute: 'Classes', extract: (s) => splitList(s['Classes']), matchAll: true }),
+    "Casting Time": buildFilter(allSpells, { attribute: 'Casting Time', order: compareCastingTime }),
+    "Components": buildFilter(allSpells, { attribute: 'Components', extract: spellComponents, order: ['V', 'S', 'M'], matchAll: true }),
+    "School": buildFilter(allSpells, { attribute: 'School', extract: spellSchool }),
+    "Ritual": buildFilter(allSpells, { attribute: 'School', extract: (s) => yesNo(/\(ritual\)/i.test(s['School'] ?? '')), order: ['Yes', 'No'] }),
+    "Concentration": buildFilter(allSpells, { attribute: 'Duration', extract: (s) => yesNo(/concentration/i.test(s['Duration'] ?? '')), order: ['Yes', 'No'] }),
+    "Duration": buildFilter(allSpells, { attribute: 'Duration', extract: durationBucket, order: ['Instantaneous', 'Up to 1 Minute', 'Up to 1 Hour', 'Up to 24 Hours', 'Longer than 24 Hours', 'Until Dispelled / Special', 'Other'] }),
+    "Range": buildFilter(allSpells, { attribute: 'Range', extract: rangeBucket, order: ['Self', 'Touch', '30 ft or less', '31 to 120 ft', 'Over 120 ft', 'Sight', 'Unlimited', 'Special', 'Other'] }),
 }
 
 const addSpellModal = useModal({
