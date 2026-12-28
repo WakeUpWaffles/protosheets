@@ -30,6 +30,20 @@ Pure helper module with no external dependencies; fully unit-testable.
 | `legacyCurrencyColumns` | one column per currency, empty/missing input, id de-duplication for colliding sanitized names |
 | `getCurrencyColumns` | prefers `currencyTrackers` array, falls back to legacy `currencies`, non-array `currencyTrackers`, null/undefined shared |
 
+### mwr-front-end/src/utilities/parsers/Rapture.js
+Test file: `mwr-front-end/tests/rapture.test.js` (51 tests)
+
+Pure parser module (its only imports are the already-covered pure utilities
+`trackerSources.js` / `trackerChildren.js`). Game data comes from a
+`constants` store injected per call, so tests stub that store — no Vite,
+Redis, or network needed.
+
+| Function | Covered cases |
+|---|---|
+| `renderWeapon` | attack value (melee STR, finesse DEX-vs-STR incl. tie, ranged DEX, explicit `attackAbility` override, proficiency, `bonusAttack`, negative values returned as numbers); damage dice (base die, metal dieIncrease, versatile toggle, case-insensitive tag match with parenthesised extras, Aqen's Protection extra die, versatile+aqen combination, missing-id preview weapons, d12 overflow cycling back to d4, unknown base die fallback, multi-die compaction); static damage (STR/DEX, ability override, negative number output, negative metal bonus, damage type); upgrades (zero bonuses, summed bonuses, tier descriptions, missing `WeaponUpgrades` throws TypeError); propertiesVal layout (metal/attack/damage entries, metal desc sign formatting, missing metal, ability shorthand labels, toggle selectable/selected state, non-toggle properties, unknown tag fallback, crit entry, proficient entry); purity (returns copy, no mutation) |
+| `diffState` | identical refs, unchanged/changed primitives, type mismatch, unchanged objects -> undefined, changed subtree collection, removed keys ignored, arrays equal/length-change/element-change (replace-on-change), nested arrays |
+| `applyChange` | merge into named character, unknown character returns original state, empty changes |
+
 ## Next candidates (ranked)
 
 1. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
@@ -44,15 +58,22 @@ Pure helper module with no external dependencies; fully unit-testable.
    Blocker: imports `./parsers/5e` without a file extension, which plain Node
    ESM cannot resolve (works only under Vite). Needs vitest or an extension
    added.
-4. **mwr-front-end/src/utilities/parsers/5e.js / Rapture.js** — large pure
-   parser logic; `constantStore` is injected via an `init`-style export, so
-   mockable. High value but sizable effort.
-5. **mwr-back-end/sheet.js** — `validateInputFormat` is a pure whitelist
+4. **mwr-front-end/src/utilities/parsers/5e.js** — large pure parser logic;
+   `constantStore` is injected via an `init`-style export, so mockable. High
+   value but sizable effort. (Rapture.js is now covered — see above; note the
+   5e parser has zero imports and should be similarly testable, but its
+   `render` shape is larger.)
+5. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
+   are pure but NOT exported; the exported functions (`createGiteaIssue`,
+   `attachFileToIssue`) hit axios/network. Testing needs either exports
+   added or axios mocking via module loader hooks. No Redis/import blocker.
+6. **mwr-back-end/sheet.js** — `validateInputFormat` is a pure whitelist
    validator and the top back-end candidate. Blocker: the module runs
    `await client.connect()` against Redis at import time, so it cannot be
-   imported without a live Redis. Needs refactor/mocking (out of scope for
-   zero-production-change runs).
-6. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
+   imported without a live Redis. Same blocker applies to
+   `mwr-back-end/users.js` and `mwr-back-end/data-objects/campaign.js`.
+   Needs refactor/mocking (out of scope for zero-production-change runs).
+7. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
    @vue/test-utils + jsdom; not set up in this repo.
 
 ## Notes / blockers
