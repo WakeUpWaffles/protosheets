@@ -1,17 +1,10 @@
 <script setup>
-import { useModal } from 'vue-final-modal'
 import { useUserStore } from '@/stores/user';
-import { onMounted, onUnmounted, ref } from "vue";
-import GenericIcon from '../../../generic/GenericIcon.vue';
-import { socket } from '../../../../utilities/socket';
+import { onMounted } from "vue";
 import GenericTracker from '../../../generic/GenericTracker.vue';
 import { TRACKER_SOURCES } from '@/utilities/trackerSources';
 
 const userStore = useUserStore();
-
-const props = defineProps([
-    'campaign'
-])
 
 function newTrackerId() {
     return 'tracker_' + Math.random().toString(36).slice(2, 10)
@@ -138,8 +131,3 @@ function handleRenameTracker(index, newName) {
 
 
 </style>
-
-
-
-
-
