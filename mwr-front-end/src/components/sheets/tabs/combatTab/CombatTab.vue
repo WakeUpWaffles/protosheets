@@ -1,13 +1,11 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player';
 import { useParserStore } from '@/stores/parser';
-import { useConstantStore } from '@/stores/constant';
 import { useModal } from 'vue-final-modal';
 import { defineAsyncComponent } from 'vue';
 
 const playerStore = usePlayerStore();
 const parserStore = useParserStore();
-const constantStore = useConstantStore();
 
 const flashingPotions = new Set();
 const flashingSpells = new Set();
@@ -50,7 +48,7 @@ const openDetailsModal = (ability) => {
       background: 'interactive',
       'focus-trap': false,
       'lock-scroll': false,
-      ability: ability,
+      ability: ability,\r
     }
   })
   abilityDetailsModal.open();
@@ -63,7 +61,7 @@ const openSpellDetailsModal = (spell) => {
       background: 'interactive',
       'focus-trap': false,
       'lock-scroll': false,
-      spell: spell,
+      spell: spell,\r
     }
   })
   spellDetailsModal.open();
