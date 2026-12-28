@@ -1,22 +1,22 @@
 # Protosheets
 
-A dynamic digital player sheet for tabletop RPGs. Players build and manage their characters online; edits sync live to everyone in the campaign.
+Protosheets is a digital player sheet for tabletop RPGs. Players build and manage their characters online, and every edit syncs live to everyone in the campaign. If you run a tabletop campaign and want one place for character sheets, this is for you.
 
 - **Live app:** [protosheets.com](https://protosheets.com)
 - **QA:** [qa.protosheets.com](https://qa.protosheets.com)
 
 ## How it's built
 
-Two independent Node.js apps talk to each other over Socket.IO:
+Two Node.js apps talk to each other over Socket.IO, a library for real-time client-server communication:
 
 | App | What it is | Stack |
 | --- | --- | --- |
-| `mwr-back-end/` | API server: auth, sessions, sheets, campaigns, Redis storage | Express + Socket.IO + Redis |
+| `mwr-back-end/` | API server: auth, sessions, sheets, campaigns | Express + Socket.IO + Redis |
 | `mwr-front-end/` | Web UI | Vue 3 + Vite + Tailwind CSS + Pinia |
 
-The back end stores all state in Redis — there is no relational database. Character sheets, campaigns, and users are Redis data structures; see [docs/DATABASE.md](docs/DATABASE.md) for the schema.
+All state lives in Redis, an in-memory key-value database. There is no relational database. Sheets, campaigns, and users are Redis data structures. See [docs/DATABASE.md](docs/DATABASE.md) for the schema.
 
-All real-time communication (sheet edits, campaign updates, login) goes through Socket.IO events rather than REST endpoints. The full event reference is in [docs/SOCKETS.md](docs/SOCKETS.md).
+All real-time communication — sheet edits, campaign updates, login — goes through Socket.IO events, not REST endpoints. The full event reference is in [docs/SOCKETS.md](docs/SOCKETS.md).
 
 ## Requirements
 
@@ -25,14 +25,18 @@ All real-time communication (sheet edits, campaign updates, login) goes through 
 
 ## Quick start
 
+> ⚠️ The back end will not start without a Redis URL. Complete step 1's environment setup *before* running the server.
+
 ### 1. Start the back end
+
+Install dependencies:
 
 ```sh
 cd mwr-back-end
 npm install
 ```
 
-Set the Redis connection URL, then start the server with hot reload:
+Set `MWR_REDIS_URL` to your Redis connection URL, then start the server with hot reload:
 
 ```sh
 # Windows (PowerShell)
@@ -45,7 +49,7 @@ npm run dev
 MWR_REDIS_URL=redis://127.0.0.1:6379 npm run dev
 ```
 
-The server listens on port 3000 by default. On Windows you can also use `start-back-end.bat`, which runs `nodemon ./index.js`.
+The server listens on port 3000. On Windows you can also run `start-back-end.bat`, which starts `nodemon ./index.js`.
 
 ### 2. Start the front end
 
@@ -57,7 +61,7 @@ npm install
 npm run dev
 ```
 
-Vite serves the app on port 5173. In development the front end connects to the back end at `http://localhost:3000` automatically — no extra configuration needed.
+Vite serves the app on port 5173. In development the front end connects to the back end at `http://localhost:3000` automatically. No extra configuration needed.
 
 ## Environment variables
 
@@ -69,15 +73,13 @@ Vite serves the app on port 5173. In development the front end connects to the b
 | `PORT` | no | `3000` | Port the server listens on |
 | `MWR_ENV` | no | `development` | Selects the CORS origin whitelist: `development`, `qa`, or `production` |
 
-> ⚠️ The back end will not connect without `MWR_REDIS_URL`. Set it before running `npm run dev`, or startup fails.
-
 ### Optional integrations
 
-These power the Tally form → Gitea issue intake webhook (`POST /webhooks/tally-issue`). Leave them unset to disable the feature; everything else works without them.
+These power the Tally form → Gitea issue intake webhook (`POST /webhooks/tally-issue`). Leave them unset to disable it. Everything else works without them.
 
 | Variable | Purpose |
 | --- | --- |
-| `TALLY_WEBHOOK_SECRET` | HMAC secret used to verify incoming webhook signatures |
+| `TALLY_WEBHOOK_SECRET` | Secret used to verify incoming webhook signatures |
 | `GITEA_URL` | Gitea instance URL, e.g. `https://git.example.com` |
 | `GITEA_TOKEN` | Personal access token with repo scope |
 | `GITEA_OWNER` | Repository owner or org |
@@ -85,7 +87,7 @@ These power the Tally form → Gitea issue intake webhook (`POST /webhooks/tally
 
 ### Front end
 
-The front end reads `MWR_ENV` at build time (via Vite `define`) to pick which back end to connect to:
+The front end reads `MWR_ENV` at build time to pick which back end to connect to:
 
 | `MWR_ENV` | Back end URL |
 | --- | --- |
@@ -107,7 +109,7 @@ MWR_ENV=qa npm run build
 | Production build | `npm run build` | `mwr-front-end/` |
 | Preview production build | `npm run preview` | `mwr-front-end/` |
 | Regenerate back-end API docs | `npm run docs` | `mwr-back-end/` |
-| Run a migration script | see `scripts/` | repo root |
+| Run a data migration | see `scripts/` | repo root |
 
 ## Documentation
 
