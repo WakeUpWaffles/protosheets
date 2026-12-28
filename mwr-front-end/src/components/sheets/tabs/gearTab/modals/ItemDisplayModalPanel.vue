@@ -1,6 +1,5 @@
 <script setup>
-import { VueFinalModal } from 'vue-final-modal';
-import { reactive, ref, watch} from 'vue'
+import { ref, watch} from 'vue'
 import { usePlayerStore } from '@/stores/player';
 import { socket } from '@/utilities/socket';
 import ItemDescriptionSections from '@/components/generic/ItemDescriptionSections.vue';
@@ -51,7 +50,7 @@ function cancelEdit(){
         Container: 
         <select v-model="selectedContainer">
             <option default disabled selected>Select Container</option>
-            <option v-for="container in playerStore.Inventory" :value="container.id">{{ container.name }}</option>
+            <option v-for="container in playerStore.Inventory" :key="container.id" :value="container.id">{{ container.name }}</option>
         </select>
     </div>
     <div class="row" v-if="!editSet">
@@ -99,7 +98,7 @@ function cancelEdit(){
         <div class="row">
             Type: 
             <select v-model="props.selectedItem.type"> 
-                <option v-for="type in ['Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food', 'Magical']">
+                <option v-for="type in ['Gear', 'Trade Goods', 'Weapons', 'Ammunitions', 'Armors', 'Focus', 'Tools', 'Food', 'Magical']" :key="type">
                 {{ type }}
                 </option>
             </select>
@@ -132,4 +131,3 @@ function cancelEdit(){
 
 <style scoped>
 </style>
-
