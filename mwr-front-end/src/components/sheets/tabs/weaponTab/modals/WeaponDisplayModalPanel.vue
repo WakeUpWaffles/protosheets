@@ -105,18 +105,18 @@ watch(selectedHasCount, () => {
                 Metal: 
                 <select v-model="selectedMetal">
                     <option default disabled selected value="">Select One</option>
-                    <option v-for="metal in constantStore.metals" :value="metal.name">{{ metal.name }}</option>
+                    <option v-for="metal in constantStore.metals" :key="metal.name" :value="metal.name">{{ metal.name }}</option>
                 </select>
             </span>
         </div>
         <div class="row">
             <span>
                 Upgrades: 
-                <div v-for="data in selectedUpgrades">
+                <div v-for="(data, upgradeIndex) in selectedUpgrades" :key="data.name">
                     <input :disabled="!selectedMetal" v-model="data.selected" type="checkbox"> 
                     {{ data.name }}
                     <select :disabled="!data.selected" v-model="data.tier">
-                        <option v-for="tier in [1, 2, 3, 4]">{{ tier }}</option>
+                        <option v-for="tier in [1, 2, 3, 4]" :key="tier">{{ tier }}</option>
                     </select>
                 </div>
                 <!-- <select :disabled="!selectedMetal" v-model="selectedUpgrades">
