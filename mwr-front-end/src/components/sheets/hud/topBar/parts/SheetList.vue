@@ -26,7 +26,7 @@ function populatePlayerSheet(e) {
       <div class="custom-select w-full">
         <select @change="populatePlayerSheet" class="w-full">
         <option default disabled selected value="">Select sheet...</option>
-        <template v-for="[key,value] in Object.entries(userStore.campaignSheets)">
+        <template v-for="value in userStore.campaignSheets" :key="value.id">
           <option :value="value.id"><b v-if="selectedSheet === value">*</b>{{ value.name }} [{{ value.role }}]</option>
         </template>
         </select>
