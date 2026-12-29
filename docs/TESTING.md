@@ -7,13 +7,27 @@ candidates. All tests use Node's built-in test runner (`node:test` +
 ## How to run
 
 - Front-end tests: `cd mwr-front-end && npm test`
-- Back-end tests (once added): `cd mwr-back-end && npm test`
+- Back-end tests: `cd mwr-back-end && npm test`
 
 Both use `node --test "tests/**/*.test.js"` (the quoted glob is required on
 this Node build; a bare directory arg like `node --test tests/` does not
-resolve).
+resolve). The back-end script additionally loads `tests/redisHook.mjs` via
+`--import`, which redirects the `redis` package to a stub (`tests/stubs/redis.mjs`)
+so modules that `await client.connect()` at import time can be imported
+without a live Redis server. No production code is modified.
 
 ## Covered
+
+### mwr-back-end/sheet.js — `validateInputFormat`
+Test file: `mwr-back-end/tests/sheet.test.js` (28 tests)
+
+Whitelist validator that guards Redis JSON queries against injection.
+Imported via the redis module-loader hook (see "How to run"), so no live
+Redis is needed and production code is untouched.
+
+| Function | Covered cases |
+|---|---|
+| `validateInputFormat` | non-string inputs (null/number/undefined/object/array/empty string) return null without warn; username: default type, allowed charset (alnum/underscore/hyphen), 1-char and 50-char bounds, 51-char rejection, spaces/dots/quotes/brackets/JSONPath payloads/whitespace rejection, warn message content; sheetId: lowercase hex suffix, 4-hex-char minimum real-world form, 20-hex upper bound, 21-hex rejection, missing prefix, uppercase, non-hex letters, bare `sheet`, injection payload; unknown type falls through (documented current behavior) |
 
 ### mwr-front-end/src/utilities/trackerChildren.js
 Test file: `mwr-front-end/tests/trackerChildren.test.js` (25 tests)
@@ -53,9 +67,8 @@ boundary for `addWeapon`). constant.js connects to Redis at import time, so
 the test stubs the `redis` package via a `node:module` loader hook, strips the
 Redis bootstrap lines from the source read from disk, and loads the rest as a
 data: URL module with `sanitizeWeapon` re-exported. No production code changed;
-no live Redis needed. The back-end test harness was set up this run:
-`mwr-back-end/tests/` created and the package.json test script changed from
-the stub to `node --test "tests/**/*.test.js"`.
+no live Redis needed (uses the shared `tests/redisHook.mjs` stub hook; see
+"How to run").
 
 | Area | Covered cases |
 |---|---|
@@ -66,32 +79,35 @@ the stub to `node --test "tests/**/*.test.js"`.
 
 ## Next candidates (ranked)
 
-1. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
-   `getRandomInt`, `setElemActive` are pure/DOM-testable. Blocker: the module
-   imports `vue-toast-notification` (CJS named-export interop error under plain
-   Node) and `vue`. Needs a vitest/jsdom setup or a test that mocks those
-   deps. Note: `getRandomInt(max)` returns `[0, max)` but its JSDoc says
-   inclusive — verify intended behavior when testing.
-2. **mwr-front-end/src/utilities/trackerSources.js** — tiny pure map
-   (`TRACKER_SOURCES`); trivially testable, low value on its own.
-3. **mwr-front-end/src/utilities/parseMap.js** — `getParser` mapping.
-   Blocker: imports `./parsers/5e` without a file extension, which plain Node
-   ESM cannot resolve (works only under Vite). Needs vitest or an extension
-   added.
-4. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
+1. **mwr-back-end/functions.js** — `validateRole` builds a JSONPath from
+   validated ids and checks roles. Now reachable thanks to the redis stub
+   hook; the stub's `json.get` returns null, so the false branch is testable
+   without changes, and a deeper test could override the stub's response.
+   Also covers `validateInputFormat` integration (invalid ids -> false).
+2. **mwr-back-end/data-objects/campaign.js / users.js** — same redis-stub
+   approach as sheet.js (sheet.js `validateInputFormat` is already covered,
+   see `tests/sheet.test.js`); test the pure/validation branches first
+   (`validatePasswordStrength` in users.js is a pure whitelist helper), mock
+   `json.get`/`json.set` responses for the data-access paths.
+3. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
    added or axios mocking via module loader hooks. No Redis/import blocker.
-5. **mwr-back-end/sheet.js / users.js / data-objects/campaign.js** —
-   `validateInputFormat` (sheet.js), `validatePasswordStrength` (users.js)
-   and friends are pure whitelist/pure helpers. Blocker: each module runs
-   `await client.connect()` against Redis at import time. NOTE: the
-   constant.js sanitizeWeapon tests (2026-12-29) prove this is workable
-   without production changes — a `node:module` loader hook can stub `redis`
-   and the source can be loaded with the bootstrap stripped and internal
-   helpers re-exported (see `mwr-back-end/tests/sanitizeWeapon.test.js`).
-   Apply the same technique to these modules next.
-6. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
+4. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
+   `getRandomInt`, `setElemActive` are pure/DOM-testable. Blocker: the module
+   imports `vue-toast-notification` (CJS named-export interop error under plain
+   Node) and `vue`. A `node:module` registerHooks stub for
+   `vue-toast-notification` unblocks `formatDescription`/`getNewId`/
+   `getRandomInt` (verified working); `setElemActive`/`sanitize` still need
+   DOM (jsdom or vitest). Note: `getRandomInt(max)` returns `[0, max)` but its
+   JSDoc says inclusive — verify intended behavior when testing.
+5. **mwr-front-end/src/utilities/trackerSources.js** — tiny pure map
+   (`TRACKER_SOURCES`); trivially testable, low value on its own.
+6. **mwr-front-end/src/utilities/parseMap.js** — `getParser` mapping.
+   Blocker: imports `./parsers/5e` without a file extension, which plain Node
+   ESM cannot resolve (works only under Vite). Needs vitest or an extension
+   added.
+7. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
    @vue/test-utils + jsdom; not set up in this repo.
 
 ## Excluded (do not write tests for)
