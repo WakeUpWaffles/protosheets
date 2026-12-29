@@ -58,6 +58,25 @@ Redis, or network needed.
 | `diffState` | identical refs, unchanged/changed primitives, type mismatch, unchanged objects -> undefined, changed subtree collection, removed keys ignored, arrays equal/length-change/element-change (replace-on-change), nested arrays |
 | `applyChange` | merge into named character, unknown character returns original state, empty changes |
 
+### mwr-back-end/constant.js — sanitizeWeapon (weapon validation)
+Test file: `mwr-back-end/tests/sanitizeWeapon.test.js` (16 tests)
+
+`sanitizeWeapon` is the module-internal pure validator that whitelists and
+strips user-submitted weapon payloads before they reach Redis (security
+boundary for `addWeapon`). constant.js connects to Redis at import time, so
+the test stubs the `redis` package via a `node:module` loader hook, strips the
+Redis bootstrap lines from the source read from disk, and loads the rest as a
+data: URL module with `sanitizeWeapon` re-exported. No production code changed;
+no live Redis needed (uses the shared `tests/redisHook.mjs` stub hook; see
+"How to run").
+
+| Area | Covered cases |
+|---|---|
+| Happy path | clean weapon round-trip; extra fields (id, secret, __proto__) stripped; empty properties allowed; property extras with `/+'` characters (e.g. `Thrown (20/60)`); whitelisted name characters; boundary values (d4/d12, count 1/10, 100-char name, 20 properties/acceptedTypes) |
+| Bad input | null/undefined/string/number/array input -> null |
+| Per-field rejection | name (empty, non-string, 101 chars, `;`/quotes/`+`/apostrophe, leading/trailing space); weaponType/attackType/damageType (null, non-string, invalid chars, empty); baseDieRoll (non-standard dice, non-integer, string, null); baseDieCount (0, negative, 11, float, string, NaN, Infinity); properties (non-array, >20, invalid chars, non-string entries, malformed parens); acceptedTypes (non-array, >20, invalid chars, null entries) |
+| Structure | every required field missing -> null (all 8 fields) |
+
 ## Next candidates (ranked)
 
 1. **mwr-back-end/functions.js** — `validateRole` builds a JSONPath from
@@ -66,7 +85,9 @@ Redis, or network needed.
    without changes, and a deeper test could override the stub's response.
    Also covers `validateInputFormat` integration (invalid ids -> false).
 2. **mwr-back-end/data-objects/campaign.js / users.js** — same redis-stub
-   approach as sheet.js; test the pure/validation branches first, mock
+   approach as sheet.js (sheet.js `validateInputFormat` is already covered,
+   see `tests/sheet.test.js`); test the pure/validation branches first
+   (`validatePasswordStrength` in users.js is a pure whitelist helper), mock
    `json.get`/`json.set` responses for the data-access paths.
 3. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
