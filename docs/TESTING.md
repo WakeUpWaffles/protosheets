@@ -44,6 +44,26 @@ Redis, or network needed.
 | `diffState` | identical refs, unchanged/changed primitives, type mismatch, unchanged objects -> undefined, changed subtree collection, removed keys ignored, arrays equal/length-change/element-change (replace-on-change), nested arrays |
 | `applyChange` | merge into named character, unknown character returns original state, empty changes |
 
+### mwr-back-end/constant.js — sanitizeWeapon (weapon validation)
+Test file: `mwr-back-end/tests/sanitizeWeapon.test.js` (16 tests)
+
+`sanitizeWeapon` is the module-internal pure validator that whitelists and
+strips user-submitted weapon payloads before they reach Redis (security
+boundary for `addWeapon`). constant.js connects to Redis at import time, so
+the test stubs the `redis` package via a `node:module` loader hook, strips the
+Redis bootstrap lines from the source read from disk, and loads the rest as a
+data: URL module with `sanitizeWeapon` re-exported. No production code changed;
+no live Redis needed. The back-end test harness was set up this run:
+`mwr-back-end/tests/` created and the package.json test script changed from
+the stub to `node --test "tests/**/*.test.js"`.
+
+| Area | Covered cases |
+|---|---|
+| Happy path | clean weapon round-trip; extra fields (id, secret, __proto__) stripped; empty properties allowed; property extras with `/+'` characters (e.g. `Thrown (20/60)`); whitelisted name characters; boundary values (d4/d12, count 1/10, 100-char name, 20 properties/acceptedTypes) |
+| Bad input | null/undefined/string/number/array input -> null |
+| Per-field rejection | name (empty, non-string, 101 chars, `;`/quotes/`+`/apostrophe, leading/trailing space); weaponType/attackType/damageType (null, non-string, invalid chars, empty); baseDieRoll (non-standard dice, non-integer, string, null); baseDieCount (0, negative, 11, float, string, NaN, Infinity); properties (non-array, >20, invalid chars, non-string entries, malformed parens); acceptedTypes (non-array, >20, invalid chars, null entries) |
+| Structure | every required field missing -> null (all 8 fields) |
+
 ## Next candidates (ranked)
 
 1. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
@@ -62,12 +82,15 @@ Redis, or network needed.
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
    added or axios mocking via module loader hooks. No Redis/import blocker.
-5. **mwr-back-end/sheet.js** — `validateInputFormat` is a pure whitelist
-   validator and the top back-end candidate. Blocker: the module runs
-   `await client.connect()` against Redis at import time, so it cannot be
-   imported without a live Redis. Same blocker applies to
-   `mwr-back-end/users.js` and `mwr-back-end/data-objects/campaign.js`.
-   Needs refactor/mocking (out of scope for zero-production-change runs).
+5. **mwr-back-end/sheet.js / users.js / data-objects/campaign.js** —
+   `validateInputFormat` (sheet.js), `validatePasswordStrength` (users.js)
+   and friends are pure whitelist/pure helpers. Blocker: each module runs
+   `await client.connect()` against Redis at import time. NOTE: the
+   constant.js sanitizeWeapon tests (2026-12-29) prove this is workable
+   without production changes — a `node:module` loader hook can stub `redis`
+   and the source can be loaded with the bootstrap stripped and internal
+   helpers re-exported (see `mwr-back-end/tests/sanitizeWeapon.test.js`).
+   Apply the same technique to these modules next.
 6. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
    @vue/test-utils + jsdom; not set up in this repo.
 
