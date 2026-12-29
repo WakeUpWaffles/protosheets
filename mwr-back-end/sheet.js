@@ -380,9 +380,7 @@ export function addUserAccess(userId, sheetId, role) {
         return Promise.resolve();
     }
     
-    client.json.ARRAPPEND('sheets', '$[?(@.id == "' + sanitizedSheetId + '")].accessableBy', {'user': sanitizedUserId, 'role': role}).then(result => {
-        
-    });
+    client.json.ARRAPPEND('sheets', '$[?(@.id == "' + sanitizedSheetId + '")].accessableBy', {'user': sanitizedUserId, 'role': role});
 }
 
 /**
