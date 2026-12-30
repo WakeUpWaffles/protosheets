@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { createClient } from 'redis';
 const client = createClient({
     url: process.env.MWR_REDIS_URL
