@@ -58,6 +58,24 @@ Redis, or network needed.
 | `diffState` | identical refs, unchanged/changed primitives, type mismatch, unchanged objects -> undefined, changed subtree collection, removed keys ignored, arrays equal/length-change/element-change (replace-on-change), nested arrays |
 | `applyChange` | merge into named character, unknown character returns original state, empty changes |
 
+### mwr-back-end/functions.js — `validateRole`
+Test file: `mwr-back-end/tests/functions.test.js` (22 tests)
+
+Sheet role-access check. `validateRole(userId, sheetId, roleNeeded)`
+sanitizes both ids through sheet.js `validateInputFormat` (reject ->
+`false`), then builds a JSONPath filter over the `sheets` key and checks
+the matching `accessableBy` entry's role against `roleNeeded`. Imported
+via the shared redis stub hook (see "How to run"), so no live Redis is
+needed and production code is untouched.
+
+| Area | Covered cases |
+|---|---|
+| Invalid userId | null/number/undefined/empty string, 51-char (over limit), space, dot, quote, non-ASCII, JSONPath filter payload -> resolves false; warn message content asserted |
+| Invalid sheetId | uppercase prefix, uppercase hex, missing `sheet` prefix, non-hex letters, empty, 21-hex (over limit), JSONPath filter payload -> resolves false |
+| Both invalid | two rejection warnings emitted (validation runs for both ids before the redis call) |
+| Valid inputs | underscores/hyphens accepted, boundary lengths (50-char username, 20-hex suffix), empty `roleNeeded` — validation passes (no warn) and the redis lookup is reached |
+| Latent bug documented | the stub's `json.get` returns null and `validateRole` indexes `res[0]` with no null guard, so the promise rejects with TypeError on the stub; tests assert this current behavior. If a null guard is ever added, these tests must be updated. |
+
 ### mwr-back-end/constant.js — sanitizeWeapon (weapon validation)
 Test file: `mwr-back-end/tests/sanitizeWeapon.test.js` (16 tests)
 
@@ -79,21 +97,15 @@ no live Redis needed (uses the shared `tests/redisHook.mjs` stub hook; see
 
 ## Next candidates (ranked)
 
-1. **mwr-back-end/functions.js** — `validateRole` builds a JSONPath from
-   validated ids and checks roles. Now reachable thanks to the redis stub
-   hook; the stub's `json.get` returns null, so the false branch is testable
-   without changes, and a deeper test could override the stub's response.
-   Also covers `validateInputFormat` integration (invalid ids -> false).
-2. **mwr-back-end/data-objects/campaign.js / users.js** — same redis-stub
-   approach as sheet.js (sheet.js `validateInputFormat` is already covered,
-   see `tests/sheet.test.js`); test the pure/validation branches first
-   (`validatePasswordStrength` in users.js is a pure whitelist helper), mock
-   `json.get`/`json.set` responses for the data-access paths.
-3. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
+1. **mwr-back-end/data-objects/campaign.js / users.js** — same redis-stub
+   approach as sheet.js/functions.js; test the pure/validation branches
+   first (`validatePasswordStrength` in users.js is a pure whitelist
+   helper), mock `json.get`/`json.set` responses for the data-access paths.
+2. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
    added or axios mocking via module loader hooks. No Redis/import blocker.
-4. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
+3. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
    `getRandomInt`, `setElemActive` are pure/DOM-testable. Blocker: the module
    imports `vue-toast-notification` (CJS named-export interop error under plain
    Node) and `vue`. A `node:module` registerHooks stub for
@@ -101,13 +113,13 @@ no live Redis needed (uses the shared `tests/redisHook.mjs` stub hook; see
    `getRandomInt` (verified working); `setElemActive`/`sanitize` still need
    DOM (jsdom or vitest). Note: `getRandomInt(max)` returns `[0, max)` but its
    JSDoc says inclusive — verify intended behavior when testing.
-5. **mwr-front-end/src/utilities/trackerSources.js** — tiny pure map
+4. **mwr-front-end/src/utilities/trackerSources.js** — tiny pure map
    (`TRACKER_SOURCES`); trivially testable, low value on its own.
-6. **mwr-front-end/src/utilities/parseMap.js** — `getParser` mapping.
+5. **mwr-front-end/src/utilities/parseMap.js** — `getParser` mapping.
    Blocker: imports `./parsers/5e` without a file extension, which plain Node
    ESM cannot resolve (works only under Vite). Needs vitest or an extension
    added.
-7. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
+6. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
    @vue/test-utils + jsdom; not set up in this repo.
 
 ## Excluded (do not write tests for)
