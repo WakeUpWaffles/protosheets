@@ -152,41 +152,41 @@ test('validateRole: bad userId and bad sheetId each produce a rejection warning'
 // ---------------------------------------------------------------------------
 // Valid inputs
 //
-// The stub's client.json.get always returns null, but validateRole indexes
-// res[0] without a null guard. With well-formed ids the lookup is reached and
-// `null[0]` throws a TypeError inside the .then callback, so the returned
-// promise rejects. This test documents that current behavior — a latent bug
-// in production code (real Redis returns an array; the stub does not) — and
-// proves the validation gates were passed before the crash (no console.warn).
-// If a null guard is ever added to validateRole, update this test.
+// The stub's client.json.get always returns null. With the null guard added
+// for #132, validateRole resolves false instead of throwing a TypeError.
+// These tests prove the validation gates were passed (no console.warn) and
+// that a null lookup result yields a clean false.
 // ---------------------------------------------------------------------------
 
-test('validateRole: valid ids pass validation and reach the redis lookup (TypeError documented)', async () => {
+test('validateRole: valid ids pass validation and a null lookup resolves false', async () => {
     const { result, warnings } = withCapturedWarn(() =>
         validateRole('alice', 'sheetabc123', ['owner']));
     // Validation passed for both ids: no rejection was logged.
     assert.equal(warnings.length, 0);
-    // The lookup was reached; the stub returned null and res[0] threw.
-    await assert.rejects(result, TypeError);
+    // Null guard added for #132: the stub's null lookup now resolves false.
+    assert.equal(await result, false);
 });
 
-test('validateRole: valid ids still reject with TypeError when roleNeeded is empty', async () => {
+test('validateRole: valid ids with empty roleNeeded resolve false on null lookup', async () => {
     const { result, warnings } = withCapturedWarn(() =>
         validateRole('user_1', 'sheet1a2b3c', []));
     assert.equal(warnings.length, 0);
-    await assert.rejects(result, TypeError);
+    // Null guard added for #132: the stub's null lookup now resolves false.
+    assert.equal(await result, false);
 });
 
 test('validateRole: usernames with underscores and hyphens pass validation', async () => {
     const { result, warnings } = withCapturedWarn(() =>
         validateRole('user_name-123', 'sheetdeadbeef', ['owner', 'editor']));
     assert.equal(warnings.length, 0);
-    await assert.rejects(result, TypeError);
+    // Null guard added for #132: the stub's null lookup now resolves false.
+    assert.equal(await result, false);
 });
 
 test('validateRole: boundary-length valid inputs (50-char user, 20-hex sheet) pass validation', async () => {
     const { result, warnings } = withCapturedWarn(() =>
         validateRole('a'.repeat(50), 'sheet' + 'a'.repeat(20), ['owner']));
     assert.equal(warnings.length, 0);
-    await assert.rejects(result, TypeError);
+    // Null guard added for #132: the stub's null lookup now resolves false.
+    assert.equal(await result, false);
 });
