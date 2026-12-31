@@ -23,7 +23,7 @@ export function validateRole(userId, sheetId, roleNeeded){
     return client.json.get('sheets', {
         path: strPath
     }).then(res => {
-        if(!res[0]){
+        if(!res || !res[0]){
             return false;
         }
         return roleNeeded.includes(res[0]['role'])
