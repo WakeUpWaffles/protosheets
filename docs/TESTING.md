@@ -76,6 +76,24 @@ needed and production code is untouched.
 | Valid inputs | underscores/hyphens accepted, boundary lengths (50-char username, 20-hex suffix), empty `roleNeeded` — validation passes (no warn) and the redis lookup is reached |
 | Latent bug documented | the stub's `json.get` returns null and `validateRole` indexes `res[0]` with no null guard, so the promise rejects with TypeError on the stub; tests assert this current behavior. If a null guard is ever added, these tests must be updated. |
 
+### mwr-back-end/users.js — user account helpers
+Test file: `mwr-back-end/tests/users.test.js` (35 tests)
+
+Imported via the shared redis stub hook (see "How to run"), so no live Redis
+is needed and production code is untouched. The stub (`tests/stubs/redis.mjs`)
+now returns a singleton client and exposes setter functions
+(`setJsonGet`, `setSendCommand`, `setExists`, `setSetEx`, ...) so tests can
+script Redis responses per test and restore defaults with `resetOverrides()`.
+
+| Function | Covered cases |
+|---|---|
+| `validatePasswordStrength` | all-requirements pass; each single requirement missing (upper/lower/number/length → 3/4 invalid); 8-char minLength boundary pass / 7-char fail; only 1 requirement met; empty string (0/4); documented current behavior: JSDoc mentions a 5th "special char" requirement but only 4 are tracked — special chars do not raise the score |
+| `hashPassword` | bcrypt round-trip (`$2` prefix, `bcrypt.compare` verifies); distinct salts produce distinct hashes |
+| `getUser` | invalid username (null/empty/special chars) → null with warn; user found → returned with `private` stripped; not found (empty array and null response) → null |
+| `validateUser` | invalid username → null; user not found → null; wrong password vs bcrypt hash → null; correct password vs bcrypt hash → user with `sessionId` set and password stripped; plaintext-password match triggers bcrypt migration (`JSON.SET` sendCommand called) and returns user; wrong plaintext → null |
+| `addUser` | invalid username → `{success:false, error:'Invalid username format'}`; duplicate → 'User already exists'; weak password → 'Password does not meet complexity requirements'; valid + new key (`exists`=false) → success; valid + existing key (`exists`=true) → success; sendCommand null → 'Failed to add user to database'; omitted password → user created without one |
+| `changeUserPassword` | invalid username → error + empty requirements; weak password → complexity error with requirements/score; valid + Redis 'OK' → success; valid + non-OK → 'Failed to update password in database' |
+
 ### mwr-back-end/constant.js — sanitizeWeapon (weapon validation)
 Test file: `mwr-back-end/tests/sanitizeWeapon.test.js` (16 tests)
 
@@ -97,10 +115,13 @@ no live Redis needed (uses the shared `tests/redisHook.mjs` stub hook; see
 
 ## Next candidates (ranked)
 
-1. **mwr-back-end/data-objects/campaign.js / users.js** — same redis-stub
-   approach as sheet.js/functions.js; test the pure/validation branches
-   first (`validatePasswordStrength` in users.js is a pure whitelist
-   helper), mock `json.get`/`json.set` responses for the data-access paths.
+1. **mwr-back-end/data-objects/campaign.js** — same redis-stub approach as
+   users.js (now possible via the stub's setter functions); test the
+   validation branches of the exported `getCampaign`/`getCampaignByName`/
+   `getUserCampaigns`/`getTemplate` and the blank-payload guard in
+   `updateCampaignShared`. Note: `addCampaign` has a latent bug (fire-and-
+   forget collision check in a `do…while`, plus `client.json.ARRAPPEND` which
+   is not a real redis client method) — document, don't fix.
 2. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
