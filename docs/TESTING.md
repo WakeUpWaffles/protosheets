@@ -113,16 +113,29 @@ no live Redis needed (uses the shared `tests/redisHook.mjs` stub hook; see
 | Per-field rejection | name (empty, non-string, 101 chars, `;`/quotes/`+`/apostrophe, leading/trailing space); weaponType/attackType/damageType (null, non-string, invalid chars, empty); baseDieRoll (non-standard dice, non-integer, string, null); baseDieCount (0, negative, 11, float, string, NaN, Infinity); properties (non-array, >20, invalid chars, non-string entries, malformed parens); acceptedTypes (non-array, >20, invalid chars, null entries) |
 | Structure | every required field missing -> null (all 8 fields) |
 
+### mwr-back-end/data-objects/campaign.js — campaign data-object helpers
+Test file: `mwr-back-end/tests/campaign.test.js` (55 tests)
+
+Imported via the shared redis stub hook (see "How to run"), so no live Redis
+is needed and production code is untouched. The stub's `json.ARRAPPEND` and
+`json.DEL` used by the access-mutating helpers are scripted per test with
+test-file overrides.
+
+| Function | Covered cases |
+|---|---|
+| `getCampaign` | non-string/empty campaignId → `[]` without touching redis; missing `camp` prefix, uppercase hex, >20 hex chars, bare `camp` (boundary: needs ≥1 hex digit), JSONPath injection payload → rejected; valid 1-hex (lower) and 20-hex (upper) boundaries query the campaigns filter path; not-found → empty array |
+| `getCampaignByName` | non-string/empty name → `[]`; punctuation/injection payload rejected; 100-char upper boundary accepted, 101 rejected; valid name queries the name filter path |
+| `getUserCampaigns` | non-string userId, special chars, 51-char (over limit) → `[]`; valid userId builds the `accessableBy` filter path |
+| `getTemplate` | non-string, uppercase prefix, missing hex suffix → `[]`; valid id queries `campaignTemplates` |
+| `addCampaignUserAccess` / `updateCampaignUserAccess` / `removeCampaignUserAccess` | invalid userId/campaignId resolve without touching redis; valid ids issue ARRAPPEND / JSON.SET / DEL on the nested access paths; non-OK and redis-error paths return false |
+| `updateCampaignSheetAccess` / `removeCampaignSheetAccess` | invalid sheetId/campaignId rejected; valid ids append to / DEL the campaign sheets list |
+| `addCampaign` | invalid userId/name resolve without appending; valid input appends a blank campaign with default shared state; LATENT BUG documented: collision check is fire-and-forget in a `do…while` so a detected collision is ignored, and `client.json.ARRAPPEND` is not a real redis client method |
+| `addCampaignFromTemplate` | invalid input resolves without appending; template shared data merged over defaults; missing template / `data=null` fall back to defaults |
+| `updateCampaignShared` | invalid campaignId → false without touching redis; non-blank payload skips lookup and JSON.SETs on OK; blank-payload guard (`null`, `{}`, partially-blank) rejected when existing shared state is non-blank, proceeds when all-empty or campaign not found; lookup throw logged but JSON.SET still proceeds; LATENT INCONSISTENCY documented: campaignName whitelist accepts a name as campaignId; non-OK and redis-error paths |
+
 ## Next candidates (ranked)
 
-1. **mwr-back-end/data-objects/campaign.js** — same redis-stub approach as
-   users.js (now possible via the stub's setter functions); test the
-   validation branches of the exported `getCampaign`/`getCampaignByName`/
-   `getUserCampaigns`/`getTemplate` and the blank-payload guard in
-   `updateCampaignShared`. Note: `addCampaign` has a latent bug (fire-and-
-   forget collision check in a `do…while`, plus `client.json.ARRAPPEND` which
-   is not a real redis client method) — document, don't fix.
-2. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
+1. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
    added or axios mocking via module loader hooks. No Redis/import blocker.
