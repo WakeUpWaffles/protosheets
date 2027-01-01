@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { type } from "os";
 import { createClient } from 'redis';
 import bcrypt from 'bcryptjs';
 

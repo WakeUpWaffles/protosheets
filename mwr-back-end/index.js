@@ -1,10 +1,9 @@
-import cors from 'cors'
 import crypto from 'crypto'
 import { createServer } from 'http'
 import { Server } from 'socket.io'
 import { createGiteaIssue, attachFileToIssue } from './gitea.js'
 import { getSheet, getUserSheets, updateSheet, updateBackstory, renameSheet, addSheet, addUserAccess, removeUserAccess } from './sheet.js'
-import { changeUserPassword, getUser, validateSession, validateUser} from './users.js'
+import { changeUserPassword, validateSession, validateUser} from './users.js'
 import { getMetals, getWeapons, getWeaponUpgrades, getSpells, getArmors, addSpell, getItems, getTags, editItem, addItem, addWeapon } from './constant.js'
 import { getUserCampaigns, addCampaignUserAccess, updateCampaignSheetAccess, removeCampaignUserAccess, removeCampaignSheetAccess, addCampaign, updateCampaignUserAccess, getCampaign, updateCampaignShared, getCampaignByName, addCampaignFromTemplate} from './data-objects/campaign.js'
 import { validateRole } from './functions.js'
@@ -139,18 +138,6 @@ const PORT = process.env.PORT || 3000
 // Map to store active sessions: username -> { sessionId, socketId, timestamp }
 // This allows us to keep sessionId server-side without exposing it to client
 const activeSessions = new Map();
-
-// Helper function to parse cookies from socket handshake
-function parseCookies(cookieString) {
-  const cookies = {};
-  if (cookieString) {
-    cookieString.split(';').forEach(cookie => {
-      const [name, value] = cookie.trim().split('=');
-      cookies[name] = decodeURIComponent(value);
-    });
-  }
-  return cookies;
-}
 
 // Helper to store session server-side
 // Now includes IP and user-agent binding for session fixation protection
@@ -301,7 +288,7 @@ function generateCsrfToken(username, socketId) {
 
 /**
  * Validate a CSRF token
- * @param {string} token - The CSRF token to validate
+ * @param {string} token - The token
  * @param {string} username - The username (must match token)
  * @returns {boolean} - True if valid, false otherwise
  */
@@ -992,4 +979,3 @@ io.on('connection', (socket) => {
 
 
 httpServer.listen(PORT)
-

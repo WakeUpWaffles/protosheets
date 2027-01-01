@@ -1,6 +1,5 @@
 <script setup>
 import { usePlayerStore } from '@/stores/player'
-import { useUserStore } from '@/stores/user'
 import Quill from 'quill'
 import { onMounted, watch } from 'vue';
 var Delta = Quill.import('delta');
@@ -8,8 +7,6 @@ var Delta = Quill.import('delta');
 
 var editor = null;
 const playerStore = usePlayerStore();
-const userStore = useUserStore();
-let currentSelection = {index: 0, length: 0};
 
 // playerStore.$subscribe((mutation, state) => {
 //     if(editor !== null){

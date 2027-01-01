@@ -60,7 +60,7 @@ function updateBonus(event){
       </button>
     </div>
     <div class="flex flex-col w-full gap-2 sm:gap-3 px-2 sm:px-4 pb-8 md:pb-0">
-      <template v-for="key in Object.keys(parserStore.scores)">
+      <template v-for="key in Object.keys(parserStore.scores)" :key="key">
         <ScoreField :title="key" v-if="key in userStore.currentCampaignShared.skills"></ScoreField>
       </template>
     </div>

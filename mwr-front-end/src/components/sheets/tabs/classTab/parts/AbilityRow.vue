@@ -1,7 +1,7 @@
 <script setup>
-    import { computed, ref } from 'vue'
+    import { ref } from 'vue'
     import SimpleAddAbilityModal from '../modals/SimpleAddAbilityModal.vue';
-    import { useModal, useModalSlot } from 'vue-final-modal'
+    import { useModal } from 'vue-final-modal'
     import { usePlayerStore } from '../../../../../stores/player';
     import { useUserStore } from '../../../../../stores/user';
     import { useConstantStore } from '@/stores/constant';
@@ -30,10 +30,6 @@
 
     let rowEl = ref(null);
     const { show: displayDesc, schedule: scheduleDesc, cancel: hideDesc } = useHoverDelay();
-
-    const showDesc = computed(() => {
-        return props.abilityFields.full && displayDesc.value
-    })
 
     /**
      * Shows the ability description popup below the row. Ignores hover events

@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --import ./tests/redisHook.mjs --test \"tests/**/*.test.js\"",
     "dev": "nodemon ./index.js localhost 3000",
     "docs": "node generate-docs.js"
   },

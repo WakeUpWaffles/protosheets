@@ -65,11 +65,11 @@ function dragResize(newRect) {
                 <div class="row">
                     <span>Short Description: {{ props.ability.simple }}</span>
                 </div>
-                <br></br>
+                <br>
                 <div class="row">
                     <span>Long Description: {{ props.ability.full }}</span>
                 </div>
-                <br></br>
+                <br>
                 <div class="row">
                     <span>Tags: <span v-for="(tag, i) in tagsList" :key="tag">{{ tag }}<span v-if="i < tagsList.length - 1">, </span></span></span>
                 </div>

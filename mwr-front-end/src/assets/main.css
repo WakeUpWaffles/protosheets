@@ -283,6 +283,13 @@ input:focus, textarea:focus {
     margin: 0.25rem 0 0 auto;
     padding: 8px;
 }
+.confirm-modal-content button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.confirm-modal-content button:disabled:hover {
+    color: var(--color-text);
+}
 
 
 .crit {

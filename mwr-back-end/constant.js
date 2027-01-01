@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { createClient } from 'redis';
 const client = createClient({
     url: process.env.MWR_REDIS_URL
@@ -32,14 +31,13 @@ function validateInputFormat(input, type = 'itemName') {
  * @returns {Promise<Array>} List of weapon objects.
  */
 export function getWeapons() {
-    let strPath = '$'
     return client.json.get('weapons');
 }
 
 const WEAPON_DIE_SIZES = [4, 6, 8, 10, 12];
 const WEAPON_TEXT_PATTERN = /^[a-zA-Z0-9_\-() ]{1,100}$/;
 // Property strings are "Name" or "Name (extra)", e.g. "Thrown (20/60)".
-const WEAPON_PROPERTY_PATTERN = /^[a-zA-Z0-9_\-' ]{1,50}( \([a-zA-Z0-9_\-+/.,' ]{1,30}\))?$/;
+const WEAPON_PROPERTY_PATTERN = /^[a-zA-Z0-9_\-+' ]{1,50}( \([a-zA-Z0-9_\-+/.,' ]{1,30}\))?$/;
 
 /**
  * Validate a user-submitted weapon and strip it down to the whitelisted fields.
@@ -90,7 +88,6 @@ export async function addWeapon(data) {
  * @returns {Promise<Array>} List of weapon upgrade objects.
  */
 export function getWeaponUpgrades() {
-    let strPath = '$'
     return client.json.get('weaponUpgrades');
 }
 
@@ -99,7 +96,6 @@ export function getWeaponUpgrades() {
  * @returns {Promise<Array>} List of metal objects.
  */
 export function getMetals() {
-    let strPath = '$'
     return client.json.get('metals');
 }
 
@@ -108,7 +104,6 @@ export function getMetals() {
  * @returns {Promise<Array>} List of spell objects.
  */
 export function getSpells() {
-    let strPath = '$'
     return client.json.get('spells');
 }
 
@@ -126,7 +121,6 @@ export function addSpell(data) {
  * @returns {Promise<Array>} List of armor objects.
  */
 export function getArmors(){
-    let strPath = '$';
     return client.json.get('armors')
 }
 

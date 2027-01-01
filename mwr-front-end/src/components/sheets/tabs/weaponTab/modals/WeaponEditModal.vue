@@ -18,16 +18,18 @@ import WeaponDisplayModalPanel from './WeaponDisplayModalPanel.vue';
   const playerStore = usePlayerStore();
   const constantStore = useConstantStore();
 
-  let displayName = ref(props.weapon.displayName);
-  let metal = ref(props.weapon.metal);
-  let proficient = props.weapon.proficient;
-  let hasCount = props.weapon.count ? true : false;
-  let upgrades = ref([]);
-  let equipped = ref(props.weapon.equipped);
-  let bonusAttack = ref(props.weapon.bonusAttack)
-  let bonusDamage = ref(props.weapon.bonusDamage)
-  let attackAbility = ref(props.weapon.attackAbility);
-  let damageAbility = ref(props.weapon.damageAbility);
+  const displayName = ref(props.weapon.displayName);
+  const metal = ref(props.weapon.metal);
+  const proficient = ref(!!props.weapon.proficient);
+  const hasCount = ref(!!props.weapon.count);
+  const upgrades = ref([]);
+  const equipped = ref(props.weapon.equipped);
+  const bonusAttack = ref(props.weapon.bonusAttack)
+  const bonusDamage = ref(props.weapon.bonusDamage)
+  // "undefined" is the select's value for the Default option.
+  const attackAbility = ref(props.weapon.attackAbility ?? 'undefined');
+  const damageAbility = ref(props.weapon.damageAbility ?? 'undefined');
+  const ABILITIES = ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'];
 
   // let upgrades = ref(props.weapon.WeaponUpgrades.map(wu => wu.name));
   // let upgradeTiers = props.weapon.WeaponUpgrades.map(wu => wu.tier);
@@ -59,34 +61,45 @@ import WeaponDisplayModalPanel from './WeaponDisplayModalPanel.vue';
 
     // Get weapon details from the playerStore, filtered based on weapon ID
     let weapon = playerStore.weapons.find(w => w.id === props.weapon.id);
-    weapon.displayName = displayName;
-    weapon.metal = metal;
+    weapon.displayName = displayName.value;
+    weapon.metal = metal.value;
     weapon.WeaponUpgrades = upgradeArray;
-    weapon.equipped = equipped;
-    weapon.proficient = proficient;
+    weapon.equipped = equipped.value;
+    weapon.proficient = proficient.value;
     weapon.bonusAttack = Number(bonusAttack.value);
     weapon.bonusDamage = Number(bonusDamage.value);
-    if(hasCount){
-      weapon.count = 1
-    }else if(weapon.count && !hasCount) {
+    if(hasCount.value){
+      weapon.count = weapon.count || 1
+    }else if(weapon.count) {
       delete weapon['count']
     }
     
     if(attackAbility.value == "undefined"){
       delete weapon['attackAbility']
     }else{
-      weapon.attackAbility = attackAbility;
+      weapon.attackAbility = attackAbility.value;
     }
     
     if(damageAbility.value == "undefined"){
       delete weapon['damageAbility']
     }else{
-      weapon.damageAbility = damageAbility;
+      weapon.damageAbility = damageAbility.value;
     }
     
 
     // Emit confirm to close the modal.
     emit('confirm');
+  }
+
+  /**
+   * Toggles an upgrade; a newly selected upgrade starts at tier 1.
+   * @param {object} upgrade Entry from upgrades.
+   */
+  function toggleUpgrade(upgrade) {
+    upgrade.selected = !upgrade.selected
+    if(upgrade.selected && !upgrade.tier){
+      upgrade.tier = 1
+    }
   }
 
 
@@ -101,102 +114,202 @@ import WeaponDisplayModalPanel from './WeaponDisplayModalPanel.vue';
     >
       <h1>Edit Weapon</h1>
 
-      <div class="spellDetails">
-        <div class="row">
-            <span class="spellDetailsName">{{ weapon.baseWeapon }}</span>
-        </div>
-        <div class="row">
-            Display Name: <input v-model="displayName">
-        </div>
-        <div class="row">
-            <span>
-                Metal: 
-                <select v-model="metal">
-                    <option default disabled selected value="">Select One</option>
-                    <option v-for="metal in constantStore.metals" :value="metal.name">{{ metal.name }}</option>
-                </select>
-            </span>
-        </div>
-        <div class="row">
-            <span>
-                Upgrades: 
-                <div v-for="data in upgrades">
-                    <input :disabled="!metal" v-model="data.selected" type="checkbox"> 
-                    {{ data.name }}
-                    <select :disabled="!data.selected" v-model="data.tier">
-                        <option v-for="tier in [1, 2, 3, 4]">{{ tier }}</option>
-                    </select>
-                </div>
-                <!-- <select :disabled="!selectedMetal" v-model="selectedUpgrades">
-                    <option default disabled selected value="">Select One</option>
-                    <template v-if="selectedMetal">
-                        <option v-for="upgrade in constantStore.weaponUpgrades">{{ upgrade.name }}</option>
-                    </template>
-                </select> -->
-            </span>
-        </div>
-        <div class="row">
-            <span>
-                Proficient?: <input :disabled="!metal" v-model="proficient" type="checkbox">
-            </span>
-        </div>
-        <div class="row">
-            <span>
-                Has Count?: <input :disabled="!metal" v-model="hasCount" type="checkbox">
-            </span>
-        </div>
-        <div class="row">
-            <span class="half">
-                Additional Attack
-                <div>
-                    <input v-model="bonusAttack">
-                </div>
-                
-            </span>
-            <span class="half">
-                Additional Damage
-                <div>
-                    <input v-model="bonusDamage">
-                </div>
-            </span>
-        </div>
-        <div class="row">
-            <span class="half">
-                Attack Ability
-                <div class="custom-select">
-                    <select v-model="attackAbility">
-                    <option value="undefined">Default</option>
-                    <option>Strength</option>
-                    <option>Dexterity</option>
-                    <option>Constitution</option>
-                    <option>Intelligence</option>
-                    <option>Wisdom</option>
-                    <option>Charisma</option>
-                    </select>
-                </div>
-            </span>
-            <span class="half">
-                Damage Ability
-                <div class="custom-select">
-                    <select v-model="damageAbility">
-                    <option value="undefined">Default</option>
-                    <option>Strength</option>
-                    <option>Dexterity</option>
-                    <option>Constitution</option>
-                    <option>Intelligence</option>
-                    <option>Wisdom</option>
-                    <option>Charisma</option>
-                    </select>
-                </div>
-            </span>
-            </div>
-    </div>
+      <div class="weaponEdit">
+        <span class="spellDetailsName">{{ weapon.baseWeapon }}</span>
 
-      <button @click="editWeapon()">
-        Confirm
-      </button>
+        <section>
+          <h3>Weapon Details</h3>
+          <label>
+            Display Name
+            <input type="text" v-model="displayName" maxlength="100">
+          </label>
+        </section>
+
+        <section>
+          <h3>Metal</h3>
+          <div class="custom-select">
+            <select v-model="metal">
+              <option disabled value="">Select One</option>
+              <option v-for="m in constantStore.metals" :key="m.name" :value="m.name">{{ m.name }}</option>
+            </select>
+          </div>
+        </section>
+
+        <section>
+          <h3>Upgrades</h3>
+          <span v-if="!upgrades.length" class="emptyHint">No upgrades available.</span>
+          <div v-for="data in upgrades" :key="data.name" class="upgradeRow">
+            <button type="button" :disabled="!metal"
+              :class="{ chip: true, chipToggle: true, chipOn: data.selected }"
+              :aria-pressed="data.selected" @click="toggleUpgrade(data)">
+              {{ data.name }}
+            </button>
+            <label v-if="data.selected" class="tierField">
+              Tier
+              <div class="custom-select">
+                <select v-model="data.tier">
+                  <option v-for="tier in [1, 2, 3, 4]" :key="tier" :value="tier">{{ tier }}</option>
+                </select>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <h3>Options</h3>
+          <div class="chipList">
+            <button type="button" :disabled="!metal"
+              :class="{ chip: true, chipToggle: true, chipOn: proficient }"
+              :aria-pressed="proficient" @click="proficient = !proficient">Proficient</button>
+            <button type="button" :disabled="!metal"
+              :class="{ chip: true, chipToggle: true, chipOn: hasCount }"
+              :aria-pressed="hasCount" @click="hasCount = !hasCount">Has Count</button>
+          </div>
+        </section>
+
+        <section>
+          <h3>Bonuses</h3>
+          <div class="fieldRow">
+            <label>
+              Additional Attack
+              <input type="number" v-model="bonusAttack">
+            </label>
+            <label>
+              Additional Damage
+              <input type="number" v-model="bonusDamage">
+            </label>
+          </div>
+          <div class="fieldRow">
+            <label>
+              Attack Ability
+              <div class="custom-select">
+                <select v-model="attackAbility">
+                  <option value="undefined">Default</option>
+                  <option v-for="ability in ABILITIES" :key="ability" :value="ability">{{ ability }}</option>
+                </select>
+              </div>
+            </label>
+            <label>
+              Damage Ability
+              <div class="custom-select">
+                <select v-model="damageAbility">
+                  <option value="undefined">Default</option>
+                  <option v-for="ability in ABILITIES" :key="ability" :value="ability">{{ ability }}</option>
+                </select>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <button @click="editWeapon()">
+          Confirm
+        </button>
+      </div>
     </VueFinalModal>
   </template>
 
-  <style>
+  <style scoped>
+  .weaponEdit {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1em;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 4px;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.85em;
+  }
+
+  .fieldRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .fieldRow label {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  /* Mirrors `.custom-select select` in main.css so inputs line up with the dropdowns in the same row. */
+  input[type="text"],
+  input[type="number"] {
+    box-sizing: border-box;
+    font-size: var(--button-font-size);
+    background-color: var(--color-border);
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+    margin: 2px;
+    padding: 8px 15px;
+  }
+
+  input:focus {
+    border-color: #29484D;
+  }
+
+  .upgradeRow {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .chipList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .emptyHint {
+    font-size: 0.85em;
+    opacity: 0.6;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 2rem;
+    padding: 0 12px;
+    font-size: 0.9em;
+    color: var(--color-text);
+    background-color: var(--color-border);
+    border: 2px solid var(--color-highlight);
+    border-radius: 5px;
+  }
+
+  .chipToggle {
+    cursor: pointer;
+    /* Global modal button rule sets margin-left: auto, which spreads the chips across the row. */
+    margin: 0;
+  }
+
+  .chipToggle:hover:not(:disabled) {
+    border-color: var(--color-contrast);
+  }
+
+  .chipToggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .chipOn {
+    border-color: var(--color-contrast);
+    color: var(--color-contrast);
+  }
   </style>
