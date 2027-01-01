@@ -15,7 +15,8 @@ const userStore = useUserStore();
 
 const props = defineProps({
     armor: Object,
-    equip: Function
+    equip: Function,
+    disabled: Boolean
 })
 
 const editArmorModal = useModal({
@@ -29,7 +30,13 @@ const editArmorModal = useModal({
 })
 
 
-let armorStats = constantStore.getArmor(props.armor.baseArmor, props.armor.pieceType, props.armor.material)
+// Computed so the add-modal preview follows piece/material changes; getArmor throws on an empty piece or material.
+const armorStats = computed(() => {
+    const { baseArmor, pieceType, material } = props.armor
+    if(pieceType && material) return constantStore.getArmor(baseArmor, pieceType, material)
+    const base = constantStore.armors.find(armr => armr.name === baseArmor)
+    return { baseArmor: base.name, pieceType, material, armorCategory: base.armorCategory, ap: undefined, properties: base.properties }
+})
 
 const svgType = computed(() => {
     switch(props.armor.pieceType) {
@@ -42,6 +49,7 @@ const svgType = computed(() => {
 })
 
 function removeArmor(){
+    if(props.disabled) return;
     playerStore.armor = playerStore.armor.filter(armr => armr.id !== props.armor.id)
 }
 
@@ -49,7 +57,7 @@ function removeArmor(){
  * If not read-only permissions, opens the edit-modal for the weapon.
  */
 function openArmorEdit(){
-    if(userStore.currentSheet.role !== 'Read'){
+    if(!props.disabled && userStore.currentSheet.role !== 'Read'){
         editArmorModal.open();
     }
 }
@@ -59,16 +67,16 @@ function openArmorEdit(){
 <template>
     <div class="armorRow">
         <div class="row">
-            <img class="rowIcon handle" src="@/assets/icons/draggable.png">
-            <span v-if="!armor.displayName" class="wepName">{{armorStats.baseArmor}} ({{ armorStats.material }}) {{ armorStats.pieceType }}</span>
+            <img v-if="!props.disabled" class="rowIcon handle" src="@/assets/icons/draggable.png">
+            <span v-if="!armor.displayName" class="wepName">{{armorStats.baseArmor}} (<span :class="{ placeholder: !armorStats.material }">{{ armorStats.material || 'Material' }}</span>) <span :class="{ placeholder: !armorStats.pieceType }">{{ armorStats.pieceType || 'Piece' }}</span></span>
             <span v-else class="wepName">{{armor.displayName }}</span>
-            <GenericIcon :src="svgType"/><span class="statText">AP:&nbsp;</span><span class="statText bold">{{ armorStats.ap }}</span>
+            <GenericIcon :src="svgType"/><span class="statText">AP:&nbsp;</span><span :class="['statText', 'bold', { placeholder: armorStats.ap == null }]">{{ armorStats.ap ?? '-' }}</span>
             <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="@/assets/icons/edit.svg"> -->
-            <img class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openArmorEdit()" style="margin-left: auto">
-            <img class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeArmor()">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openArmorEdit()" style="margin-left: auto">
+            <img v-if="!props.disabled" class="rowIcon selectable"src="@/assets/icons/trash.svg" @click="removeArmor()">
         </div>
         <div class="row prevent-highlight">
-            <GenericTag :class="props.armor.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="props.armor.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!props.armor.equipped" :disabled="userStore.currentSheet.role === 'Read'" @update="props.equip(armorStats.baseArmor, armorStats.pieceType, armorStats.material)"></GenericTag>
+            <GenericTag :class="props.armor.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="props.armor.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!props.armor.equipped" :disabled="props.disabled || userStore.currentSheet.role === 'Read'" @update="props.equip?.(armorStats.baseArmor, armorStats.pieceType, armorStats.material)"></GenericTag>
             <GenericTag :name="armorStats.armorCategory"></GenericTag>
             <GenericTag v-for="(value, property) in armorStats.properties" :key="`${value} ${property}`" :name="`${value} ${property}`"></GenericTag>
         </div>
@@ -106,6 +114,11 @@ function openArmorEdit(){
 
 .wepName {
     margin-right: 1em;
+}
+
+.placeholder {
+    opacity: 0.45;
+    font-style: italic;
 }
 
 

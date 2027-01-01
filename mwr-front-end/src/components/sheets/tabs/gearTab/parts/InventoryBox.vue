@@ -17,6 +17,7 @@ import GenericIcon from '@/components/generic/GenericIcon.vue';
 import GenericPopup from '@/components/generic/GenericPopup.vue';
 import { useParserStore } from '../../../../../stores/parser';
 import { useHoverDelay } from '@/utilities/composables/useHoverDelay';
+import { buildFilter } from '@/utilities/filters';
 
 const playerStore = usePlayerStore();
 const parserStore = useParserStore();
@@ -116,6 +117,21 @@ let selectedContainer = ref('')
 let selectedItem = ref('')
 let selectedCount = ref('')
 
+const RARITY_ORDER = ['None', 'Common', 'Uncommon', 'Rare', 'Very Rare', 'Legendary', 'Artifact'];
+
+// Rarity is free text with inconsistent casing, so compare case-insensitively.
+function itemRarity(item) {
+  const raw = String(item.rarity ?? '').trim().toLowerCase();
+  if (raw === '' || raw === 'none') return 'None';
+  return raw.replace(/\b\w/g, c => c.toUpperCase());
+}
+
+const itemFilters = {
+  "Book Sources": buildFilter(constantStore.items, { attribute: 'source' }),
+  "Rarity": buildFilter(constantStore.items, { attribute: 'rarity', extract: itemRarity, order: RARITY_ORDER }),
+  "Requires Attunement": buildFilter(constantStore.items, { attribute: 'isAttunable', extract: (i) => i.isAttunable ? 'Yes' : 'No', order: ['Yes', 'No'] }),
+}
+
 const addItemModal = useModal({
   component: GenericModalLayout,
   attrs: {
@@ -126,8 +142,8 @@ const addItemModal = useModal({
     tabFilter: 'type',
     selected: selectedItem,
     hasSearch: true,
-    hasFilter: false,
-    //filters: spellFilters,
+    hasFilter: true,
+    filters: itemFilters,
     hasCreateNew: true,
     createTitle: 'Create Custom Item',
     createComponent: markRaw(AddItemModal),

@@ -40,6 +40,7 @@ The main modal component that provides a complete item selection interface with:
 | `createTitle` | String | Conditional | Title for the create modal; required if `hasCreateNew` is true |
 | `createComponent` | Object | Conditional | Vue component to render inside the create modal; required if `hasCreateNew` is true |
 | `createClosesAll` | Boolean | No | If true, closing the create modal also closes this modal (default: false) |
+| `confirmDisabled` | Boolean | No | If true, the Confirm button is disabled and greyed out (default: false). Armor add uses it until a piece and material are chosen |
 
 ### Emitted Events
 
@@ -55,8 +56,8 @@ The main modal component that provides a complete item selection interface with:
 The filtering logic is sophisticated and processes in this order:
 
 1. **Tab filtering** — Show only items where `item[tabFilter] === selectedTab`
-2. **Whitelist filtering** — If any source in a filter has state `2` (whitelist), **only** show items with whitelisted sources (AND condition)
-3. **Blacklist filtering** — Remove items with blacklist state `0` (NOT condition)
+2. **Whitelist filtering** — If any chip in a filter row has state `2` (whitelist), **only** show items with at least one whitelisted value (any whitelisted chip within a row, or all of them when the row sets `MatchAll`; AND across rows)
+3. **Blacklist filtering** — Remove items with any value in state `0`. Values with no chip stay visible
 4. **Search filtering** — Filter by substring match on the `contentName` property (case-insensitive)
 
 #### Filter State Values
@@ -77,16 +78,18 @@ The filtering logic is sophisticated and processes in this order:
       "XGE": 2                    // Xanathar's (whitelist, shown only if enabled)
     }
   },
-  "Duration": {
-    "Attribute": "Duration",
-    "Data": {
-      "Instant": 1,
-      "Concentration": 1,
-      "Permanent": 2
-    }
+  "Classes": {
+    "Attribute": "Classes",
+    "Extract": (spell) => splitList(spell.Classes), // Optional: returns the value(s) to match for an item
+    "MatchAll": true,             // Optional: whitelisted chips must all be present (AND) instead of any (OR)
+    "Data": { "Bard": 1, "Wizard": 1 }
   }
 }
 ```
+
+`Extract` lets a row match list or derived fields (comma-separated strings, arrays, yes/no flags). Items with no value match a `"None"` chip. Build rows with `buildFilter(items, { attribute, extract, order })` from `src/utilities/filters.js`, which creates one chip per distinct value in the data.
+
+Chip state is saved to `localStorage` as `mwr-filter:<modal title>:<filter name>:<value>` (default state is not stored). Filter rows are defined in `SpellsTab.vue`, `WeaponTab.vue`, `InventoryBox.vue` and `ArmorTab.vue`.
 
 ### Usage Example
 
@@ -232,7 +235,7 @@ const filterModal = useModal({
     },
     onFilter(filter, dataPoint, value) {
       filters[filter]["Data"][dataPoint] = value;
-      localStorage.setItem(dataPoint, value); // Persist user's filter preferences
+      saveFilterState(props.title, filter, dataPoint, value); // Persist under a namespaced key
     }
   }
 });

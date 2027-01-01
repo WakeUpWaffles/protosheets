@@ -51,6 +51,17 @@ function getWeaponObj() {
     weaponObj.value = getParser('5u').renderWeapon(playerStore.$state, rawWeapon, constantStore)
 }
 
+/**
+ * Toggles an upgrade; a newly selected upgrade starts at tier 1.
+ * @param {object} upgrade Entry from selectedUpgrades.
+ */
+function toggleUpgrade(upgrade) {
+    upgrade.selected = !upgrade.selected
+    if(upgrade.selected && !upgrade.tier){
+        upgrade.tier = 1
+    }
+}
+
 function getUpgrades(){
     selectedUpgrades.value = []
     for (let upgrade of constantStore.getAvailableWeaponUpgrades(props.selectedWeapon.name)){
@@ -96,52 +107,137 @@ watch(selectedHasCount, () => {
 
 
 <template>
-    <div class="spellDetails" v-if="props.selectedWeapon != ''">
-        <div class="row">
-            <span class="spellDetailsName">{{ props.selectedWeapon.name }}</span>
-        </div>
-        <div class="row">
-            <span>
-                Metal: 
+    <div class="weaponPanel" v-if="props.selectedWeapon != ''">
+        <span class="spellDetailsName">{{ props.selectedWeapon.name }}</span>
+
+        <section>
+            <h3>Metal</h3>
+            <div class="custom-select">
                 <select v-model="selectedMetal">
-                    <option default disabled selected value="">Select One</option>
+                    <option disabled value="">Select One</option>
                     <option v-for="metal in constantStore.metals" :key="metal.name" :value="metal.name">{{ metal.name }}</option>
                 </select>
-            </span>
-        </div>
-        <div class="row">
-            <span>
-                Upgrades: 
-                <div v-for="data in selectedUpgrades" :key="data.name">
-                    <input :disabled="!selectedMetal" v-model="data.selected" type="checkbox"> 
+            </div>
+        </section>
+
+        <section>
+            <h3>Upgrades</h3>
+            <span v-if="!selectedUpgrades.length" class="emptyHint">No upgrades available.</span>
+            <div v-for="data in selectedUpgrades" :key="data.name" class="upgradeRow">
+                <button type="button" :disabled="!selectedMetal"
+                    :class="{ chip: true, chipToggle: true, chipOn: data.selected }"
+                    :aria-pressed="data.selected" @click="toggleUpgrade(data)">
                     {{ data.name }}
-                    <select :disabled="!data.selected" v-model="data.tier">
-                        <option v-for="tier in [1, 2, 3, 4]" :key="tier">{{ tier }}</option>
-                    </select>
-                </div>
-                <!-- <select :disabled="!selectedMetal" v-model="selectedUpgrades">
-                    <option default disabled selected value="">Select One</option>
-                    <template v-if="selectedMetal">
-                        <option v-for="upgrade in constantStore.weaponUpgrades">{{ upgrade.name }}</option>
-                    </template>
-                </select> -->
-            </span>
-        </div>
-        <div class="row">
-            <span>
-                Proficient?: <input :disabled="!selectedMetal" v-model="selectedProficiency" type="checkbox">
-            </span>
-        </div>
-        <div class="row">
-            <span>
-                Has Count?: <input :disabled="!selectedMetal" v-model="selectedHasCount" type="checkbox">
-            </span>
-        </div>
-        <div class="row">
+                </button>
+                <label v-if="data.selected" class="tierField">
+                    Tier
+                    <div class="custom-select">
+                        <select v-model="data.tier">
+                            <option v-for="tier in [1, 2, 3, 4]" :key="tier" :value="tier">{{ tier }}</option>
+                        </select>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+        <section>
+            <h3>Options</h3>
+            <div class="chipList">
+                <button type="button" :disabled="!selectedMetal"
+                    :class="{ chip: true, chipToggle: true, chipOn: selectedProficiency }"
+                    :aria-pressed="selectedProficiency" @click="selectedProficiency = !selectedProficiency">Proficient</button>
+                <button type="button" :disabled="!selectedMetal"
+                    :class="{ chip: true, chipToggle: true, chipOn: selectedHasCount }"
+                    :aria-pressed="selectedHasCount" @click="selectedHasCount = !selectedHasCount">Has Count</button>
+            </div>
+        </section>
+
+        <section>
+            <h3>Preview</h3>
             <WeaponRow :weapon="weaponObj" :disabled="true"></WeaponRow>
-        </div>
+        </section>
     </div>
 </template>
+
+<style scoped>
+.weaponPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+}
+
+section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+h3 {
+    margin: 0;
+    font-size: 1em;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 4px;
+}
+
+.upgradeRow {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.tierField {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.85em;
+}
+
+.chipList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.emptyHint {
+    font-size: 0.85em;
+    opacity: 0.6;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: 2rem;
+    padding: 0 12px;
+    font-size: 0.9em;
+    color: var(--color-text);
+    background-color: var(--color-border);
+    border: 2px solid var(--color-highlight);
+    border-radius: 5px;
+}
+
+.chipToggle {
+    cursor: pointer;
+    /* Global modal button rule sets margin-left: auto, which spreads the chips across the row. */
+    margin: 0;
+}
+
+.chipToggle:hover:not(:disabled) {
+    border-color: var(--color-contrast);
+}
+
+.chipToggle:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chipOn {
+    border-color: var(--color-contrast);
+    color: var(--color-contrast);
+}
+</style>
 
 <style>
 

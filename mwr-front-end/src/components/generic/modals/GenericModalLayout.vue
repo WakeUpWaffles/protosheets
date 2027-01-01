@@ -23,6 +23,7 @@ import { setElemActive } from '@/utilities/library.js';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 import GenericCreateModal from './GenericCreateModal.vue';
+import { getFilterValues, loadFilterState, saveFilterState } from '@/utilities/filters.js';
 
 /**
  * Props configuration for the modal.
@@ -39,8 +40,9 @@ import GenericCreateModal from './GenericCreateModal.vue';
  * @prop {string} createTitle - Title for the create modal
  * @prop {object} createComponent - Vue component to render inside the create modal
  * @prop {boolean} createClosesAll - If true, closing the create modal also closes this modal
+ * @prop {boolean} confirmDisabled - If true, the Confirm button is disabled
  */
-const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent', 'createClosesAll']);
+const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent', 'createClosesAll', 'confirmDisabled']);
 
 /**
  * Emits events to parent:
@@ -60,6 +62,7 @@ let searchedContent = ref("");
 
 // Reactive filters object that can be modified by the filter modal
 let filters = props.filters ? reactive(props.filters) : undefined;
+if (filters) loadFilterState(props.title, filters);
 
 // Controls whether the search input is visible/expanded
 let isSearchOpen = ref(false);
@@ -117,39 +120,25 @@ const tabList = computed(() => {
 
      * TODO: Add a way to load filters from a campaign's data for DM-banned content. (Ex: DM bans XGE content) 
      */
+    // Rows with MatchAll require every whitelisted chip on the item (AND); other rows need any one of them.
     for(let filter in filters) {
-        // Check for whitelist
-        if(hasWhitelistEnabled(filters[filter]["Data"])) {
-            // Start filter
+        const data = filters[filter]["Data"];
+        if(hasWhitelistEnabled(data)) {
+            const whitelisted = Object.keys(data).filter((value) => data[value] === 2);
             filteredList = filteredList.filter((item) => {
-                // Set the source of the filter
-                let attr = filters[filter]["Attribute"];
-                // Run through each provided source in the "Data" portion of the filter
-                for(let source in filters[filter]["Data"]) {
-                    // If the item source matches the filter source and the filter is a whitelist, return true
-                    if(item[attr] === source && filters[filter]["Data"][source] === 2) {
-                        return true;
-                    }
-                }
+                const values = getFilterValues(filters[filter], item);
+                return filters[filter].MatchAll
+                    ? whitelisted.every((value) => values.includes(value))
+                    : whitelisted.some((value) => values.includes(value));
             });
         }
     }
 
-    // Filter by blacklist. Similar to whitelist except it removes the item and is not mutually exclusive to whitelist/default.
+    // Blacklist hides an item if any of its values is blacklisted. Values without a chip stay visible.
     for(let filter in filters) {
-        //console.log(filters[filter]["Data"]);
-        // Start filter
-        filteredList = filteredList.filter((item) => {
-            // Set the source of the filter
-            let attr = filters[filter]["Attribute"];
-            // Run through each provided source in the "Data" portion of the filter
-            for(let source in filters[filter]["Data"]) {
-                // If the item source matches the filter source and the filter is a whitelist, return true
-                if(item[attr] === source && filters[filter]["Data"][source] != 0) {
-                    return true;
-                }
-            }
-        });
+        const data = filters[filter]["Data"];
+        filteredList = filteredList.filter((item) =>
+            !getFilterValues(filters[filter], item).some((value) => data[value] === 0));
     }
 
     // Filter by search bar last to keep processing per-letter-change to a minimum.
@@ -185,8 +174,7 @@ const filterModal = useModal({
      */
     onFilter(filter, dataPoint, value) {
         filters[filter]["Data"][dataPoint] = value;
-        //console.log(filters[filter]["Data"]);
-        localStorage.setItem(dataPoint, value);
+        saveFilterState(props.title, filter, dataPoint, value);
     }
   }
 })
@@ -353,7 +341,7 @@ function toggleSearchBar() {
             </div>
         </div>
         <div class="row centered">
-            <button @click="addItem()">
+            <button :disabled="props.confirmDisabled" @click="addItem()">
             Confirm
             </button>
         </div>
