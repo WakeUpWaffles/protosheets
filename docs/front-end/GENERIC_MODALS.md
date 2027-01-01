@@ -40,6 +40,7 @@ The main modal component that provides a complete item selection interface with:
 | `createTitle` | String | Conditional | Title for the create modal; required if `hasCreateNew` is true |
 | `createComponent` | Object | Conditional | Vue component to render inside the create modal; required if `hasCreateNew` is true |
 | `createClosesAll` | Boolean | No | If true, closing the create modal also closes this modal (default: false) |
+| `confirmDisabled` | Boolean | No | If true, the Confirm button is disabled and greyed out (default: false). Armor add uses it until a piece and material are chosen |
 
 ### Emitted Events
 

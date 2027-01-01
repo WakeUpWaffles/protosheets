@@ -1,7 +1,8 @@
 <script setup>
 
 import { useConstantStore } from '@/stores/constant';
-import { computed, ref, watch, defineEmits } from 'vue';
+import { computed, ref, watch, defineEmits, onMounted } from 'vue';
+import ArmorRow from '../parts/ArmorRow.vue';
 
 const props = defineProps(['selectedArmor'])
 const emit = defineEmits([
@@ -32,6 +33,17 @@ watch(() => props.selectedArmor, () => {
 const computedSelectedArmor = computed(() => {
     return constantStore.armors.find(a => a.name === props.selectedArmor.name)
 })
+
+const previewArmor = computed(() => ({
+    id: 'preview',
+    baseArmor: props.selectedArmor.name,
+    pieceType: selectedPiece.value,
+    material: selectedMaterial.value,
+    equipped: false
+}))
+
+// The modal's parent keeps its piece/material across reopens, but this panel starts empty.
+onMounted(() => emit('update', '', ''))
 </script>
 
 
@@ -59,6 +71,11 @@ const computedSelectedArmor = computed(() => {
                     </template>
                 </select>
             </div>
+        </section>
+
+        <section>
+            <h3>Preview</h3>
+            <ArmorRow :armor="previewArmor" :disabled="true"></ArmorRow>
         </section>
     </div>
 </template>

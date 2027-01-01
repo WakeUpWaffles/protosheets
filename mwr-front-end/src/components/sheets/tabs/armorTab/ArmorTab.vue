@@ -45,10 +45,12 @@ const addArmorModal = useModal({
     tabs: ['All', 'Light', 'Medium', 'Heavy'],
     tabFilter: 'armorCategory',
     selected: selectedArmor,
+    confirmDisabled: computed(() => !selectedArmor.value || !selectedPiece.value || !selectedMaterial.value),
     hasSearch: true,
     hasFilter: true,
     filters: armorFilters,
     onConfirm() {
+        if(!selectedPiece.value || !selectedMaterial.value) return
         let newArmor = {
             'id': getRandomInt(10000),
             'baseArmor': selectedArmor.value.name,

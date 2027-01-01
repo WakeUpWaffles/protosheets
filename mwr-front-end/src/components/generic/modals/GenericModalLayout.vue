@@ -40,8 +40,9 @@ import { getFilterValues, loadFilterState, saveFilterState } from '@/utilities/f
  * @prop {string} createTitle - Title for the create modal
  * @prop {object} createComponent - Vue component to render inside the create modal
  * @prop {boolean} createClosesAll - If true, closing the create modal also closes this modal
+ * @prop {boolean} confirmDisabled - If true, the Confirm button is disabled
  */
-const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent', 'createClosesAll']);
+const props = defineProps(['title', 'content', 'contentName', 'tabs', 'tabFilter', 'selected', 'hasSearch', 'hasFilter', 'filters', 'hasCreateNew', 'createTitle', 'createComponent', 'createClosesAll', 'confirmDisabled']);
 
 /**
  * Emits events to parent:
@@ -340,7 +341,7 @@ function toggleSearchBar() {
             </div>
         </div>
         <div class="row centered">
-            <button @click="addItem()">
+            <button :disabled="props.confirmDisabled" @click="addItem()">
             Confirm
             </button>
         </div>
