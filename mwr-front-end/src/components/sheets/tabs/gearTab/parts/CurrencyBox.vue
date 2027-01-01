@@ -94,10 +94,6 @@ const showPagination = computed(() => {
   return totalPages.value > 1;
 });
 
-function goToPage(page) {
-  currentPage.value = page;
-}
-
 function nextPage() {
   if (currentPage.value < totalPages.value - 1) {
     currentPage.value++;

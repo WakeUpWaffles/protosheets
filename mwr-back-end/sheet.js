@@ -1,4 +1,3 @@
-import axios from 'axios'
 import { createClient } from 'redis';
 const client = createClient({
     url: process.env.MWR_REDIS_URL
@@ -380,9 +379,7 @@ export function addUserAccess(userId, sheetId, role) {
         return Promise.resolve();
     }
     
-    client.json.ARRAPPEND('sheets', '$[?(@.id == "' + sanitizedSheetId + '")].accessableBy', {'user': sanitizedUserId, 'role': role}).then(result => {
-        
-    });
+    client.json.ARRAPPEND('sheets', '$[?(@.id == "' + sanitizedSheetId + '")].accessableBy', {'user': sanitizedUserId, 'role': role});
 }
 
 /**

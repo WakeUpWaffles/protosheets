@@ -83,9 +83,6 @@ const addArmorModal = useModal({
 
 
 
-
-
-
 /**
  * Update the equipped status of an armor piece
  * @param {ArmorItem} baseArmor Base of armor set (Brigandine, half-plate, etc.)
@@ -157,7 +154,7 @@ function updateEquipped(baseArmor, pieceType, material){
             </div> -->
             <div>
                 <VueDraggable v-model="playerStore.armor" handle=".handle" :animation="150" :key="playerStore.armor" :disabled="userStore.currentSheet.role === 'Read'">
-                <template v-for="armor in parserStore.armors">
+                <template v-for="armor in parserStore.armors" :key="armor.id">
                     <ArmorRow :armor="armor" :equip="updateEquipped"></ArmorRow>
                 </template>
             </VueDraggable> 

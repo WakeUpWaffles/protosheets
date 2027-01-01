@@ -102,18 +102,18 @@ function proficiencyChange(){
     </div>
     <div class="addAttr">
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(0, Math.ceil(proficienciesLength/2))">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(0, Math.ceil(proficienciesLength/2))" :key="key">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
       </div>
       <div class="addAttrCol">
-        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.ceil(proficienciesLength/2), proficienciesLength)">
+        <template v-for="[key, value] in Object.entries(parserStore.scores[title].ability).slice(Math.ceil(proficienciesLength/2), proficienciesLength)" :key="key">
           <AttributeField v-if="key !== 'Save'" :title="title" :key="value" :type="key"></AttributeField>
         </template>
       </div>
     </div>
     <div class="addAttr">
-      <template v-for="(value, key) in userStore.currentCampaignShared.skills[title]">
+      <template v-for="(value, key) in userStore.currentCampaignShared.skills[title]" :key="key">
         <template v-if="!userStore.isScoreBoxLocked && value.isFlex">
           <AttributeField :title="title" :type="key" :isEditable="true"></AttributeField>
         </template>

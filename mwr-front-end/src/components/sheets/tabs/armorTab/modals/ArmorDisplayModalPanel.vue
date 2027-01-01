@@ -55,7 +55,7 @@ onMounted(() => emit('update', '', ''))
             <h3>Piece</h3>
             <div class="custom-select">
                 <select v-model="selectedPiece">
-                    <option disabled value="">Select One</option>
+                    <option default disabled selected value="">Select One</option>
                     <option v-for="piece in computedSelectedArmor.pieces" :key="piece.name" :value="piece.name">{{ piece.name }}</option>
                 </select>
             </div>
@@ -67,7 +67,7 @@ onMounted(() => emit('update', '', ''))
                 <select :disabled="!selectedPiece" v-model="selectedMaterial">
                     <option disabled value="">Select One</option>
                     <template v-if="selectedPiece">
-                        <option v-for="material in computedSelectedArmor.pieces.find(p => p.name === selectedPiece).materials" :key="material.name" :value="material.name">{{ material.name }}</option>
+                        <option v-for="material in computedSelectedArmor.pieces.find(p => p.name === selectedPiece).materials" :key="material.name">{{ material.name }}</option>
                     </template>
                 </select>
             </div>

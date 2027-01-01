@@ -18,8 +18,8 @@
 
 <script setup>
 import { VueFinalModal } from 'vue-final-modal';
-import { computed, reactive, ref, watch, markRaw, nextTick } from 'vue'
-import { sanitize, setElemActive } from '@/utilities/library.js';
+import { computed, reactive, ref, nextTick } from 'vue'
+import { setElemActive } from '@/utilities/library.js';
 import { useModal, useModalSlot } from 'vue-final-modal';
 import GenericFilterModal from './GenericFilterModal.vue';
 import GenericCreateModal from './GenericCreateModal.vue';
@@ -296,7 +296,7 @@ function toggleSearchBar() {
         <div class="row tabHeaderRow">
             <!-- Create the loop to generate the tabs-->
             <div :class='{"tabHeaderSection": true, "tabHeaderTabs": true, "tabHeaderTabsSearchOpen": isSearchOpen, "tabHeaderSearchClosed": !isSearchOpen}'>
-                <template v-for="tab in props.tabs">
+                <template v-for="tab in props.tabs" :key="tab">
                     <!-- Content of the tab, set activeTab to first tab in list -->
                     <div class="tabHeader selectable prevent-highlight" @click="selectTab(tab, $event)" :class="{ activeTab: tab == props.tabs[0]}">{{ tab }}</div>
                 </template>
@@ -365,7 +365,6 @@ function toggleSearchBar() {
 
 .rightCol {
     width: 70%;
-    background-color: var(--color-background);
     display: flex;
     margin-top: auto;
 }

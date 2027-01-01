@@ -78,7 +78,7 @@ function openArmorEdit(){
         <div class="row prevent-highlight">
             <GenericTag :class="props.armor.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="props.armor.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!props.armor.equipped" :disabled="props.disabled || userStore.currentSheet.role === 'Read'" @update="props.equip?.(armorStats.baseArmor, armorStats.pieceType, armorStats.material)"></GenericTag>
             <GenericTag :name="armorStats.armorCategory"></GenericTag>
-            <GenericTag v-for="(value, property) in armorStats.properties" :name="`${value} ${property}`"></GenericTag>
+            <GenericTag v-for="(value, property) in armorStats.properties" :key="`${value} ${property}`" :name="`${value} ${property}`"></GenericTag>
         </div>
     </div>
 </template>

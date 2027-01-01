@@ -281,7 +281,7 @@ function toggleExtraSources() {
     <div class="createSpellModal">
         <div class="row mb">
             <span class="mr">Name</span>
-            <input type="text" v-model="name" class="fullInput"></input>
+            <input type="text" v-model="name" class="fullInput">
         </div>
         <div class="row mb">
             <div class="col" style="justify-content: right;">
@@ -290,7 +290,7 @@ function toggleExtraSources() {
                     <div class="custom-select" style="width: 8rem;">
                         <select @change="level = $event.target.value">
                         <option default disabled selected value="">Select</option>
-                        <template v-for="lvl in levels">
+                        <template v-for="lvl in levels" :key="lvl">
                             <option :value="lvl">{{ lvl }}</option>
                         </template>
                         </select>
@@ -300,7 +300,7 @@ function toggleExtraSources() {
             </div>
             <div class="col" style="justify-content: left;">
                 <span class="mr ml">Ritual?</span>
-                <input type="checkbox" v-model="ritual" class="selectable"></input>
+                <input type="checkbox" v-model="ritual" class="selectable">
             </div>
         </div>
         <div class="row mb centered">
@@ -310,7 +310,7 @@ function toggleExtraSources() {
                     <div class="custom-select" style="width: 8rem;">
                         <select @change="duration = $event.target.value">
                         <option default disabled selected value="">Select</option>
-                        <template v-for="time in durationTimes">
+                        <template v-for="time in durationTimes" :key="time">
                             <option :value="time">{{ time }}</option>
                         </template>
                         </select>
@@ -320,7 +320,7 @@ function toggleExtraSources() {
             </div>
             <div class="col" style="justify-content: left;">
                 <span class="mr ml">Concentration?</span>
-                <input type="checkbox" v-model="concentration" class="selectable"></input>
+                <input type="checkbox" v-model="concentration" class="selectable">
             </div>
         </div>
         <div class="row mb">
@@ -332,7 +332,7 @@ function toggleExtraSources() {
                     <div class="custom-select">
                         <select @change="castingTime = $event.target.value">
                         <option default disabled selected value="">Select</option>
-                        <template v-for="time in castingTimes">
+                        <template v-for="time in castingTimes" :key="time">
                             <option :value="time">{{ time }}</option>
                         </template>
                         </select>
@@ -348,7 +348,7 @@ function toggleExtraSources() {
                     <div class="custom-select">
                         <select @change="school = $event.target.value">
                         <option default disabled selected value="">Select</option>
-                        <template v-for="school in schools">
+                        <template v-for="school in schools" :key="school">
                             <option :value="school">{{ school }}</option>
                         </template>
                         </select>
@@ -361,17 +361,17 @@ function toggleExtraSources() {
                     <span class="mr" style="margin-left: auto;">Range</span>
                 </div>
                 <div class="col">
-                    <input type="text" v-model="range" class="fullInput"></input>
+                    <input type="text" v-model="range" class="fullInput">
                 </div>
             </div>
         </div>
         <div class="row mb">
             <span class="rowHeader">Components</span>
             <div class="row">
-                <span>Verbal</span><input type="checkbox" v-model="componentPieces['V']" class="selectable ml mr"></input>
-                <span>Somatic</span><input type="checkbox" v-model="componentPieces['S']" class="selectable ml mr"></input>
-                <span>Material</span><input type="checkbox" v-model="componentPieces['M']" class="selectable ml mr"></input>
-                <input type="text" v-model="componentString" class="fullInput" placeholder="Additional components..."></input>
+                <span>Verbal</span><input type="checkbox" v-model="componentPieces['V']" class="selectable ml mr">
+                <span>Somatic</span><input type="checkbox" v-model="componentPieces['S']" class="selectable ml mr">
+                <span>Material</span><input type="checkbox" v-model="componentPieces['M']" class="selectable ml mr">
+                <input type="text" v-model="componentString" class="fullInput" placeholder="Additional components...">
             </div>
         </div>
         <div class="row mb">
@@ -383,7 +383,7 @@ function toggleExtraSources() {
                             <span>{{ value }}</span>
                         </div>
                         <div class='col'>
-                            <input type="checkbox" v-model="baseClasses[value]" class="selectable ml mr"></input>
+                            <input type="checkbox" v-model="baseClasses[value]" class="selectable ml mr">
                         </div>
                     </div>
                 </template>
@@ -404,7 +404,7 @@ function toggleExtraSources() {
             <div class="row mb-small">
                 <span class="minorRowHeader">Subclasses</span>
                 <div class='row'>
-                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('subclassInput', 'subclassTags')" id="subclassInput"></input>
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('subclassInput', 'subclassTags')" id="subclassInput">
                 </div>
                 <div class="row" id="subclassTags">
                 </div>
@@ -412,7 +412,7 @@ function toggleExtraSources() {
             <div class="row mb-small">
                 <span class="minorRowHeader">Optional/Variant Classes</span>
                 <div class="row">
-                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('optionalClassInput', 'optionalClassTags')" id="optionalClassInput"></input>
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('optionalClassInput', 'optionalClassTags')" id="optionalClassInput">
                 </div>
                 <div class="row" id="optionalClassTags">
                 </div>
@@ -420,7 +420,7 @@ function toggleExtraSources() {
             <div class="row mb-small">
                 <span class="minorRowHeader">Backgrounds</span>
                 <div class="row">
-                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('backgroundInput', 'backgroundTags')" id="backgroundInput"></input>  
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('backgroundInput', 'backgroundTags')" id="backgroundInput">  
                 </div>
                 <div class="row" id="backgroundTags">
                 </div>
@@ -428,7 +428,7 @@ function toggleExtraSources() {
             <div class="row mb-small">
                 <span class="minorRowHeader">Races</span>
                 <div class="row">   
-                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('raceInput', 'raceTags')" id="raceInput"></input>
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('raceInput', 'raceTags')" id="raceInput">
                 </div>
                 <div class="row" id="raceTags">
                 </div>
@@ -436,7 +436,7 @@ function toggleExtraSources() {
             <div class="row mb-small">
                 <span class="minorRowHeader">Feats</span>
                 <div class="row">
-                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('featInput', 'featTags')" id="featInput"></input>
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('featInput', 'featTags')" id="featInput">
                 </div>
                 <div class="row" id="featTags">
                 </div>
@@ -444,7 +444,7 @@ function toggleExtraSources() {
             <div class="row mb-small">
                 <span class="minorRowHeader">Other Options</span>
                 <div class="row">
-                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('otherInput', 'otherTags')" id="otherInput"></input>
+                    <input type="text" class="fullInput" placeholder="Separate values with commas.." @input="tagCheck('otherInput', 'otherTags')" id="otherInput">
                 </div>
                 <div class="row" id="otherTags">
                 </div>

@@ -110,7 +110,7 @@ const addWeaponModal = useModal({
             <button class='buttonMajor' :disabled="userStore.currentSheet.role === 'Read'" @click="addWeaponModal.open">Add Weapon</button>
         </div>
         <VueDraggable v-model="playerStore.weapons" handle=".handle" :animation="150" :key="playerStore.weapons" :disabled="userStore.currentSheet.role === 'Read'">
-            <div v-for="(weapon, idx) in parserStore.weapons" :key="weapon.id">
+            <div v-for="weapon in parserStore.weapons" :key="weapon.id">
                 <WeaponRow :weapon="weapon" :key="weapon.id"></WeaponRow>
             </div>
         </VueDraggable>

@@ -2,7 +2,7 @@
 import { usePlayerStore } from '@/stores/player';
 import { useUserStore } from '@/stores/user';
 import { useConstantStore } from '@/stores/constant';
-import { reactive, ref, markRaw, watch, computed} from 'vue';
+import { ref, markRaw, computed} from 'vue';
 import SpellSlotTracker from './parts/SpellSlotTracker.vue';
 import SpellRow from './parts/SpellRow.vue';
 import PresetBar from './parts/PresetBar.vue';
@@ -173,7 +173,7 @@ function changePrepCount(val, level) {
                 Prepared?<input type="checkbox" v-model="playerStore.Spells.isPrepared">
             </div>
             <div class="spellSlotTrackers flexRow">
-                <template v-for="index in spellLevels" :key="index">
+                <template v-for="index in spellLevels" :key="index.level">
                     <SpellSlotTracker :level="index.level" :slots="index.slots"></SpellSlotTracker>
                 </template>
             </div>

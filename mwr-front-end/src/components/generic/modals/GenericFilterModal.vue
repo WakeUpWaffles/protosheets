@@ -62,11 +62,11 @@ function cycleFilter(key, key2, value) {
         <hr>
         <div class="FilterModalRows">
         <!-- Start a row per filter -->
-        <template v-for="(value, key) in props.sources">
+        <template v-for="(value, key) in props.sources" :key="key">
             <div class="row filterRow">
                 <span class='subheader-1'>{{ key }}</span>
                 <div class="row">
-                    <template v-for="(value2, key2) in props.sources[key]['Data']">
+                    <template v-for="(value2, key2) in props.sources[key]['Data']" :key="key2">
                         <div class="filterClickable prevent-highlight selectable" :class="{'filterState0': value2 == 0, 'filterState2': value2 == 2}" @click="cycleFilter(key, key2, value2)">{{ key2 }}</div>
                     </template>
                 </div>

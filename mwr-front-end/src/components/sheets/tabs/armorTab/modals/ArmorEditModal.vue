@@ -1,8 +1,7 @@
 <script setup>
   import { VueFinalModal } from 'vue-final-modal'  
   import { usePlayerStore } from '@/stores/player';
-  import { useConstantStore } from '@/stores/constant';
-  import { ref, watch } from 'vue'
+  import { ref } from 'vue'
 
   const props = defineProps([
     'armor'
@@ -15,7 +14,6 @@
 
 
   const playerStore = usePlayerStore();
-  const constantStore = useConstantStore();
 
   let displayName = ref(props.armor.displayName);
 
