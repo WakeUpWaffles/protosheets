@@ -73,7 +73,7 @@ function openArmorEdit(){
             <GenericIcon :src="svgType"/><span class="statText">AP:&nbsp;</span><span :class="['statText', 'bold', { placeholder: armorStats.ap == null }]">{{ armorStats.ap ?? '-' }}</span>
             <!-- <img class="rowIcon selectable" style="margin-left: auto;" src="@/assets/icons/edit.svg"> -->
             <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/edit.svg" @click="openArmorEdit()" style="margin-left: auto">
-            <img v-if="!props.disabled" class="rowIcon selectable"src="@/assets/icons/trash.svg" @click="removeArmor()">
+            <img v-if="!props.disabled" class="rowIcon selectable" src="@/assets/icons/trash.svg" @click="removeArmor()">
         </div>
         <div class="row prevent-highlight">
             <GenericTag :class="props.armor.equipped ? 'itemEquipped' : 'itemUnequipped'" :name="props.armor.equipped ? 'Equipped' : 'Unequipped'" selectable :enabled="!!props.armor.equipped" :disabled="props.disabled || userStore.currentSheet.role === 'Read'" @update="props.equip?.(armorStats.baseArmor, armorStats.pieceType, armorStats.material)"></GenericTag>
