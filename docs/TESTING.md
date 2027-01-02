@@ -14,7 +14,11 @@ this Node build; a bare directory arg like `node --test tests/` does not
 resolve). The back-end script additionally loads `tests/redisHook.mjs` via
 `--import`, which redirects the `redis` package to a stub (`tests/stubs/redis.mjs`)
 so modules that `await client.connect()` at import time can be imported
-without a live Redis server. No production code is modified.
+without a live Redis server. The front-end script loads `tests/libraryHook.mjs`
+via `--import`, which redirects `vue-toast-notification` to a stub
+(`tests/stubs/vueToastStub.mjs`) because that CJS package's named export
+`useToast` cannot be resolved by Node's ESM loader. No production code is
+modified.
 
 ## Covered
 
@@ -133,27 +137,38 @@ test-file overrides.
 | `addCampaignFromTemplate` | invalid input resolves without appending; template shared data merged over defaults; missing template / `data=null` fall back to defaults |
 | `updateCampaignShared` | invalid campaignId → false without touching redis; non-blank payload skips lookup and JSON.SETs on OK; blank-payload guard (`null`, `{}`, partially-blank) rejected when existing shared state is non-blank, proceeds when all-empty or campaign not found; lookup throw logged but JSON.SET still proceeds; LATENT INCONSISTENCY documented: campaignName whitelist accepts a name as campaignId; non-OK and redis-error paths |
 
+### mwr-front-end/src/utilities/library.js — shared front-end helpers
+Test file: `mwr-front-end/tests/library.test.js` (35 tests)
+
+The module imports `vue`, `dompurify`, and `vue-toast-notification`. The CJS
+`vue-toast-notification` package is stubbed via the `tests/libraryHook.mjs`
+registerHooks loader (see "How to run"); `vue` imports fine under plain Node
+and `dompurify` gets a DOM from `jsdom` (already a devDependency — no new
+deps). No production code changed.
+
+| Function | Covered cases |
+|---|---|
+| `suppressCampaignSharedSync` | exported as a Vue ref (not a raw boolean), initialized to `false`, writable through `.value` |
+| `setElemActive` | adds class to `event.target`, removes from previously active element; no-active-element case; re-clicking the active element; other classes untouched; bare target gets only the active class; LATENT BUG documented: `getElementsByClassName` returns a LIVE collection, so with two previously-active elements only the FIRST is deactivated (the collection shrinks mid-loop) — test pins current behavior |
+| `getRandomInt` | returns integers in `[0, max)` over 2000 samples (never max); `max=1` always 0; wide-range coverage over 5000 samples; `max=0` → 0 and negative max not guarded (documents missing validation). NOTE: JSDoc says "within max (inclusive)" but the implementation is `[0, max)` — tests pin actual behavior; intended semantics unverified |
+| `getNewId` | default/empty prefix; prefix prepended; uniqueness over 500 samples; string-list `checkAgainst` regeneration; object-list `checkValue` branch (compares `entry[checkValue]` against the FULL id incl. prefix — with a prefix an entry matching only the hex part never collides, quirk pinned); `null`/`undefined`/empty `checkAgainst` skip the check |
+| `sanitize` | safe HTML passthrough; `<script>` tags + content stripped; `onerror` event-handler attribute stripped; `javascript:` URLs stripped; plain text and empty string passthrough |
+| `formatDescription` | falsy input → `[]`; plain text → single text section; single/multiple tables split into ordered text+table sections; leading empty text section when description starts with `<table>`; trailing empty text section always pushed; inner rows kept and split on commas (naive split — values containing commas split into extra cells, pinned); single inner row kept after tag-line removal; malformed `<table>` without `</table>`: `substring(idx, -1+8)` removes the opener, loop terminates, no crash |
+| `getToast` | first call configures the stub (`position: 'top-right'`, `duration: 0`) and returns the singleton; subsequent calls do not re-invoke `useToast` |
+
 ## Next candidates (ranked)
 
 1. **mwr-back-end/gitea.js** — `assertConfigured`, `repoUrl`, `authHeaders`
    are pure but NOT exported; the exported functions (`createGiteaIssue`,
    `attachFileToIssue`) hit axios/network. Testing needs either exports
    added or axios mocking via module loader hooks. No Redis/import blocker.
-3. **mwr-front-end/src/utilities/library.js** — `formatDescription`, `getNewId`,
-   `getRandomInt`, `setElemActive` are pure/DOM-testable. Blocker: the module
-   imports `vue-toast-notification` (CJS named-export interop error under plain
-   Node) and `vue`. A `node:module` registerHooks stub for
-   `vue-toast-notification` unblocks `formatDescription`/`getNewId`/
-   `getRandomInt` (verified working); `setElemActive`/`sanitize` still need
-   DOM (jsdom or vitest). Note: `getRandomInt(max)` returns `[0, max)` but its
-   JSDoc says inclusive — verify intended behavior when testing.
-4. **mwr-front-end/src/utilities/trackerSources.js** — tiny pure map
+2. **mwr-front-end/src/utilities/trackerSources.js** — tiny pure map
    (`TRACKER_SOURCES`); trivially testable, low value on its own.
-5. **mwr-front-end/src/utilities/parseMap.js** — `getParser` mapping.
+3. **mwr-front-end/src/utilities/parseMap.js** — `getParser` mapping.
    Blocker: imports `./parsers/5e` without a file extension, which plain Node
    ESM cannot resolve (works only under Vite). Needs vitest or an extension
    added.
-6. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
+4. **Vue SFC components** (e.g. sheet tabs/modals) — require vitest +
    @vue/test-utils + jsdom; not set up in this repo.
 
 ## Excluded (do not write tests for)
